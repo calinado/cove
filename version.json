@@ -1,5 +1,5 @@
 {
-  "version": "1.6.1",
+  "version": "1.6.2",
   "repo": "calinado/cove",
-  "notes": "Click and drag to scroll everywhere, sideways and up and down, with a flick to glide. To move a game, hold it for a moment first, like a 3DS or a phone. Settings sections line up and nothing overlaps. Controllers no longer land on buttons inside closed sections."
+  "notes": "Cove takes its taskbar identity back off other apps it was wrongly given to (Claude opening Cove). No more coloured slivers beside tall covers in Bento."
 }

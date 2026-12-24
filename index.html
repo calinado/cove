@@ -164,7 +164,7 @@ main{flex:1;min-height:0;overflow:auto;padding:24px 12px 24px;scrollbar-width:th
 .fit-box.v-shelf .tile .name{width:0;min-width:100%}
 .fit-box :is(#hero,.pv,#fx) .cover{aspect-ratio:var(--ar,1)}
 .pvbg{aspect-ratio:3.1;border-radius:var(--r);background:center/cover;margin-top:24px}
-.has>.ph{display:none}
+.has>.ph{display:none}.art.has,.cover.has{background:none!important}   /* the placeholder colour must not peek out around a loaded cover */
 .run{position:absolute;z-index:2;left:8px;bottom:8px;font:700 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--acc);color:var(--on);padding:3px 9px;border-radius:99px}
 .fav{position:absolute;z-index:1;top:7px;right:7px;width:18px;height:18px;fill:var(--acc);stroke:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
 .new{position:absolute;z-index:3;right:-5px;top:-5px;width:15px;height:15px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}   /* never played yet */
@@ -1195,7 +1195,7 @@ const LAYPIC={stage:'<rect x="1" y="1" width="30" height="20" rx="2" opacity=".2
   list:'<rect x="1" y="1" width="11" height="20" rx="2"/><rect x="14" y="1" width="17" height="5" rx="1.5"/><rect x="14" y="8.5" width="17" height="5" rx="1.5"/><rect x="14" y="16" width="17" height="5" rx="1.5"/>'};
 const ago=t=>{if(!t)return 'Never played';const d=Math.floor((Date.now()-t)/864e5);return 'Last played '+(d<1?'today':d<2?'yesterday':d+' days ago')};
 const played=x=>{const m=Math.round((x||0)/60);return m<1?'':m<60?m+' min':(m/60).toFixed(1)+' h'};
-const artOk=i=>{const a=i.parentNode;if(!a)return;a.classList.add('has')};
+const artOk=i=>{const a=i.parentNode;if(!a)return;a.classList.add('has');if(i.naturalWidth<i.naturalHeight*.82)a.classList.remove('sq')};   // a tall cover on a system with square boxes fills its tile like any other
 // width / height of the front of each console's retail case (North American releases). Keep cases, jewel cases and game-card cases are measured sizes;
 // the cardboard-box systems (SNES, N64, NES, Game Boy, Sega) are the commonly quoted sizes and have not been measured
 const AR={switch:.612,switch2:.612,wiiu:.711,wii:.711,gc:.711,n3ds:.904,nds:.904,gba:1,gbc:1,gb:1,n64:1.4,snes:1.4,nes:.719,

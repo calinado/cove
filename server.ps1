@@ -71,6 +71,26 @@ public static class CoveWin {
     uint pid; GetWindowThreadProcessId(h, out pid);
     try { return String.Equals(System.Diagnostics.Process.GetProcessById((int)pid).ProcessName, "msedge", StringComparison.OrdinalIgnoreCase); } catch { return false; }
   }
+  // Versions before 1.6 could mistake another app's window (Claude, with a chat called Cove) for this one and give it Cove's identity.
+  // Takes that identity off every window that is not Cove's
+  public static void Untag(string id) {
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      try {
+        StringBuilder t = new StringBuilder(256), c = new StringBuilder(256);
+        GetClassName(h, c, 256); if (!c.ToString().StartsWith("Chrome_WidgetWin")) return true;
+        GetWindowText(h, t, 256); if (t.ToString().StartsWith("Cove") && Ours(h, t.ToString())) return true;
+        Guid iid = new Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"); ICoveProps ps;
+        if (SHGetPropertyStoreForWindow(h, ref iid, out ps) != 0) return true;
+        CovePK k = new CovePK(); k.f = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"); k.p = 5; CovePV v;
+        if (ps.GetValue(ref k, out v) == 0 && v.vt == 31 && v.p != IntPtr.Zero) {
+          bool mine = Marshal.PtrToStringUni(v.p) == id; Marshal.FreeCoTaskMem(v.p);
+          if (mine) { foreach (uint pid in new uint[] { 2, 3, 4, 5 }) { k.p = pid; CovePV none = new CovePV(); ps.SetValue(ref k, ref none); } ps.Commit(); }
+        }
+        Marshal.ReleaseComObject(ps);
+      } catch {}
+      return true;
+    }, IntPtr.Zero);
+  }
   public static IntPtr Find() {
     IntPtr found = IntPtr.Zero;
     EnumWindows(delegate(IntPtr h, IntPtr l) {
@@ -453,7 +473,7 @@ function Handle($ctx) {
       Tag-Cove
       $sm = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cove.lnk'   # a Start menu entry: Windows ties the taskbar button to it
       if (-not (Test-Path -LiteralPath $sm)) { try { Cove-Link $sm } catch {} }
-      if (-not $script:linksFixed) { $script:linksFixed = $true; try { Fix-Links } catch {} }
+      if (-not $script:linksFixed) { $script:linksFixed = $true; try { Fix-Links } catch {}; if ($HasWin) { try { [CoveWin]::Untag('CALINADO.Cove') } catch {} } }
       # RetroArch reads this on top of its own settings when Cove starts a game: Start + Select on the controller opens its menu
       $ra = Join-Path $Data 'retroarch-cove.cfg'
       # rewritten each start so every copy gets the current lines: sound on, not muted, through the driver that follows Windows' default speakers
