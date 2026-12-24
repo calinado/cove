@@ -8,12 +8,15 @@ One launcher for everything you play. Cove brings your emulators, Steam, Epic, G
 
 | | |
 |---|---|
-| ![Bento layout](docs/bento.jpg) Bento: tile sizes you choose | ![Home Menu layout](docs/homemenu.jpg) Home Menu: icons, pages and folders |
+| ![Home Menu layout](docs/homemenu.jpg) Home Menu: put any game in any space, or in a folder | ![Moving a game in Home Menu](docs/moving.jpg) Pick a game up with the mouse, a finger or a controller |
+| ![Grid layout](docs/grid.jpg) Grid: the whole library | ![Bento layout](docs/bento.jpg) Bento: tile sizes you choose |
 | ![A game's page](docs/game.jpg) Every game has its own page | ![Customize panel](docs/customize.jpg) Customize, with your library live behind it |
+
+The window takes its colours from the game you have selected.
 
 ## Download
 
-**[Download Cove (zip)](https://github.com/calinado/cove/archive/refs/heads/main.zip)**
+**[Download the latest Cove](https://github.com/calinado/cove/releases/latest)** (the zip under Assets)
 
 1. Unzip it anywhere, for example `C:\Games\Cove`.
 2. Double-click `Cove.vbs`.
@@ -38,7 +41,8 @@ The `android` folder holds an early Android version for handhelds, with a second
 - A page for every game with status, rating, notes and sessions, and a page for your hours, streaks and most played.
 - Full controller support, menu sounds, vibration.
 - Covers shaped like each console's real game cases, and a launch screen that shows the game on its own disc or cartridge.
-- Sorting, your own folders (drag one game onto another), and a Surprise me roll.
+- A Home Menu that works like a handheld's: every game keeps the place you give it, blank spaces stay blank, dropping one game on another makes a folder, and holding a game at the edge turns the page.
+- Sorting, smart collections, bulk editing with undo, and a Surprise me roll.
 - Downloads RetroArch and the right core for older systems when you have no emulator for them.
 - Imports saves and settings from one emulator into another of the same family, with a backup first.
 - Optional Discord status showing what you are playing.
@@ -51,16 +55,24 @@ Cove checks this repository each time it opens. When there is a newer version it
 
 | Action | Keyboard | Controller |
 | --- | --- | --- |
-| Move | Arrow keys | D-pad or left stick |
+| Move the selection | Arrow keys | D-pad or left stick |
+| Scroll | Mouse wheel | Right stick |
+| Jump a page | Page Up and Page Down | LT and RT |
+| First or last game | Home and End | |
 | Start a game | Enter | A |
 | Game options | O or right-click | Y |
+| Move a game | Drag it, or M | Hold Y |
+| Place it, make a folder, put it back | Enter, X, Esc | A, X, B |
 | Favourite | F | X |
-| Switch system | Q and E | LB and RB |
-| Layout menu | L | Select |
-| Settings | S | Start |
+| Switch tab | Q and E | LB and RB |
+| Layout menu | L | View |
+| Settings | S | Menu |
 | Search everything | Ctrl+K | Press a stick in |
 | Filter the library | / | |
+| Undo a move | Ctrl+Z | |
 | Change a tile's size (Bento) | Z | Options |
+
+The bar at the bottom shows what each button does, with the names your controller uses.
 
 ---
 

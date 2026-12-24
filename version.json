@@ -1,5 +1,5 @@
 {
-  "version": "1.5.3",
+  "version": "1.6.0",
   "repo": "calinado/cove",
-  "notes": "Switching layouts in Customize redraws your games properly instead of squashing the old rows into the new layout. Darken, Blur and Shadow behind text work again (1.5.2 broke them). Covers in Grid and Bento are sized right from the moment Cove opens."
+  "notes": "Home Menu works like a DS: drop a game in any blank space, on another game to make a folder, or into a folder, and it stays there. Hold it at the edge to turn the page. Controllers can move games too (hold Y), the right stick scrolls and the triggers jump a page. New look: no more glow, the selected game's own colours light the window, plus a CALINADO theme. Every layout shows more games and less empty space. Many scrolling and selection fixes. Cove no longer groups with the Claude app on the taskbar."
 }

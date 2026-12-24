@@ -6,7 +6,7 @@
 <link rel="icon" href="/cove.ico">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;600&family=Nunito:wght@500;700;900&family=Orbitron:wght@500;700;900&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Flex:wdth,wght@25..151,400..1000&family=Roboto+Mono:wght@400;600&family=Nunito:wght@500;700;900&family=Orbitron:wght@500;700;900&family=VT323&display=swap" rel="stylesheet">
 <style>
 /* Everything is frosted glass floating over soft moving light. A theme only swaps the variables below. */
 :root{--acc:#CCFF00;--on:#0a0a0a;--bg:#050605;--fg:#fff;--dim:rgba(255,255,255,.64);--o1:#7fa800;--o2:#14442a;--o3:#3d5a48;--tint:255,255,255;--ga:.17;--gb:.04;--edge:.2;--shine:.42;--shade:rgba(0,0,0,.5);--field:rgba(0,0,0,.28);
@@ -25,11 +25,11 @@
 /* looks that change more than colour */
 [data-theme=neon]{--acc:#ff2bd6;--on:#fff;--bg:#05010d;--o1:#ff2bd6;--o2:#00e5ff;--o3:#7a00ff;--ga:.05;--gb:.02;--shine:0;--font:"Orbitron","Segoe UI",system-ui,sans-serif}
 [data-theme=neon] #orbs i{opacity:.16}
-[data-theme=neon] .glass{border:1.5px solid var(--acc);box-shadow:0 0 14px color-mix(in srgb,var(--acc) 55%,transparent),inset 0 0 12px color-mix(in srgb,var(--acc) 16%,transparent)}
+[data-theme=neon] .glass{border:1.5px solid var(--acc);box-shadow:none}
 [data-theme=neon] .tile{border:1.5px solid #00e5ff;box-shadow:0 0 12px rgba(0,229,255,.45)}
-[data-theme=neon] #hero h1{color:#fff;text-shadow:0 0 8px #fff,0 0 22px var(--acc),0 0 46px var(--acc);text-transform:uppercase;letter-spacing:.04em}
+[data-theme=neon] #hero h1{color:#fff;text-transform:uppercase;letter-spacing:.04em}
 [data-theme=crt]{--acc:#7cff6b;--on:#031003;--bg:#060b06;--fg:#c9ffc2;--dim:rgba(160,255,150,.62);--tint:124,255,107;--ga:.06;--gb:.03;--edge:.45;--shine:0;--shade:rgba(0,0,0,.6);--field:rgba(0,0,0,.5);--font:"VT323",Consolas,monospace;--mono:"VT323",Consolas,monospace}
-[data-theme=crt] body{--r:6px;font-size:18px;text-shadow:0 0 6px color-mix(in srgb,var(--acc) 55%,transparent)}
+[data-theme=crt] body{--r:6px;font-size:18px;}
 [data-theme=crt] body::after{content:"";position:fixed;inset:0;z-index:80;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 68%,rgba(0,0,0,.34))}
 [data-theme=crt] #orbs{display:none}
 [data-theme=crt] .tile .name,[data-theme=crt] #dock button,[data-theme=crt] .btn{font-size:17px}
@@ -50,10 +50,7 @@ html,body{height:100%;margin:0}
 body{font-family:var(--font);color:var(--fg);background:var(--bg);overflow:hidden;user-select:none;display:flex;flex-direction:column}
 button,input,select{font:inherit;color:inherit}
 #orbs,#bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
-#orbs i{position:absolute;width:84vmax;height:84vmax;border-radius:50%;opacity:.34;will-change:transform;animation:drift 26s ease-in-out infinite alternate}   /* soft gradients, no blur filter: far cheaper to animate */
-#orbs i:nth-child(1){background:radial-gradient(circle,var(--o1),transparent 62%);left:-32vmax;top:-40vmax}
-#orbs i:nth-child(2){background:radial-gradient(circle,var(--o2),transparent 62%);right:-34vmax;top:-14vmax;animation-duration:34s;animation-direction:alternate-reverse}
-#orbs i:nth-child(3){background:radial-gradient(circle,var(--o3),transparent 62%);left:8vw;bottom:-56vmax;opacity:.2;animation-duration:42s}
+#orbs{background:linear-gradient(165deg,color-mix(in srgb,var(--o1) 26%,var(--bg)),var(--bg) 46% 72%,color-mix(in srgb,var(--o2) 18%,var(--bg)))}#world{position:absolute;inset:0;width:100%;height:100%;opacity:.62}.light #world{opacity:.42}#orbs::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 72%,transparent),transparent 60%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 45%,transparent),transparent 22%)}   /* the selected game's own colours light the whole window, on one tiny canvas; without a game it is a quiet tint of the theme */
 @keyframes drift{to{transform:translate(9vmax,7vmax) scale(1.18)}}
 #bg{inset:-80px;background-size:cover;background-position:center;filter:blur(60px) saturate(1.5);opacity:.5;transition:opacity .35s;will-change:opacity}
 #bg.swap{opacity:0}
@@ -70,7 +67,7 @@ header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align
 #now{cursor:pointer;display:flex;gap:8px;align-items:center;border-radius:999px;padding:10px 16px;font-size:12px;font-weight:700;white-space:nowrap;min-width:0;max-width:340px}
 #now[hidden]{display:none}
 #now b{overflow:hidden;text-overflow:ellipsis}
-#now i{width:9px;height:9px;border-radius:50%;background:var(--acc);box-shadow:0 0 10px var(--acc);flex:none;animation:beat 1.4s ease-in-out infinite}
+#now i{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none;animation:beat 1.4s ease-in-out infinite}
 #now span{font-family:var(--mono);color:var(--dim)}
 
 .left{display:flex;gap:14px;align-items:center;justify-self:start}
@@ -155,7 +152,7 @@ main{flex:1;min-height:0;overflow:auto;padding:24px 12px 24px;scrollbar-width:th
 .still .tile{animation:none}
 .tile:hover{transform:translateY(-4px) scale(1.03)}
 .tile:focus{transform:scale(1.08);z-index:2}
-.v-list .tile:focus::after{content:"";position:absolute;inset:-7px;border-radius:calc(var(--r) + 7px);border:3px solid var(--acc);box-shadow:0 0 32px color-mix(in srgb,var(--acc) 50%,transparent);animation:cursor 1s ease-in-out infinite alternate;pointer-events:none}
+.v-list .tile:focus::after{content:"";position:absolute;inset:-7px;border-radius:calc(var(--r) + 7px);border:3px solid var(--acc);pointer-events:none}
 @keyframes cursor{from{opacity:.55}to{opacity:1}}
 .art{position:relative;aspect-ratio:1;--ar0:min(calc(var(--r) - 8px),24%);border-radius:var(--ar0);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);flex:none}
 .art::after,#hero .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.3),transparent 40%);pointer-events:none}
@@ -198,7 +195,7 @@ main{flex:1;min-height:0;overflow:auto;padding:24px 12px 24px;scrollbar-width:th
 .tile{transition:translate .18s ease}.tile.sl{translate:-20px 0}.tile.sr{translate:20px 0}
 .vflow .tile.sl{translate:0 -10px}.vflow .tile.sr{translate:0 10px}.v-list .tile.sl{translate:0 -8px}.v-list .tile.sr{translate:0 8px}
 .tile.lifted{opacity:.3!important;animation:none}
-#insbar{position:absolute;top:8px;width:4px;height:var(--h);border-radius:4px;background:var(--acc);box-shadow:0 0 16px var(--acc);pointer-events:none;z-index:3;animation:fade .15s}
+#insbar{position:absolute;top:8px;width:4px;height:var(--h);border-radius:4px;background:var(--acc);pointer-events:none;z-index:3;animation:fade .15s}
 #insbar.l{left:-24px}#insbar.r{right:-24px}
 .vflow #insbar{width:auto;height:4px;left:8px;right:8px}.vflow #insbar.r{top:auto}
 #ghost{position:fixed;z-index:50;pointer-events:none;translate:-50% -50%;width:110px!important;height:auto!important;aspect-ratio:var(--ar,1);border-radius:16px;overflow:hidden;opacity:.92;box-shadow:0 16px 40px rgba(0,0,0,.6)}
@@ -307,8 +304,8 @@ footer{display:flex;align-items:center;gap:16px;padding:8px 24px 16px;animation:
 #gacha .strip{display:flex;gap:16px;width:max-content;align-items:center;transition:transform 3.3s cubic-bezier(.1,.62,.08,1)}
 #gacha .cover{height:min(30vh,260px);aspect-ratio:var(--ar,1);border-radius:var(--r);overflow:hidden;position:relative;flex:none;transition:scale .3s,box-shadow .3s}
 #gacha .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#gacha .reel>i{position:absolute;left:50%;top:6px;bottom:6px;width:3px;border-radius:3px;background:var(--acc);transform:translateX(-50%);box-shadow:0 0 14px var(--acc)}
-#gacha .win{scale:1.12;box-shadow:0 0 0 4px var(--acc),0 0 70px var(--acc);z-index:1}
+#gacha .reel>i{position:absolute;left:50%;top:6px;bottom:6px;width:3px;border-radius:3px;background:var(--acc);transform:translateX(-50%);}
+#gacha .win{scale:1.12;box-shadow:0 0 0 4px var(--acc);z-index:1}
 #gacha h2{font-size:30px;font-weight:900;margin:18px 0 0}
 #fx h2{font-size:30px;font-weight:900;margin:26px 0 4px;animation:rise .4s .15s both}
 #fx p{margin:0;opacity:.75;animation:rise .4s .22s both}
@@ -317,7 +314,6 @@ footer{display:flex;align-items:center;gap:16px;padding:8px 24px 16px;animation:
 @keyframes fill{from{width:0}to{width:100%}}
 
 /* style: Full art. The selected game's cover fills the screen, sharp, under a dark wash; panels turn solid. */
-.s-art #orbs{display:none}
 .s-art #bg{filter:blur(46px) saturate(1.4);opacity:.6}
 .s-art #bg.swap{opacity:0}
 .s-art #bgart{display:block;background:no-repeat right top/auto 70%;transition:opacity .35s;mask-image:linear-gradient(90deg,transparent 56%,#000 80%),linear-gradient(0deg,transparent,#000 38%);mask-composite:intersect}
@@ -352,7 +348,7 @@ footer{display:flex;align-items:center;gap:16px;padding:8px 24px 16px;animation:
 .btn{background:linear-gradient(135deg,rgba(var(--tint),calc(var(--ga) + .04)),rgba(var(--tint),var(--gb)));border:1px solid rgba(var(--tint),var(--edge));box-shadow:inset 0 1px 0 rgba(var(--tint),var(--shine));border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:600;transition:border-color .15s,transform .2s var(--spring)}
 .btn:hover,.btn:focus-visible{border-color:var(--acc);outline:none;transform:scale(1.04)}
 .btn:active{transform:scale(.96)}
-.btn.pri,.tabs .btn.on{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700;box-shadow:0 0 22px color-mix(in srgb,var(--acc) 40%,transparent)}
+.btn.pri,.tabs .btn.on{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700;}
 .btn.xl{font-size:17px;padding:14px 26px}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:10;animation:fade .2s}
 .modal{width:min(900px,94vw);max-height:88vh;display:flex;flex-direction:column;border-radius:32px;user-select:text;backdrop-filter:blur(44px) saturate(1.8);animation:pop .35s var(--spring) both}
@@ -419,7 +415,7 @@ code{font-family:var(--mono);font-size:12px;word-break:break-all;color:var(--dim
 .tabs .btn:not(.on){background:none}
 .btn.bad{background:none}
 /* the selection outline wraps the cover, with the title underneath it (List keeps the whole row) */
-body:not(.v-list) .tile:focus .art{outline:3px solid var(--acc);outline-offset:4px;box-shadow:0 0 28px color-mix(in srgb,var(--acc) 45%,transparent)}
+body:not(.v-list) .tile:focus .art{outline:3px solid var(--acc);outline-offset:4px;box-shadow:none}
 .v-list .tile{border-radius:min(var(--r),18px)}.v-list .tile:focus::after{border-radius:min(calc(var(--r) + 5px),23px)}
 #quick button{background:none;border:0;box-shadow:none;border-radius:var(--rb)}
 #quick button:hover,#quick button:focus{background:rgba(var(--tint),.1)}
@@ -480,7 +476,7 @@ body.v-stage:has(#bgart.wide) #orbs{opacity:.25}
 .v-stage #hero .about{font-size:14.5px;line-height:1.5;color:color-mix(in srgb,var(--fg) 82%,transparent);max-width:62ch}
 .v-stage main{--sh:min(calc(var(--tile)*1.3),30vh);flex:0 0 auto;height:calc(var(--sh) + 126px);padding:0;overflow:hidden auto;scrollbar-width:none;scroll-snap-type:none;mask:linear-gradient(#000 calc(100% - 26px),transparent)}
 .v-stage.tall main{height:58vh}.v-stage.tall #hero .about{display:none}
-.v-stage #grid{display:block;gap:0!important}.v-stage .tile:focus{transform:scale(1.045)}
+.v-stage #grid{display:flex;flex-wrap:wrap;gap:0!important}.rail{flex:0 0 100%;min-width:0}.rail.sm{flex:0 0 auto;max-width:100%}.rail.sm+.rail.sm .rh{padding-left:24px}.v-stage .rail.sm .rr{padding-right:16px}.v-stage .rail.sm+.rail.sm .rr{padding-left:24px}.v-stage .tile:focus{transform:scale(1.045)}
 #dock{mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}#side #dock{mask:none}
 .rail{position:relative;transition:opacity .25s;padding-bottom:10px}.rh{margin:0;padding:6px 40px 0;font-size:17px;font-weight:800;letter-spacing:-.01em;display:flex;gap:10px;align-items:baseline}.rh small{font-weight:600}
 .rr{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:20px 40px 20px}.rail.wrap .rr{flex-wrap:wrap;overflow:visible}
@@ -561,7 +557,7 @@ input[type=password]{background:var(--field);border:0;border-radius:var(--rb);pa
 .v-ds .tile.gap{padding:5px;border:0}.v-ds .tile.gap .art{background:rgba(var(--tint),.025);box-shadow:inset 0 0 0 1px rgba(var(--tint),.09)}.v-ds .tile.gap .art::before,.tile.gap .art::after{content:none}.edit.v-ds .tile.gap .art{box-shadow:inset 0 0 0 2px rgba(var(--tint),.3)}
 /* List: rows never zoom, so nothing slides off the edge; the details column scrolls if it is taller than the window */
 .v-list main{overflow-x:hidden;padding:16px 16px 24px}.v-list .tile,.v-list .tile:hover,.v-list .tile:focus{transform:none!important}.v-list .tile.sl{translate:0 -8px}
-.v-list .tile:focus{background:color-mix(in srgb,var(--acc) 16%,transparent)}.v-list .tile:focus::after{inset:0;border-width:2px;border-radius:inherit;box-shadow:none;animation:none}.fx-glow.v-list .tile:focus::after{box-shadow:0 0 22px color-mix(in srgb,var(--acc) 40%,transparent)}
+.v-list .tile:focus{background:color-mix(in srgb,var(--acc) 16%,transparent)}.v-list .tile:focus::after{inset:0;border-width:2px;border-radius:inherit;box-shadow:none;animation:none}
 .fx-lift.v-list .tile:focus{box-shadow:0 12px 30px rgba(0,0,0,.45)}
 .v-ds.gap-set #grid{gap:min(var(--gap),2.4vh)!important}.v-ds #hero{overflow:hidden}
 @media (max-height:820px){.v-stage #hero .about,.v-list #hero .about{display:none}.v-stage #hero .logo{max-height:13vh}}
@@ -569,11 +565,37 @@ input[type=password]{background:var(--field);border:0;border-radius:var(--rb);pa
 .v-list .art{width:auto;height:58px;aspect-ratio:var(--ar,1);border-radius:8px}.v-list:not(.fit-box) .art{aspect-ratio:1}.v-list .fav{width:13px;height:13px;top:3px;right:3px}
 .v-grid main,.v-bento main,.v-stage main{overflow-x:hidden}
 .slot .art::after,.gap .art::after{display:none!important}.v-list #hero .cover{align-self:flex-start}
+/* ---- moving games: mouse, finger or controller ---- */
+:is(.dragging,.carry) #grid .tile.slot{pointer-events:auto}.v-ds .tile.slot.drop .art,.v-ds .tile.slot:focus .art{background:color-mix(in srgb,var(--acc) 18%,transparent)!important;outline:3px solid var(--acc)!important;outline-offset:0;box-shadow:none!important;scale:1}
+.carry .tile:focus{transform:none!important}.carry .tile:not(:focus):not(.slot):not(.lifted) .art{opacity:.8}
+#held{position:fixed;z-index:50;pointer-events:none;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 3px var(--acc)}#held .art{display:block;width:100%;height:100%;aspect-ratio:auto!important}:is(#held,#ghost) img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+:is(#held,#ghost) b:last-child{position:absolute;right:6px;bottom:6px;min-width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--acc);color:var(--on);font-size:14px;z-index:2}
+#ghost{border-radius:14px;transition:none}
+.tile{-webkit-touch-callout:none;touch-action:manipulation}
+/* ---- less empty space ---- */
+.v-ds #hero{height:min(25vh,calc(236px*max(1,var(--ui,1))));padding:16px 22px}.v-ds .stage{gap:12px}.v-ds .tile.playing{scale:1;margin:0}
+.v-ds #hero .about{-webkit-line-clamp:1}
+#hero .cover.fold{display:grid;place-items:center;background:linear-gradient(145deg,rgba(var(--tint),.16),rgba(var(--tint),.05));aspect-ratio:1!important}#hero .cover.fold svg{width:40%;height:40%;color:var(--acc)}
+.v-shelf{--sh:min(calc(var(--tile)*2.5),calc((100cqh - 96px)*.92))}
+.v-grid #grid{grid-template-columns:repeat(var(--gc,6),minmax(0,1fr));grid-auto-flow:dense}.gs{display:grid;grid-template-columns:subgrid;gap:inherit;align-items:start;align-content:start;min-width:0}.gs .sec{margin:0 0 -2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-stage .rr{padding:14px 40px 12px}.rail{padding-bottom:4px}.v-stage main{--sh:min(calc(var(--tile)*1.3),19vh);height:calc(var(--sh)*2 + 152px)}.v-stage.names main{--sh:min(calc(var(--tile)*1.3),16vh);height:calc(var(--sh)*2 + 226px)}.v-stage #hero .logo{max-height:min(12.5vh,150px);margin-bottom:8px}
+.v-stage main:focus-within .rail:not(:focus-within):not(.wrap){opacity:.8}.rn{top:40px;bottom:14px}
+.short.v-stage main,.short.v-stage.names main{--sh:min(calc(var(--tile)*1.3),27vh);height:calc(var(--sh) + 122px)}.short.v-stage.names main{height:calc(var(--sh) + 160px)}   /* a short window or large text: one row and a peek at the next */
+.v-list .art{height:46px}.v-list .tile{padding:5px 20px 5px 8px}.v-list #grid{gap:3px}.v-list .sec{margin:14px 8px 2px}
+.lc{display:none}.v-list .tile .meta{display:none}.v-list .lc{display:flex;gap:12px;color:var(--dim);font-size:13px;font-weight:500;flex:none}.v-list .lc span{width:118px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v-list .lc span:first-child{text-align:left;width:150px}.v-list .fold .meta{display:block}
+@media (max-width:1300px){.v-list .lc span:last-child{display:none}}
 /* everything that is scaled for big screens still has to fit the window */
-.sec,.rh,.tile .name,.tile .meta,.menu>*,#toast,#bulk>*{zoom:var(--ui,1)}.menu{max-width:calc(420px*var(--ui,1))!important}
+.sec,.rh,.tile .name,.tile .meta,.lc,.menu>*,#toast,#bulk>*{zoom:var(--ui,1)}.menu{max-width:calc(420px*var(--ui,1))!important}
 .modal{max-height:calc(88vh/var(--ui,1));max-width:calc(95vw/var(--ui,1))}.modal:has(.tabs){height:min(calc(88vh/var(--ui,1)),860px)}
 .scrim.peek .modal{height:calc((100vh - 36px)/var(--ui,1))!important;width:min(560px,calc(46vw/var(--ui,1)))}.modal.pal{max-height:calc(74vh/var(--ui,1))}.pal .list{max-height:calc(52vh/var(--ui,1))}.pad .pal .list{max-height:calc(30vh/var(--ui,1))}
+body:not(.walled) #bg{display:none}   /* the blurred picture is only for your own wallpaper now */
+/* names along the top: the one you are on is bright, the rest step back. No line, no box */
+#dock button{opacity:.62;font-weight:700;transition:opacity .2s}#dock button:hover{opacity:1}#dock button.on{opacity:1}#dock button.on::after{display:none}.dk-left #dock button.on::after{display:block}
+#dots i{opacity:.38;background:var(--fg)}#dots i.on{opacity:1;background:var(--fg)}
 /* new themes */
+[data-theme=calinado]{--acc:#CCFF00;--on:#0a0a0a;--bg:#0a0a0a;--o1:#33400a;--o2:#0c2a30;--o3:#1a1a1a;--ga:.07;--gb:.05;--edge:.08;--shine:0;--head:"Roboto Flex",Roboto,sans-serif}
+[data-theme=calinado] :is(#hero h1,.gph h1,.modal h2,.rh,.sec){font-family:var(--head);font-stretch:151%;font-weight:1000;text-transform:uppercase;letter-spacing:-.045em}[data-theme=calinado] :is(.rh,.sec){font-size:15px;letter-spacing:-.03em}[data-theme=calinado] #hero h1{line-height:.95}
+[data-theme=calinado] :is(#dock button,.cta button.go){text-transform:uppercase;letter-spacing:-.005em}[data-theme=calinado] :is(.tile .meta,.lc,#hero p,#count,#ver,#clock,#news small){font-family:"Roboto Mono",monospace;letter-spacing:-.02em}
 [data-theme=obsidian]{--acc:#e8e6e1;--bg:#000;--o1:#1c1c1c;--o2:#101010;--o3:#161616;--ga:.08;--gb:.04;--edge:.1;--shine:0}
 [data-theme=ember]{--acc:#ff7a1a;--bg:#0d0604;--o1:#8a2a08;--o2:#4a0f1e;--o3:#7a4a10}
 [data-theme=tide]{--acc:#36d6ff;--bg:#02131f;--o1:#07588a;--o2:#0b3a6b;--o3:#0a7a78}
@@ -583,7 +605,7 @@ input[type=password]{background:var(--field);border:0;border-radius:var(--rb);pa
 
 </head>
 <body>
-<div id="orbs"><i></i><i></i><i></i></div><div id="bg"></div><div id="bgart"></div><div id="shade"></div><div id="wash"></div><nav id="side"></nav>
+<div id="orbs"><canvas id="world" width="96" height="54"></canvas></div><div id="bg"></div><div id="bgart"></div><div id="shade"></div><div id="wash"></div><nav id="side"></nav>
 <div id="splash"><div><img src="/cove.ico" alt="">COVE</div></div>
 <header>
   <div class="left"><button id="me" title="Players" tabindex="-1"></button><button id="brand" title="Home" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M17.2 6.6a7.4 7.4 0 1 0 0 10.8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><circle cx="18.2" cy="12" r="2.1" fill="currentColor"/></svg></button></div>
@@ -598,7 +620,7 @@ input[type=password]{background:var(--field);border:0;border-radius:var(--rb);pa
 </div>
 <footer>
   <div id="quick"></div><nav id="foot"></nav><span id="count"></span><span id="ver"></span>
-  <div id="hints"><span><b class="gl"><span class="gx">A</span><span class="gp"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="gn">B</span></b>Start</span><span><b class="gl"><span class="gx">Y</span><span class="gp"><svg viewBox="0 0 24 24"><path d="M12 5l8 14H4z"/></svg></span><span class="gn">X</span></b>Options</span><span><b class="gl"><span class="gx">X</span><span class="gp"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></span><span class="gn">Y</span></b>Favourite</span><span><b class="gl w"><span class="gx">LB RB</span><span class="gp">L1 R1</span><span class="gn">L R</span></b>Systems</span><span><b class="gl w"><span class="gx">LT</span><span class="gp">L2</span><span class="gn">ZL</span></b>Layout</span><span><b class="gl w"><span class="gx">RT</span><span class="gp">R2</span><span class="gn">ZR</span></b>Theme</span><span><b class="gl w"><span class="gx">START</span><span class="gp">OPTIONS</span><span class="gn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></b>Settings</span></div>
+  <div id="hints"></div>
 </footer>
 <div id="toast" class="glass"></div>
 <div id="bulk" class="glass" hidden></div>
@@ -739,7 +761,7 @@ const NOT_MAIN=/(cli|cmd|room|tests?|precompile|redist|crash|updat|unins|setup)/
 // play time a store keeps (minutes, and last played in seconds): Cove keeps whichever is higher, its own count or the store's
 const takeTime=(id,mins,last)=>{if(!mins&&!last)return;const o=gs(id);if(mins*60>(o.time||0))o.time=mins*60;if(last*1000>(o.last||0))o.last=last*1000};
 let STEAM=null, COUNT={}, S, INFO, GAMES=[], HIDDEN=[], ART={}, ESDE={}, DISC={}, NOW=null, tab='all', saveT;
-const DEF={setup:false,library:'',roots:[],emus:[],defaults:{},games:{},systems:[],art:{},meta:{},wide:{},logo:{},tone:{},log:[],scrape:{order:['igdb','sgdb','steam','wiki'],off:{},keys:{}},discord:{on:false,id:'',art:true},ui:{theme:'frost',accent:'',wall:'',size:150,view:'stage',style:'frost',corners:'soft',motion:'full',sound:true,vol:70,confirm:true}};
+const DEF={setup:false,library:'',roots:[],emus:[],defaults:{},games:{},systems:[],art:{},meta:{},wide:{},logo:{},tone:{},log:[],scrape:{order:['igdb','sgdb','steam','wiki'],off:{},keys:{}},discord:{on:false,id:'',art:true},ui:{theme:'calinado',accent:'',wall:'',size:150,view:'stage',style:'frost',corners:'soft',motion:'full',sound:true,vol:70,confirm:true}};
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>api('state',JSON.stringify(S,null,1)).catch(e=>toast('Could not save settings: '+e.message)),250)};
 const systems=()=>SYS.concat(S.systems.map(s=>({...s,auto:s.exts,lr:''})));
 const sysOf=id=>systems().find(s=>s.id===id)||(id==='unsorted'?UNSORTED:undefined);
@@ -1094,9 +1116,9 @@ addEventListener('focus',()=>{if(NOW&&!$('#layer').children.length){const t=tile
 addEventListener('pagehide',()=>navigator.sendBeacon('/api/quit?t='+T));
 
 /* ---------- main view ---------- */
-const STYLES=[['frost','Frosted','Glass panels over soft light'],['art','Full art','The selected game fills the screen'],['flat','Flat','Solid colour, no glow']];
+const STYLES=[['frost','Frosted','Glass panels over the theme colour'],['art','Full art','The selected game fills the screen'],['flat','Flat','One solid colour']];
 const LAYOUTS=[['stage','Stage','The game fills the screen, your library in rows below'],['shelf','Shelf','One row of large covers'],['ds','Home Menu','3DS style: an icon grid you zoom in and out, with folders and empty slots'],['grid','Grid','Big covers with titles, grouped by system'],['bento','Bento','A wall of mixed tile sizes, each one yours to set'],['list','List','Cover on the left, rows on the right']];
-const THEMES=[['frost','Frost','#CCFF00','#0b0d08'],['aurora','Aurora','#b9a2ff','#090818'],['joy','Joy','#ff4554','#0f0f13'],['midnight','Midnight','#ffd166','#050a1c'],['mint','Mint','#5eead4','#03110f'],['sunset','Sunset','#ffb347','#160910'],['mono','Mono','#ffffff','#111'],['neon','Arcade neon','#ff2bd6','#05010d'],['crt','CRT retro','#7cff6b','#060b06'],['dark','Console dark','#4da3ff','#0c0d10'],['obsidian','Obsidian','#e8e6e1','#000000'],['ember','Ember','#ff7a1a','#0d0604'],['tide','Tide','#36d6ff','#02131f'],['grape','Grape','#d9a7ff','#140822'],['basicb','Basic black','#19d3c5','#2d2d2d'],
+const THEMES=[['calinado','CALINADO','#CCFF00','#0a0a0a'],['frost','Frost','#CCFF00','#0b0d08'],['aurora','Aurora','#b9a2ff','#090818'],['joy','Joy','#ff4554','#0f0f13'],['midnight','Midnight','#ffd166','#050a1c'],['mint','Mint','#5eead4','#03110f'],['sunset','Sunset','#ffb347','#160910'],['mono','Mono','#ffffff','#111'],['neon','Arcade neon','#ff2bd6','#05010d'],['crt','CRT retro','#7cff6b','#060b06'],['dark','Console dark','#4da3ff','#0c0d10'],['obsidian','Obsidian','#e8e6e1','#000000'],['ember','Ember','#ff7a1a','#0d0604'],['tide','Tide','#36d6ff','#02131f'],['grape','Grape','#d9a7ff','#140822'],['basicb','Basic black','#19d3c5','#2d2d2d'],
   ['daylight','Daylight','#2563eb','#dde6f6'],['glacier','Glacier','#0b7d6e','#e6eff0'],['channel','Channel','#00a3e0','#eef4f8'],['pocket','Pocket','#f26b1d','#f5ede2'],['sakura','Sakura','#e2457f','#fbeaf1'],['paper','Paper light','#d9480f','#f4f1ea'],['basicw','Basic white','#0ab9e6','#ebebeb']];
 const LIGHT=['daylight','glacier','channel','pocket','sakura','paper','basicw'];
 const sws=(cur,act)=>[['Dark',x=>!LIGHT.includes(x[0])],['Light',x=>LIGHT.includes(x[0])],['Custom',x=>x[0].startsWith('c:')]].map(([h,f])=>{const l=THEMES.concat((S.themes||[]).map(t=>['c:'+t.id,t.name,t.acc,t.bg])).filter(x=>!x[0].startsWith('c:')===(h!=='Custom')).filter(f);return l.length?`<h4>${h}</h4><div class="sws">${l.map(x=>`<button class="sw ${x[0]===cur?'on':''}" data-act="${act}" data-arg="${x[0]}" style="--a:${x[2]};--b:${x[3]}"><i></i><span>${x[1]}</span></button>`).join('')}</div>`:''}).join('');
@@ -1208,10 +1230,30 @@ function visible(){
     l=out.concat([...by.values()]); while(l.length&&l[l.length-1].gap)l.pop();
   }
   const run=NOW?l.findIndex(g=>g.id===NOW.id):-1;
-  if(run>0)l.unshift(l.splice(run,1)[0]);   // the running game is always first
+  if(run>0&&S.ui.view!=='ds')l.unshift(l.splice(run,1)[0]);   // the running game is always first
   const cap=+(S.ui.cap??24); MORE=0;
   if(cap&&!FULL&&S.ui.view==='shelf'&&tab==='all'&&!INF&&!q&&l.length>cap){MORE=l.length-cap;l=l.slice(0,cap)}   // a long shelf ends in a Full library tile
   return l;
+}
+// Home Menu places: every game and folder sits in a numbered place and stays there. An empty string is a blank space. Nothing closes up by itself.
+// Until something is moved, a page simply follows the sort order. Each tab and each folder has its own arrangement.
+const onBoard=()=>S.ui.view==='ds'&&!FULL&&tab!=='recent'&&!$('#q').value.trim();
+const slotKey=()=>(INF?'f:'+INF:tab)+(S.ui.show==='installed'?'~':'');
+function board(){
+  const fs=tab==='all'&&!INF?(S.folders||[]).map(f=>'f:'+f.id):[], keep=S.slots?.[slotKey()], now=visible().map(g=>g.gap?'':g.id);
+  if(!keep)return fs.concat(now);
+  const have=new Set(fs.concat(now.filter(Boolean))), out=keep.map(i=>have.delete(i)?i:'');
+  while(out.length&&!out[out.length-1])out.pop();
+  return out.concat([...have]);   // new games go after the last one and move nothing
+}
+function setBoard(b){   // a game that is away for now (a drive not plugged in) keeps its place unless something was put there
+  const old=S.slots?.[slotKey()]||[], out=b.map((x,i)=>x||(old[i]&&!b.includes(old[i])&&!GAMES.some(g=>g.id===old[i])&&!old[i].startsWith('f:')?old[i]:''));
+  (S.slots=S.slots||{})[slotKey()]=out;
+}
+function insert(b,at,x){   // between two games: the ones in the way shuffle along only as far as the nearest blank space
+  let R=at,L=at-1; while(b[R])R++; while(L>=0&&b[L])L--;
+  if(L>=0&&at-1-L<R-at){for(let k=L;k<at-1;k++)b[k]=b[k+1];b[at-1]=x;return at-1}
+  for(let k=R;k>at;k--)b[k]=b[k-1]; b[at]=x; return at;
 }
 // Home Menu pages: a page is as many whole columns as fit, the dots show which one you're on
 const dsGap=()=>parseFloat(getComputedStyle($('#grid')).columnGap)||14;
@@ -1219,13 +1261,14 @@ const pageW=()=>{if(S.ui.view!=='ds'||FULL)return 0;const m=$('main');if(!$('#gr
 let RSZ;
 function dots(){
   const m=$('main'), w=pageW(), G=$('#grid'), cw=parseFloat(getComputedStyle(G).gridAutoColumns)+dsGap(), per=w?Math.round(w/cw)*(S.ui.rows||3):0;
-  const real=G.querySelectorAll('.tile:not(.slot)').length, n=w?Math.max(1,Math.ceil(real/per)):0, want=w?n*per-real:0, have=G.querySelectorAll('.tile.slot');
-  if(have.length!==want){have.forEach(x=>x.remove());G.insertAdjacentHTML('beforeend','<div class="tile slot"><div class="art"></div></div>'.repeat(want))}   // like the 3DS, every page is a full board of slots
+  const real=G.querySelectorAll('.tile:not(.fill)').length, n=w?Math.max(1,Math.ceil(real/per))+(CARRY||ghost||EDIT?1:0):0, want=w?n*per-real:0, have=G.querySelectorAll('.fill');
+  if(have.length!==want){have.forEach(x=>x.remove());const from=real-(G.querySelector('[data-f=""]')?1:0);G.insertAdjacentHTML('beforeend',Array.from({length:want},(_,i)=>blank(from+i,'fill')).join(''))}   // like the 3DS, every page is a full board of places; while you move something there is one more empty page
   G.style.minWidth=n>1?((n-1)*w+m.clientWidth)+'px':'';   // pad the last page so every page lines up
   const pl=w?Math.max(22,(m.clientWidth-w+dsGap())/2):0; G.style.paddingLeft=w?pl+'px':''; m.style.setProperty('--pl',pl+'px'); m.style.setProperty('--pw',w?w+'px':'100vw');   // each page sits centred, nothing of the next one shows
-  const end=m.scrollLeft>=m.scrollWidth-m.clientWidth-2, cur=w?(end?n-1:Math.round(m.scrollLeft/w)):0;
-  $('#dots').innerHTML=n>1?Array.from({length:n},(_,i)=>`<i class="${i===cur?'on':''}" data-p="${i}"></i>`).join(''):'';
+  const x=glides.get(m)?.x??m.scrollLeft, end=x>=m.scrollWidth-m.clientWidth-2, cur=w?(end?n-1:Math.round(x/w)):0, h=n>1?Array.from({length:n},(_,i)=>`<i class="${i===cur?'on':''}" data-p="${i}"></i>`).join(''):'';
+  if($('#dots').innerHTML!==h)$('#dots').innerHTML=h;
 }
+const blank=(i,c='')=>`<div class="tile slot ${c}" data-slot="${i}" tabindex="-1"><div class="art"></div></div>`;
 $('main').addEventListener('scroll',()=>requestAnimationFrame(dots),{passive:true});
 $('main').addEventListener('scrollend',()=>{const m=$('main'),w=pageW();if(w&&!glides.has(m)&&m.scrollLeft%w&&m.scrollLeft<m.scrollWidth-m.clientWidth-2)glide(m,Math.round(m.scrollLeft/w)*w,0)});   // a trackpad swipe settles on a page
 $('main').addEventListener('wheel',e=>{const w=pageW();if(!w||e.ctrlKey||!e.deltaY)return;e.preventDefault();const m=$('main');if(m.dataset.flip)return;m.dataset.flip=1;setTimeout(()=>delete m.dataset.flip,350);glide(m,Math.max(0,(Math.round(m.scrollLeft/w)+Math.sign(e.deltaY))*w),0)},{passive:false});
@@ -1233,13 +1276,17 @@ $('#dots').addEventListener('click',e=>{const p=e.target.dataset.p;if(p!=null){g
 addEventListener('resize',()=>{clearTimeout(RSZ);RSZ=setTimeout(()=>{if(S){look();render(true)}},150)});
 function measure(){   // cover sizes that depend on the window, the size slider and the spacing
   document.documentElement.style.setProperty('--gmax',Math.max(120,$('main').clientHeight-150)+'px');
+  if(FULL||S.ui.view==='grid'){
+    const cs=getComputedStyle($('#grid')), G=parseFloat(cs.columnGap)||22, W=$('main').clientWidth-56, n=Math.max(2,Math.round((W+G)/(parseFloat(document.documentElement.style.getPropertyValue('--tile'))*1.4+G)));
+    document.documentElement.style.setProperty('--gc',n); document.querySelectorAll('.gs').forEach(x=>x.style.gridColumn='span '+Math.min(n,Math.max(1,x.querySelectorAll('.tile').length)));
+  }
   if(S.ui.view==='bento'&&!FULL){   // the row height comes from the real column width, so a tile is always the shape of a cover
     const G=gapNow(), W=$('main').clientWidth-32, most=($('main').clientHeight-70)*.345-G, n=Math.max(2,Math.floor((W+G)/(parseFloat(document.documentElement.style.getPropertyValue('--tile'))*.92+G)),Math.ceil((W+G)/(most+G))), c=(W+G)/n-G, D=document.documentElement.style;
     D.setProperty('--bn',n);D.setProperty('--br',(c/.69-G)/2+'px');D.setProperty('--bs',Math.min(4,n));
   }
 }
 new ResizeObserver(()=>{if(S&&DRAWN)measure()}).observe($('main'));   // the strip, tabs or details can change the room after the covers are up
-let DRAWN='';   // the layout the games on screen were built for
+let WASIN=null, DRAWN='';   // the layout the games on screen were built for
 function render(keep){
   DRAWN=S.ui.view;
   const used=systems().concat(UNSORTED).filter(s=>GAMES.some(g=>g.sys===s.id));
@@ -1248,11 +1295,12 @@ function render(keep){
   const tabs=ALLTABS.filter(t=>t[2]||t[0]===tab||t[0]==='all');
   $('#dock').innerHTML=tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-tab="${esc(t[0])}" title="${esc(t[1])}" tabindex="-1">${mark(t[0],t[1])}</button>`).join('');
   $('#dock .on')?.scrollIntoView({inline:'center',block:'nearest'});
-  const list=visible(), focusId=keep&&document.activeElement.dataset.id, focusR=document.activeElement.closest?.('.rail')?.dataset.r, heads=!INF&&tab==='all'&&!$('#q').value.trim()&&groupBy()!=='none'&&(groupBy()==='category'||used.length>1);
+  const left=WASIN&&!INF?WASIN:''; WASIN=INF; if(left)AT={i:0,f:left};   // back out of a folder: the selection lands on that folder
+  const list=visible(), at=AT, heads=!INF&&tab==='all'&&!$('#q').value.trim()&&groupBy()!=='none'&&(groupBy()==='category'||used.length>1);
   if(INF&&!fById(INF))INF=null;
   const inF=f=>GAMES.filter(g=>gs(g.id).dir===f.id), q0=$('#q').value.trim();
   const foldT=f=>`<button class="tile fold" data-f="${f.id}" title="${esc(f.name)}" ${f.col?`style="--acc:${esc(f.col)};--tint:${[1,3,5].map(i=>parseInt(hex6(f.col).slice(i,i+2),16)).join(',')}"`:''}><span class="art" style="--ar:1">${inF(f).length?`<span class="mini">${[0,1,2,3].map(n=>{const g=inF(f)[n],u=g&&artUrl(g);return u?`<i style="background-image:url('${esc(u)}')"></i>`:g?`<i style="background:linear-gradient(140deg,hsl(${hue(g.title)} 70% 46%),hsl(${(hue(g.title)+60)%360} 65% 22%))"></i>`:'<i></i>'}).join('')}</span>`:`<svg class="ic big" viewBox="0 0 24 24">${FLOOK[f.look]||FLOOK.folder}</svg>`}</span><span class="name"><svg class="ic" viewBox="0 0 24 24">${FLOOK[f.look]||FLOOK.folder}</svg>${esc(f.name)}</span><span class="meta">${inF(f).length} game${inF(f).length===1?'':'s'}</span></button>`;
-  const pre=INF?`<button class="tile fold" data-f="" title="Back"><span class="art" style="--ar:1"><svg class="ic bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span><span class="name">Back</span><span class="meta">${esc(fById(INF).name)}</span></button>`
+  const onB=onBoard(), pre=INF?`<button class="tile fold" data-f="" title="Back"><span class="art" style="--ar:1"><svg class="ic bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span><span class="name">Back</span><span class="meta">${esc(fById(INF).name)}</span></button>`
     :tab==='all'?(isStage()&&!q0?[]:S.folders||[]).filter(f=>!q0||(f.name+' '+inF(f).map(g=>g.title).join(' ')).toLowerCase().includes(q0.toLowerCase())).map(foldT).join(''):'';
   const nG=list.filter(g=>!g.gap).length; $('#count').textContent=nG+(nG===1?' game':' games');
   let last='';
@@ -1267,7 +1315,7 @@ function render(keep){
     findArt(g);
     return `<button class="tile ${NOW&&NOW.id===g.id?'playing':''} ${SEL.has(g.id)?'sel':''} ${z?'z-'+z:''}" data-id="${esc(g.id)}" title="${esc(g.title)}" style="--i:${Math.min(i,28)}">
       ${z==='w'?`<span class="cd" style="--w:url('${esc(S.wide[artKey(g)]||artUrl(g))}')"><b>${esc(g.title)}</b><small>${esc(s.label||s.name)}</small><small>${o.time?played(o.time):g.owned?'Not installed':o.last?'':'Not played yet'}</small></span>`:''}<span class="art ${z&&z!=='n'&&Math.abs((AR[g.sys]||1)-1.05)<.16?'sq':''}" ${cover(g,z==='n'&&S.wide[artKey(g)])}${o.fav?`<svg class="fav" viewBox="0 0 24 24">${FLOOK.star}</svg>`:''}${NOW&&NOW.id===g.id?'<span class="run">Running</span>':''}</span>${o.last||bento?'':'<span class="new"></span>'}
-      <span class="name">${esc(g.title)}</span><span class="meta">${esc(g.owned?'Not installed':s.label||s.name)}${played(o.time)?', '+played(o.time):''}</span></button>`};
+      <span class="name">${esc(g.title)}</span><span class="meta">${esc(g.owned?'Not installed':s.label||s.name)}${played(o.time)?', '+played(o.time):''}</span>${S.ui.view==='list'&&!FULL?`<span class="lc"><span>${esc(s.label||s.name)}</span><span>${g.owned?'Not installed':played(o.time)||''}</span><span>${o.last?esc(ago(o.last).replace('Last played ','').replace(/^./,c=>c.toUpperCase())):'Not played yet'}</span></span>`:''}</button>`};
   measure();
   if(isStage()){
     const home=tab==='all'&&!INF&&!q0, R=home?rails():[];
@@ -1275,46 +1323,78 @@ function render(keep){
     if(home)$('#count').textContent=GAMES.length+(GAMES.length===1?' game':' games');
     $('#grid').innerHTML=home?R.map(r=>railHtml(r,(r.folders?(S.folders||[]).map(foldT).join(''):r.list.map(tileT).join(''))+seeAll(r))).join('')
       :railHtml({id:tab,name:INF?fById(INF).name:q0?'Results':(ALLTABS.find(t=>t[0]===tab)||['',''])[1],n:nG},pre+list.filter(g=>!g.gap).map(tileT).join(''),true);
-  }else $('#grid').innerHTML=backT+pre+list.map((g,i)=>{
+  }else if(onB)$('#grid').innerHTML=(INF?pre:'')+board().map((id,i)=>{const g=id&&GAMES.find(x=>x.id===id), f=!g&&id&&fById(id.slice(2));return g?tileT(g,i%60).replace('<button ',`<button data-slot="${i}" `):f?foldT(f).replace('<button ',`<button data-slot="${i}" `):blank(i)}).join('');
+  else $('#grid').innerHTML=backT+pre+list.map((g,i)=>{
     if(g.gap)return `<button class="tile gap" data-gap="${g.id}" tabindex="-1" title="Empty slot"><span class="art"></span><span class="name">&nbsp;</span></button>`;
     const s=sysOf(g.sys), o=gs(g.id), k=o.fav&&tab!=='fav'&&tab!=='recent'?'\u0001':groupBy()==='category'?(cats(g)[0]||'Other'):g.sys, head=heads&&k!==last?`<div class="sec">${k==='\u0001'?'Favourites':groupBy()==='category'?esc(k):esc(s.name)}</div>`:''; last=k;
     return head+tileT(g,i)}).join('');
+  if((FULL||S.ui.view==='grid')&&heads){   // small groups share a line instead of each taking a whole one
+    const G=$('#grid'); if(pre)G.insertAdjacentHTML('afterbegin','<div class="sec">Folders</div>'); let box=null;
+    for(const x of [...G.children]){if(x.className==='sec'||!box){box=document.createElement('div');box.className='gs';x.before(box)}box.append(x)}
+    measure();
+  }
   if(MORE)$('#grid').insertAdjacentHTML('beforeend',`<button class="tile fold more" data-more="1" title="Full library"><span class="art" style="--ar:1"><svg class="ic big" viewBox="0 0 24 24">${ICON.layout}</svg><b class="mn">+${MORE}</b></span><span class="name">Full library</span><span class="meta">All ${GAMES.length} games</span></button>`);
   const chip=(g,note)=>{const u=artUrl(g);return `<button class="glass" data-n="${esc(g.id)}" tabindex="-1" title="${esc(g.title)}"><i style="${u?`background-image:url('${esc(u)}')`:`background:linear-gradient(140deg,hsl(${hue(g.title)} 70% 46%),hsl(${(hue(g.title)+60)%360} 65% 22%))`}"></i><b>${esc(g.title)}</b><small>${note}</small></button>`};
   const rec=GAMES.filter(g=>gs(g.id).last).sort((a,b)=>gs(b.id).last-gs(a.id).last).slice(0,4), fresh=GAMES.filter(g=>!g.owned&&S.seen[g.id]>Date.now()-14*864e5&&!gs(g.id).last).sort((a,b)=>S.seen[b.id]-S.seen[a.id]).slice(0,4);
   $('#news').innerHTML=tab==='all'&&!INF&&!q0&&S.ui.news!==false?(rec.length?'<span>Jump back in</span>'+rec.map(g=>chip(g,ago(gs(g.id).last).replace('Last played ',''))).join(''):'')+(fresh.length?'<span>New</span>'+fresh.map(g=>chip(g,sysOf(g.sys).label||sysOf(g.sys).name)).join(''):''):'';
   const em=$('#empty'); em.hidden=list.length>0||!!pre||isStage()&&!!$('.tile');
   if(!list.length)em.innerHTML=GAMES.length?'Nothing here yet.':'No games yet.<br>Point Cove at the folder where your games are and they show up here. Nothing gets moved.<br><br><button class="btn pri xl" data-act="addgames">Add a games folder</button>';
-  const t=focusId&&(focusR&&tiles().find(x=>x.dataset.id===focusId&&x.closest('.rail')?.dataset.r===focusR)||tiles().find(x=>x.dataset.id===focusId));
-  if(document.activeElement!==$('#q'))(t||$('.tile'))?.focus({preventScroll:!!keep});   // typing in search keeps the cursor in the box
-  else hero(list.find(g=>!g.gap)||null);
-  if(!list.length&&!$('.tile')&&document.activeElement!==$('#q'))hero(null);
+  const all=tiles(), same=x=>x.dataset.id===at.id&&x.dataset.f===at.f, t=(keep||left)&&(all.find(x=>same(x)&&x.closest('.rail')?.dataset.r===at.r)||all.find(same)||all[Math.min(at.i,all.length-1)]);   // the selection stays on the same game, or on its neighbour if it is gone
+  if($('#layer').children.length||document.activeElement===$('#q')){const x=t||all[0];if(x){note1(x);heroOf(x)}else hero(null)}   // a panel or the search box keeps the cursor
+  else if(t||all[0]){(t||all[0]).focus({preventScroll:!!keep});heroOf(t||all[0])}
+  else hero(null);
+  padHints(); if(left&&t&&!$('#layer').children.length)requestAnimationFrame(()=>t.isConnected&&goto(t)); if(CARRY)tiles().forEach(x=>x.classList.toggle('lifted',CARRY.includes(keyOf(x))));
   requestAnimationFrame(dots);
 }
 const game=el=>GAMES.find(g=>g.id===el?.dataset?.id);
-const tiles=()=>[...document.querySelectorAll('.tile:not(.slot)')];
+const tiles=()=>[...document.querySelectorAll('.tile:not(.slot)')], keyOf=t=>t.dataset.f?'f:'+t.dataset.f:t.dataset.id;
+let AT={i:0};   // where the selection is, so it survives a redraw or a closed panel
+const note1=t=>{AT={id:t.dataset.id,f:t.dataset.f,r:t.closest('.rail')?.dataset.r,i:Math.max(0,tiles().indexOf(t))}};
+const heroOf=t=>{const g=game(t);g?hero(g):heroMore(t)};
+function heroMore(t){   // a folder, Back or Full library: what is in it instead of an empty space
+  const f=t.dataset.f?fById(t.dataset.f):t.dataset.f===''?fById(INF):null, l=f?GAMES.filter(g=>gs(g.id).dir===f.id):[], h=$('#hero'), mins=l.reduce((a,g)=>a+(gs(g.id).time||0),0); hero(null);
+  if(t.classList.contains('slot'))return; h.classList.remove('none');
+  h.innerHTML=`<div class="cover fold">${t.querySelector('.art').innerHTML}</div><div class="info"><h1>${esc(f?f.name:t.title)}</h1><div class="ml"><b>${esc(f?l.length+(l.length===1?' game':' games'):t.querySelector('.meta')?.textContent||'')}</b>${mins?`<span>${played(mins)} played</span>`:''}</div>${l.length?`<p class="about">${esc(l.slice(0,6).map(g=>g.title).join(', '))}${l.length>6?' and '+(l.length-6)+' more':''}</p>`:''}
+    <div class="cta"><button class="go" tabindex="-1" data-h="open">${t.dataset.f===''?'Back':'Open'}</button>${t.dataset.f?'<button tabindex="-1" data-h="fopt">Options</button>':''}</div></div>`;
+}
 const wallFor=()=>(S.ui.walls||{})[INF?'f:'+INF:tab]||S.ui.wall;   // each tab and folder can have its own background
-let HERO=null, LAZY;
+const gl=(a,p,n)=>`<b class="gl"><span class="gx">${a}</span><span class="gp"><svg viewBox="0 0 24 24">${p}</svg></span><span class="gn">${n}</span></b>`;
+const GL={a:['A','<path d="M6 6l12 12M18 6L6 18"/>','B'],b:['B','<circle cx="12" cy="12" r="7"/>','A'],x:['X','<path d="M6 6h12v12H6z"/>','Y'],y:['Y','<path d="M12 5l8 14H4z"/>','X']};
+function padHints(){   // the buttons that do something right now, named the way this controller names them
+  const w=(x,p,n)=>`<b class="gl w"><span class="gx">${x}</span><span class="gp">${p}</span><span class="gn">${n}</span></b>`, k=x=>gl(...GL[x]), page=[w('LT RT','L2 R2','ZL ZR'),'Page'];
+  $('#hints').innerHTML=(CARRY?[[k('a'),'Place'],INF?0:[k('x'),'Make a folder'],[k('b'),'Put back'],page]:EDIT?[[k('a'),'Move'],[k('x'),'Select'],[k('y'),'Options'],[k('b'),'Done']]
+    :[[k('a'),AT.f!==undefined?'Open':'Start'],[k('y'),isStage()?'Options':'Options, hold to move'],[k('x'),'Favourite'],[w('LB RB','L1 R1','L R'),'Tabs'],page,[w('VIEW','SHARE','<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>'),'Layout'],[w('MENU','OPTIONS','<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'),'Settings']]).filter(Boolean).map(x=>`<span>${x[0]}${x[1]}</span>`).join('');
+}
+let HERO=null, LAZY; const CUR=()=>tiles().find(x=>x.dataset.id===AT.id&&x.dataset.f===AT.f);
 $('#hero').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});   // the buttons never take the cursor off the game
-$('#hero').addEventListener('click',e=>{const a=e.target.closest('[data-h]')?.dataset.h;if(!a||!HERO)return;a==='go'?start(HERO):a==='opts'?details(HERO):fav(HERO)});
+$('#hero').addEventListener('click',e=>{const a=e.target.closest('[data-h]')?.dataset.h;if(a==='open')return CUR()?.click();if(a==='fopt')return opts(CUR());if(!a||!HERO)return;a==='go'?start(HERO):a==='opts'?details(HERO):fav(HERO)});
 function hero(g){
   const h=$('#hero'); h.classList.toggle('none',!g);
-  if(!g){HERO=null;if(!wallFor())for(const b of [$('#bg'),$('#bgart')]){b.dataset.img='';b.classList.add('swap')}return}   // a folder or Back has no art of its own: fade the last game's out
+  if(!g){HERO=null;world('');$('#hero').style.setProperty('--wide','none');if(!wallFor())for(const b of [$('#bg'),$('#bgart')]){b.dataset.img='';b.classList.add('swap')}return}   // a folder or Back has no art of its own: fade the last game's out
   const o=gs(g.id), s=sysOf(g.sys), r=resolve(g), u=artUrl(g);
-  const M=S.meta[artKey(g)]||{}, lg=S.ui.view==='stage'&&S.ui.logos!==false&&S.logo[artKey(g)], gl=(a,p,n)=>`<b class="gl"><span class="gx">${a}</span><span class="gp"><svg viewBox="0 0 24 24">${p}</svg></span><span class="gn">${n}</span></b>`;
+  const M=S.meta[artKey(g)]||{}, lg=S.ui.view==='stage'&&S.ui.logos!==false&&S.logo[artKey(g)];
   HERO=g; clearTimeout(LAZY); LAZY=setTimeout(()=>{if(S.ui.view==='stage'&&S.ui.logos!==false)findLogo(g);if(S.ui.tone)tone(g)},380); if(S.ui.tone)applyTone(g);
   h.innerHTML=`<div class="cover" ${cover(g)}</div><div class="info">${lg?`<img class="logo" alt="${esc(g.title)}" src="${esc(lg)}" onload="this.parentNode.classList.add('lgok')" onerror="this.remove()">`:''}<h1>${esc(g.title)}</h1>
     <div class="ml">${ART['systems/'+g.sys]?`<img class="lg" alt="${esc(s.name)}" src="/file?t=${T}&p=${encodeURIComponent(ART['systems/'+g.sys])}">`:`<b>${svg(glyph(g.sys))}${esc(s.name)}</b>`}${M.y?`<span>${esc(M.y)}</span>`:''}${cats(g).slice(0,2).map(c=>`<span>${esc(c)}</span>`).join('')}${o.st?`<span>${stName(o.st)}</span>`:''}${starRow(o.rate)}</div>
     <p style="margin-top:5px">${esc(played(o.time)?played(o.time)+' played. '+(o.last?ago(o.last):''):o.last?ago(o.last):g.owned?'In your library, not installed':'Never played')}${r||g.owned?'':esc(g.sys==='unsorted'?'. Pick a system to play':'. No emulator set up yet')}</p>
     ${M.d?`<p class="about">${esc(M.d)}</p>`:''}
-    <div class="cta"><button class="go" tabindex="-1" data-h="go">${gl('A','<path d="M6 6l12 12M18 6L6 18"/>','B')}${svg(g.owned?PIC.get:PIC.play)}${g.owned?'Install':NOW&&NOW.id===g.id?'Return':'Play'}</button><button tabindex="-1" data-h="opts">${gl('Y','<path d="M12 5l8 14H4z"/>','X')}Options</button><button tabindex="-1" class="${o.fav?'on':''}" data-h="fav" title="Favourite">${gl('X','<path d="M6 6h12v12H6z"/>','Y')}${svg(FLOOK.star)}</button></div></div>`;
+    <div class="cta"><button class="go" tabindex="-1" data-h="go">${gl(...GL.a)}${svg(g.owned?PIC.get:PIC.play)}${g.owned?'Install':NOW&&NOW.id===g.id?'Return':'Play'}</button><button tabindex="-1" data-h="opts">${gl(...GL.y)}Options</button><button tabindex="-1" class="${o.fav?'on':''}" data-h="fav" title="Favourite">${gl(...GL.x)}${svg(FLOOK.star)}</button></div></div>`;
   h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
   if(window.CoveNative)try{CoveNative.call('second',JSON.stringify({title:g.title,sys:s.name,year:S.meta[artKey(g)]?.y||'',about:S.meta[artKey(g)]?.d||'',img:/^https:/.test(u)?u:u?'https://cove.local'+u:'',acc:getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()}))}catch{}
   const bg=$('#bg'), img=wallFor()?`url("/file?t=${T}&p=${encodeURIComponent(wallFor())}")`:u?`url("${u}")`:'';
   $('#hero').style.setProperty('--wide',S.wide[artKey(g)]?`url("${S.wide[artKey(g)]}")`:'none');
+  world(wallFor()?'':u);
   const wide=S.wide[artKey(g)], sharp=$('#bgart'), vid=/\.(mp4|webm)$/i.test(wallFor()||''), big=vid?'none':wallFor()?img:wide?`url("${wide}")`:img;
   if(bg.dataset.img!==img){bg.dataset.img=img;bg.classList.add('swap');setTimeout(()=>{if(bg.dataset.img!==img)return;bg.style.backgroundImage=img;bg.classList.remove('swap')},240)}
   if(sharp.dataset.img!==big){sharp.dataset.img=big;sharp.classList.add('swap');setTimeout(()=>{if(sharp.dataset.img!==big)return;sharp.style.backgroundImage=big;sharp.classList.toggle('wide',!vid&&!!(wide||wallFor()));sharp.classList.remove('swap')},240)}
+}
+// the light behind everything: the cover shrunk to a handful of colours and stretched over the window. One game's light melts into the next
+let WNOW='', WT=0;
+function world(u){
+  if(u===WNOW)return; WNOW=u; const c=$('#world'), x=c.getContext('2d'), W=c.width, H=c.height, old=document.createElement('canvas'), next=document.createElement('canvas'); old.width=next.width=W; old.height=next.height=H; old.getContext('2d').drawImage(c,0,0);
+  const go=()=>{if(WNOW!==u)return;cancelAnimationFrame(WT);const t0=performance.now(), ms=S.ui.motion==='off'?1:600;(function f(now){const k=Math.min(1,Math.max(0,(now-t0)/ms)), e=1-(1-k)**3;x.clearRect(0,0,W,H);x.globalAlpha=1-e;x.drawImage(old,0,0);x.globalAlpha=e;x.globalCompositeOperation='lighter';x.drawImage(next,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';if(k<1)WT=requestAnimationFrame(f)})(t0)};
+  if(!u)return go();
+  const im=new Image(); im.onload=()=>{const a=document.createElement('canvas'), n=next.getContext('2d'); a.width=5; a.height=4; const y=a.getContext('2d'); y.imageSmoothingQuality='high'; y.filter='saturate(1.5)'; y.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*.8,0,0,5,4); n.imageSmoothingQuality='high'; n.filter='blur(7px)'; n.drawImage(a,-14,-14,W+28,H+28); go()}; im.onerror=go; im.src=u;
 }
 // eased scrolling that can be redirected mid-flight (wheel, keys and controller all feed the same target)
 const glides=new Map();
@@ -1326,6 +1406,7 @@ function glide(el,x,y){
   if(S.ui.motion==='off'){if(g.x!=null)el.scrollLeft=g.x;if(g.y!=null)el.scrollTop=g.y;glides.delete(el);return}
   if(g.on)return; g.on=1; g.px=el.scrollLeft; g.py=el.scrollTop;
   const step=()=>{
+    if(glides.get(el)!==g)return;   // cancelled or replaced: stop for real
     let busy=false;
     if(g.x!=null){const d=g.x-g.px;if(Math.abs(d)>.5){g.px+=d*.17;busy=true}else g.px=g.x;el.scrollLeft=g.px}
     if(g.y!=null){const d=g.y-g.py;if(Math.abs(d)>.5){g.py+=d*.17;busy=true}else g.py=g.y;el.scrollTop=g.py}
@@ -1360,29 +1441,42 @@ function nearest(list,cur,dx,dy,lined){
   return best;
 }
 function move(dx,dy){
-  const t=tiles(), q=[...document.querySelectorAll('#quick button')], cur=document.activeElement;
+  const t=CARRY&&onBoard()?[...document.querySelectorAll('.tile')]:tiles(), q=[...document.querySelectorAll('#quick button')]; let cur=document.activeElement;
   if(q.includes(cur)){   // the round buttons under the games: left/right along them, up back to the games
-    const n=dx?q[q.indexOf(cur)+dx]:dy<0?(LASTT&&LASTT.isConnected?LASTT:t[0]):null;
+    const n=dx?q[q.indexOf(cur)+dx]:dy<0?CUR()||t[0]:null;
     if(n){t.includes(n)?goto(n):(n.focus(),blip('move'))} return;
   }
   const nw=[...document.querySelectorAll('#news button')];
   if(nw.includes(cur)){   // the strip above the games: left/right along it, down back to the games
-    const n=dx?nw[nw.indexOf(cur)+dx]:dy>0?(LASTT&&LASTT.isConnected?LASTT:t[0]):null;
+    const n=dx?nw[nw.indexOf(cur)+dx]:dy>0?CUR()||t[0]:null;
     if(n){t.includes(n)?goto(n):(n.focus(),n.scrollIntoView({inline:'nearest',block:'nearest'}),blip('move'))} return;
   }
   if(!t.length){if(dy>0){q[0].focus();blip('move')}return}
-  if(!t.includes(cur))return goto(t[0]);
+  if(!t.includes(cur))cur=CUR()||t[0];
+  if(!glides.size&&!seen(cur))return goto(mid(t));   // the page was scrolled away from the selection: carry on from what is on screen
   const R=cur.closest('.rail:not(.wrap)');
   if(R){
-    if(dx){const n=dx>0?cur.nextElementSibling:cur.previousElementSibling;return n&&goto(n)}
-    const all=[...document.querySelectorAll('.rail')], nr=all[all.indexOf(R)+dy];   // each row remembers where you were on it
-    if(nr){const k=nr.querySelector('.rr').children;return goto(k[Math.min(k.length-1,+nr.dataset.at||0)])}
+    const all=[...document.querySelectorAll('.rail')], at=all.indexOf(R), line=x=>Math.abs(x.offsetTop-R.offsetTop)<20;
+    if(dx){let n=dx>0?cur.nextElementSibling:cur.previousElementSibling;if(!n){const o=all[at+dx];if(o&&line(o))n=dx>0?o.querySelector('.tile'):[...o.querySelectorAll('.tile')].pop()}return n&&goto(n)}   // short rows sit side by side, so left and right run on into the neighbour
+    const next=dy>0?all.slice(at+1).filter(x=>!line(x)):all.slice(0,at).reverse().filter(x=>!line(x)), row=next.filter(x=>Math.abs(x.offsetTop-next[0].offsetTop)<20);
+    if(row.length>1)return goto(nearest(row.flatMap(x=>[...x.querySelectorAll('.tile')]),cur,0,dy)||row[0].querySelector('.tile'));
+    if(row[0]){const k=row[0].querySelector('.rr').children;return goto(k[Math.min(k.length-1,+row[0].dataset.at||0)])}   // each long row remembers where you were on it
     if(dy>0){LASTT=cur;q[0].focus();blip('move')} return;
   }
-  const n=nearest(t,cur,dx,dy,!!dx)||(dx?t[t.indexOf(cur)+dx]:null);   // end of a row carries on in reading order
-  if(n)goto(n); else if(dy>0){LASTT=cur;q[0].focus();blip('move')} else if(dy<0&&nw[0]){LASTT=cur;nw[0].focus();blip('move')}
+  const ds=pageW(), r=cur.getBoundingClientRect(); let n=nearest(t,cur,dx,dy,!!dx||!!ds);
+  if(!n&&ds){n=nearest(t,cur,dx,dy);if(n&&dy){const b=n.getBoundingClientRect();if(Math.max(b.left-r.right,r.left-b.right)>r.width*2)n=null}}   // Home Menu: past blank spaces to the closest game that way
+  if(!n&&dx&&!ds&&!CARRY&&!(S.ui.view==='list'&&!FULL))n=t[t.indexOf(cur)+dx];   // end of a row carries on in reading order
+  if(n)goto(n); else if(CARRY)return; else if(dy>0){LASTT=cur;q[0].focus();blip('move')} else if(dy<0&&nw[0]){LASTT=cur;nw[0].focus();blip('move')}
 }
 let LASTT;
+const seen=t=>{const a=$('main').getBoundingClientRect(),b=t.getBoundingClientRect(),x=(b.left+b.right)/2,y=(b.top+b.bottom)/2;return x>a.left&&x<a.right&&y>a.top&&y<a.bottom};
+const mid=(l,x,y)=>{const a=$('main').getBoundingClientRect();x??=a.left+a.width*.3;y??=a.top+a.height*.4;let best=l[0],bs=1e9;for(const t of l){const b=t.getBoundingClientRect(),d=Math.hypot((b.left+b.right)/2-x,(b.top+b.bottom)/2-y);if(d<bs){bs=d;best=t}}return best};
+function leap(d,far){   // LT/RT and Page Up/Down: one screenful on, same column. far: the first or the last game
+  const t=CARRY&&onBoard()?[...document.querySelectorAll('.tile')]:tiles(); if(!t.length)return; if(far)return goto(d<0?t[0]:t[t.length-1]);
+  const cur=t.includes(document.activeElement)?document.activeElement:CUR()||t[0], b=cur.getBoundingClientRect(), x=(b.left+b.right)/2, y=(b.top+b.bottom)/2, rr=cur.closest('.rail:not(.wrap)')&&cur.parentNode, m=$('main'), w=pageW();
+  const side=rr||w||S.ui.view==='shelf'&&!FULL, l=rr?[...rr.children]:t, by=d*(w||(side?(rr||m).clientWidth*.8:m.clientHeight*.85)), ahead=l.filter(z=>{const q=z.getBoundingClientRect();return side?((q.left+q.right)/2-x)*d>4:((q.top+q.bottom)/2-y)*d>4});
+  if(ahead.length)goto(mid(ahead,side?x+by:x,side?y:y+by));
+}
 function cycle(d){const b=[...$('#dock').children],i=b.findIndex(x=>x.classList.contains('on'));tab=b[(i+d+b.length)%b.length].dataset.tab;render();blip('tab')}
 function fav(g){if(!g)return;const o=gs(g.id);o.fav=!o.fav;save();render(true);hero(g);blip('ok')}
 function menu(kind){
@@ -1468,7 +1562,7 @@ function launchFx(g,r){
   d.innerHTML=`<div>${media(g)}<h2>${esc(g.title)}</h2><p>Starting in ${esc(r.name)}${r.need?' &middot; F1 or Start + Select opens its menu':''}</p><div class="bar"><i></i></div></div>`;
   document.body.append(d);setTimeout(()=>d.classList.add('out'),2300);setTimeout(()=>d.remove(),2800);
 }
-$('#grid').addEventListener('click',e=>{if(dragged||e.target.closest('.rn'))return;const tg=e.target.closest('[data-tabgo]');if(tg){tab=tg.dataset.tabgo;render();return blip('open')}const mb=e.target.closest('[data-more],[data-back]');if(mb){FULL=!!mb.dataset.more;look();render();blip(FULL?'open':'back');return}const gp=e.target.closest('.tile.gap');if(gp){if(EDIT){snap();S.order=S.order.filter(i=>i!==gp.dataset.gap);save();render(true)}return}const st=e.target.closest('.tile');if(st&&game(st)&&(EDIT||e.ctrlKey||e.shiftKey)){if(!EDIT)edit(true);return pickTile(st,e.shiftKey)}if(EDIT)return;const t=e.target.closest('.tile'),g=game(t);if(g)start(g);else if(t){INF=t.dataset.f||null;render();blip(INF?'open':'back')}});
+$('#grid').addEventListener('click',e=>{if(dragged||e.target.closest('.rn'))return;if(CARRY){e.target.closest('.tile')?.focus();return setDown('place')}if(e.target.closest('.slot'))return;const tg=e.target.closest('[data-tabgo]');if(tg){tab=tg.dataset.tabgo;render();return blip('open')}const mb=e.target.closest('[data-more],[data-back]');if(mb){FULL=!!mb.dataset.more;look();render();blip(FULL?'open':'back');return}const gp=e.target.closest('.tile.gap');if(gp){if(EDIT){snap();S.order=S.order.filter(i=>i!==gp.dataset.gap);save();render(true)}return}const st=e.target.closest('.tile');if(st&&game(st)&&(EDIT||e.ctrlKey||e.shiftKey)){if(!EDIT)edit(true);return pickTile(st,e.shiftKey)}if(EDIT)return;const t=e.target.closest('.tile'),g=game(t);if(g)start(g);else if(t){INF=t.dataset.f||null;render();blip(INF?'open':'back')}});
 const opts=t=>{const g=game(t),f=fById(t?.dataset?.f);g?details(g):f&&folderEdit(f)};   // Options for whatever tile this is: a game or a folder
 $('#grid').addEventListener('contextmenu',e=>{const t=e.target.closest('.tile');if(!t)return;e.preventDefault();opts(t)});
 // folders: drop a game on another game to start one, drop it on a folder to add it, right-click (long-press on a touch screen) the background to make one, right-click a folder to change it
@@ -1491,8 +1585,8 @@ let drag=null, ghost=null, dragged=false, EDIT=false;
 let SEL=new Set(), LASTSEL=null;
 function edit(on){
   EDIT=on; document.body.classList.toggle('edit',on); if(!on)SEL.clear();
-  if(on&&S.ui.sort!=='custom'&&!isStage()){const now=visible().map(g=>g.id);S.order=now.concat(GAMES.map(g=>g.id).filter(i=>!now.includes(i)));S.ui.sort='custom';save()}   // start from what is on screen
-  render(true); bulkBar(); if(on)!isStage()&&toast('Drag to arrange. Click covers to select several');
+  if(on&&!onBoard()&&S.ui.sort!=='custom'&&!isStage()){const now=visible().map(g=>g.id);S.order=now.concat(GAMES.map(g=>g.id).filter(i=>!now.includes(i)));S.ui.sort='custom';save()}   // start from what is on screen
+  render(true); bulkBar(); if(on&&!isStage()&&!document.body.classList.contains('pad'))toast('Drag to arrange. Click covers to select several'); padHints();
 }
 function pickTile(t,range){   // click: one game; Shift+click: everything between this and the last one picked
   const id=t.dataset.id, ids=tiles().map(x=>x.dataset.id).filter(Boolean);
@@ -1503,12 +1597,12 @@ function pickTile(t,range){   // click: one game; Shift+click: everything betwee
 function bulkBar(){
   const b=$('#bulk'); b.hidden=!EDIT; if(!EDIT)return;
   const n=SEL.size, dis=n?'':'disabled', sel=[...SEL].map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
-  b.innerHTML=`<b>${n?n+' selected':'Click covers to select'}</b><button class="btn pri" data-b="done">Done</button><button class="btn" data-b="undo" ${UNDO.length?'':'disabled'}>Undo</button><button class="btn" data-b="gap">${n?'Add a space after':'Add a space'}</button><button class="btn" data-b="reorder">Reset order</button>
+  b.innerHTML=`<b>${n?n+' selected':'Click covers to select'}</b><button class="btn pri" data-b="done">Done</button><button class="btn" data-b="undo" ${UNDO.length?'':'disabled'}>Undo</button>${onBoard()||isStage()?'':`<button class="btn" data-b="gap">${n?'Add a space after':'Add a space'}</button>`}<button class="btn" data-b="reorder">Reset order</button>
     <button class="btn" data-b="all">${n&&n===visible().length?'Select none':'Select all'}</button>
     <button class="btn" data-b="pin" ${dis}>${sel.length&&sel.every(g=>gs(g.id).fav)?'Unfavourite':'Favourite'}</button>
     <select data-b="dir" ${dis}><option value="">Move to folder...</option>${(S.folders||[]).map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')}<option value="+">New folder</option><option value="-">Out of folders</option></select>
     <input type="text" data-b="cats" placeholder="Set categories" ${dis}>
-    <select data-b="span" ${dis}><option value="">Bento size...</option>${SPANS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>
+    <select data-b="span" ${dis} ${S.ui.view==='bento'?'':'hidden'}><option value="">Bento size...</option>${SPANS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>
     <select data-b="st" ${dis}><option value="">Status...</option>${STATES.map(x=>`<option value="${x[0]||'-'}">${x[1]}</option>`).join('')}</select>
     <select data-b="sys" ${dis}><option value="">Change system...</option>${systems().filter(x=>!STORES.includes(x.id)).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select>
     <button class="btn" data-b="art" ${dis}>Find artwork again</button>
@@ -1520,7 +1614,7 @@ $('#bulk').addEventListener('click',async e=>{
   const a=e.target.closest('[data-b]')?.dataset.b; if(!a||e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
   if(a==='done')return edit(false);
   if(a==='undo')return undo();
-  if(a==='reorder'){snap();S.order=null;S.ui.sort='console';save();blip('ok');toast('Order reset. Ctrl+Z brings it back');return render(true)}   // clears every empty slot and hand-made order
+  if(a==='reorder'){snap();unplace();save();blip('ok');toast('Order reset. Ctrl+Z brings it back');return render(true)}   // clears every empty slot and hand-made order
   if(a==='gap'){snap();if(!S.order?.length){const now=visible().map(g=>g.id);S.order=now.concat(GAMES.map(g=>g.id).filter(i=>!now.includes(i)))}S.ui.sort='custom';const ids=SEL.size?[...SEL]:[],O=S.order;const after=ids.length?ids:[LASTT?.dataset?.id||document.activeElement?.dataset?.id||O[0]].filter(Boolean);after.forEach(id=>O.splice(O.indexOf(id)+1,0,'_gap:'+uid()));save();blip('ok');return render(true)}
   if(a!=='all')snap();
   if(a==='all'){const v=visible().map(g=>g.id);SEL.size===v.length?SEL.clear():v.forEach(i=>SEL.add(i));render(true);return bulkBar()}
@@ -1538,36 +1632,39 @@ $('#bulk').addEventListener('change',e=>{
   if(a==='sys'){each((o,g)=>{if(g&&!g.store){o.sys=v;g.sys=v;delete o.emu}});toast('Moved to '+sysOf(v).name)}
   save(); blip('ok'); render(true); bulkBar();
 });
+const unplace=()=>{if(onBoard())return delete S.slots?.[slotKey()];S.order=null;S.ui.sort='console'};   // forget the hand-made arrangement
 let UNDO=[];
-function snap(){UNDO.push(JSON.stringify({s:S.ui.sort,o:S.order||null,f:S.folders||[],g:Object.fromEntries(Object.entries(S.games).map(([k,v])=>[k,{dir:v.dir,fav:v.fav,cats:v.cats,hide:v.hide,sys:v.sys}]))}));if(UNDO.length>40)UNDO.shift();bulkBar()}
+function snap(){UNDO.push(JSON.stringify({s:S.ui.sort,o:S.order||null,sl:S.slots||{},f:S.folders||[],g:Object.fromEntries(Object.entries(S.games).map(([k,v])=>[k,{dir:v.dir,fav:v.fav,cats:v.cats,hide:v.hide,sys:v.sys}]))}));if(UNDO.length>40)UNDO.shift();bulkBar()}
 async function undo(){
   const u=UNDO.pop(); if(!u)return toast('Nothing to undo'); const d=JSON.parse(u); let hid=false;
-  S.order=d.o; S.folders=d.f; if(d.s)S.ui.sort=d.s;
+  S.order=d.o; S.slots=d.sl; S.folders=d.f; if(d.s)S.ui.sort=d.s;
   for(const k in S.games){const o=S.games[k],p=d.g[k]||{};for(const f of ['dir','fav','cats','hide','sys']){if(f==='hide'&&!!o.hide!==!!p.hide)hid=true;p[f]===undefined?delete o[f]:o[f]=p[f]}}
   save(); if(hid)await scan(); else GAMES.forEach(g=>{const s=gs(g.id).sys;if(s&&!g.store)g.sys=s});
   blip('back'); toast('Undone'); render(true); bulkBar();
 }
 const shift=(a,x,y)=>{const from=a.indexOf(x);a.splice(from,1);const to=a.indexOf(y);a.splice(from<=to?to+1:to,0,x)};   // x lands on the far side of y, the way it looks on screen
-// where a drop would land: on a cover's middle = into it (folder), near its edges or in a gap = beside it
+// where a drop would land: a blank space = there, a cover's middle = into it (folder), near its edges = beside it
 function spot(e){
-  const v=vflow(), p=v?e.clientY:e.clientX, mine=game(drag.t);
-  let t=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tile'), mode;
+  const v=vflow(), p=v?e.clientY:e.clientX, mine=game(drag.t), bd=onBoard();
+  let t=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.tile'), near=t, mode;
   if(t===drag.t)return null;
   if(drag.t.dataset.gap){if(!t||!game(t))return null;const r=t.getBoundingClientRect();return{t,mode:(p-(v?r.top:r.left))/(v?r.height:r.width)<.5?'before':'after'}}   // an empty slot only moves between games
   if(t?.dataset.gap&&mine)return{t,mode:'gap'};
-  if(!t){let best=220;for(const x of tiles()){if(x===drag.t)continue;const r=x.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);if(d<best){best=d;t=x}}if(!t)return null}
-  const r=t.getBoundingClientRect(), f=(p-(v?r.top:r.left))/(v?r.height:r.width);
-  if(!game(t))return mine?{t,mode:'into'}:t.dataset.f?{t,mode:f<.5?'before':'after'}:null;   // games go into folders; folders only swap with folders
-  if(!mine)return null;
-  mode=f<.3?'before':f>.7?'after':document.elementFromPoint(e.clientX,e.clientY)?.closest('.tile')===t?'into':f<.5?'before':'after';
-  return{t,mode};
+  if(!t){let best=220;for(const x of bd?document.querySelectorAll('.tile'):tiles()){if(x===drag.t)continue;const r=x.getBoundingClientRect(),d=Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);if(d<best){best=d;t=x}}if(!t)return null}
+  if(t.classList.contains('slot'))return{t,mode:'slot'};
+  const r=t.getBoundingClientRect(), f=(p-(v?r.top:r.left))/(v?r.height:r.width), into=mine&&near===t&&(t.dataset.f!==undefined?f>.12&&f<.88:!INF&&f>.25&&f<.75);
+  if(t.dataset.f==='')return mine?{t,mode:'into'}:null;   // Back: out of the folder
+  if(into)return{t,mode:'into'};
+  if(!bd&&!!mine!==!!game(t))return mine?{t,mode:'into'}:null;   // outside the Home Menu, folders keep to themselves at the front
+  if(!game(t)&&t.dataset.f===undefined)return null;
+  return{t,mode:f<.5?'before':'after'};
 }
 // shows the drop: covers part to open a gap with a bright bar in it, or the target gets a dashed outline for a folder
 const vflow=()=>S.ui.view==='list'||getComputedStyle($('#grid')).gridAutoFlow.startsWith('column');   // covers that follow each other top to bottom (List, Home Menu)
 function showSpot(sp){
   document.querySelectorAll('.tile.sl,.tile.sr,.tile.drop').forEach(x=>x.classList.remove('sl','sr','drop'));
   $('#insbar')?.remove(); if(!sp)return;
-  if(sp.mode==='into')return sp.t.classList.add('drop');
+  if(sp.mode==='into'||sp.mode==='slot'||sp.mode==='gap')return sp.t.classList.add('drop');
   const all=tiles().filter(x=>x!==drag.t), i=all.indexOf(sp.t), a=sp.mode==='before'?all[i-1]:sp.t, b=sp.mode==='before'?sp.t:all[i+1];
   const vert=vflow(), sh=S.ui.view==='list'?8:vert?10:20, ra=a?.getBoundingClientRect(), rb=b?.getBoundingClientRect();
   const line=ra&&rb&&(vert?Math.abs(ra.left-rb.left)<4:Math.abs(ra.top-rb.top)<4);   // b wrapped onto the next line: no parting, the bar sits just after a
@@ -1581,32 +1678,82 @@ function moveTo(g,o,after){   // puts game g just before or after game o, switch
   S.order=(S.order||[]).filter(i=>i.startsWith('_gap:')||GAMES.some(x=>x.id===i)).concat(GAMES.map(x=>x.id).filter(i=>!(S.order||[]).includes(i)));
   S.order.splice(S.order.indexOf(g.id),1);S.order.splice(S.order.indexOf(o.id)+(after?1:0),0,g.id);
   if(!!gs(g.id).fav!==!!gs(o.id).fav)gs(g.id).fav=gs(o.id).fav||undefined;   // dropped among the pinned games: it becomes pinned, and the other way round
-  save();blip('ok');render(true);
 }
-$('#grid').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(t&&!e.button&&!isStage()&&(game(t)||t.dataset.f||t.dataset.gap))drag={t,x:e.clientX,y:e.clientY}});
+// every drop ends here, from the mouse, a finger or a controller. ids: games ('f:' + id for a folder). mode: slot, swap, before, after, into
+function put(ids,t,mode){
+  snap(); const bd=onBoard(), b=bd?board():null, key=keyOf(t), games=ids.filter(i=>!i.startsWith('f:')), out=x=>{const i=b.indexOf(x);if(i>=0)b[i]=''}; let msg='';
+  if(mode==='into'){
+    if(t.dataset.f===''){   // out of the folder, into the first blank space after it
+      const a=S.slots?.['all'+slotKey().slice(('f:'+INF).length)], at=a?a.indexOf('f:'+INF):-1;
+      games.forEach(id=>{delete gs(id).dir;if(b)out(id);if(a){const k=a.indexOf('',at+1);k<0?a.push(id):a[k]=id}}); msg=games.length>1?games.length+' games taken out':'Taken out of the folder';
+    }else{
+      const o=game(t), made=o&&!fById(gs(o.id).dir), f=o?(made?newFolder('Untitled folder'):fById(gs(o.id).dir)):fById(t.dataset.f); if(!games.length)return;
+      games.forEach(id=>{gs(id).dir=f.id;if(b)out(id)});
+      if(o){gs(o.id).dir=f.id;if(b&&b.includes(o.id))b[b.indexOf(o.id)]='f:'+f.id}
+      msg=made?'Folder made. Open its options to name it':(games.length>1?games.length+' games added to ':'Added to ')+f.name;
+    }
+  }else if(bd){
+    let at=+t.dataset.slot;
+    if(mode==='swap'){const from=b.indexOf(ids[0]);if(from===at)return UNDO.pop();if(from>=0)b[from]=b[at]||'';while(b.length<at)b.push('');b[at]=ids[0]}
+    else if(mode==='slot'){ids.forEach(out);while(b.length<at)b.push('');for(const id of ids){while(b[at])at++;b[at]=id}}
+    else{ids.forEach(out);at=b.indexOf(key)+(mode==='after'?1:0);if(at<0)at=b.length;for(const id of ids)at=insert(b,at,id)+1}
+  }else if(!games.length){   // folders swap places with folders
+    const F=S.folders,a=F.splice(F.indexOf(fById(ids[0].slice(2))),1)[0];F.splice(F.indexOf(fById(t.dataset.f))+(mode==='after'?1:0),0,a);
+  }else{let o=game(t),after=mode==='after';for(const id of games){const g=GAMES.find(x=>x.id===id);if(!g||g===o)continue;moveTo(g,o,after);o=g;after=true}}
+  if(b)setBoard(b);
+  if(mode==='into'){const f=t.dataset.f||game(t)&&gs(keyOf(t)).dir;AT={i:AT.i,f:f||undefined}}else AT={...AT,id:ids[0].startsWith('f:')?undefined:ids[0],f:ids[0].startsWith('f:')?ids[0].slice(2):undefined};
+  save();blip('ok');render(true); if(msg)toast(msg);
+}
+$('#grid').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||e.button||CARRY||isStage()||tab==='recent'||t.classList.contains('slot')||!(game(t)||t.dataset.f||t.dataset.gap))return;
+  drag={t,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}; if(drag.touch)drag.hold=setTimeout(()=>drag&&!ghost&&pickUp(drag.x,drag.y),300)});   // a finger holds for a moment first, so swiping still scrolls
+function pickUp(x,y){
+  drag.ids=SEL.has(drag.t.dataset.id)?[...new Set([drag.t.dataset.id,...tiles().map(z=>z.dataset.id).filter(i=>SEL.has(i))])]:[keyOf(drag.t)];
+  ghost=drag.t.querySelector('.art').cloneNode(true); ghost.id='ghost'; if(drag.t.dataset.gap)ghost.style.cssText='background:none;box-shadow:none;border:2px dashed var(--acc)'; if(drag.ids.length>1)ghost.insertAdjacentHTML('beforeend',`<b>${drag.ids.length}</b>`);
+  document.body.append(ghost); document.body.classList.add('dragging'); tiles().forEach(z=>z.classList.toggle('lifted',z===drag.t||drag.ids.includes(keyOf(z)))); drag.at=[x,y]; ghost.style.left=x+'px'; ghost.style.top=y+'px'; dots(); drag.edge=requestAnimationFrame(edges);
+}
+const aim=e=>{const sp=spot(e);if(sp?.t!==drag.sp?.t||sp?.mode!==drag.sp?.mode){drag.sp=sp;showSpot(sp)}};
+function edges(now){   // holding a game at the edge turns the page (after half a second) or scrolls, faster the closer you get
+  if(!drag||!ghost)return; const m=$('main'), a=m.getBoundingClientRect(), [x,y]=drag.at, w=pageW();
+  if(w){const d=x>a.right-60?1:x<a.left+60?-1:0, to=Math.round((glides.get(m)?.x??m.scrollLeft)/w)+d; if(!d||to<0)drag.t0=0; else if(!drag.t0)drag.t0=now; else if(now-drag.t0>500){drag.t0=now+400;glide(m,to*w,0);blip('tab')}}
+  else{const side=S.ui.view==='shelf'&&!FULL, v=side?x:y, lo=side?a.left:a.top, hi=side?a.right:a.bottom, f=v<lo+90?(v-lo-90)/90:v>hi-90?(v-hi+90)/90:0;if(f){glides.delete(m);side?m.scrollLeft+=f*20:m.scrollTop+=f*20}}
+  aim({clientX:x,clientY:y}); drag.edge=requestAnimationFrame(edges);
+}
+addEventListener('touchmove',e=>{if(ghost)e.preventDefault()},{passive:false});
 addEventListener('pointermove',e=>{
   if(!drag)return;
-  if(!ghost){
-    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<14)return;
-    ghost=drag.t.querySelector('.art').cloneNode(true); ghost.id='ghost'; if(drag.t.dataset.gap)ghost.style.cssText='background:none;box-shadow:none;border:2px dashed var(--acc)'; document.body.append(ghost); document.body.classList.add('dragging'); drag.t.classList.add('lifted');
-  }
-  ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px';
-  const sp=spot(e); if(sp?.t!==drag.sp?.t||sp?.mode!==drag.sp?.mode){drag.sp=sp;showSpot(sp)}
+  if(!ghost){const far=Math.hypot(e.clientX-drag.x,e.clientY-drag.y); if(drag.touch){if(far>10){clearTimeout(drag.hold);drag=null}return} if(far<8)return; pickUp(e.clientX,e.clientY)}
+  else if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)drag.moved=1;
+  ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px'; drag.at=[e.clientX,e.clientY]; aim(e);
 });
-for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{
-  if(!drag)return; const d=drag, sp=ghost&&ev==='pointerup'?d.sp:null; showSpot(null); d.t.classList.remove('lifted'); drag=null;
+function letGo(sp){
+  const d=drag; clearTimeout(d.hold); showSpot(null); tiles().forEach(x=>x.classList.remove('lifted')); drag=null;
   if(!ghost)return; ghost.remove(); ghost=null; document.body.classList.remove('dragging'); dragged=true; setTimeout(()=>dragged=false,60);   // the release is not a click on the game
-  if(!sp)return render(true);
-  snap();
+  if(!sp){render(true);if(d.touch&&!d.moved)opts(d.t);return}
   const t=sp.t, g=game(d.t), o=game(t);
-  if(d.t.dataset.gap){const O=S.order,id=d.t.dataset.gap;O.splice(O.indexOf(id),1);O.splice(O.indexOf(o.id)+(sp.mode==='after'?1:0),0,id);save();blip('ok');return render(true)}
-  if(sp.mode==='gap'){const O=S.order,a=O.indexOf(g.id),b=O.indexOf(t.dataset.gap);O[b]=g.id;O[a]=t.dataset.gap;save();blip('ok');return render(true)}   // onto an empty slot: the game moves there, its old place becomes the empty slot
-  if(!g){shift(S.folders,fById(d.t.dataset.f),fById(t.dataset.f));if(sp.mode==='before'){const F=S.folders,a=F.indexOf(fById(d.t.dataset.f)),b=F.indexOf(fById(t.dataset.f));if(a===b+1)F.splice(b,0,F.splice(a,1)[0])}save();blip('ok');return render(true)}
-  if(o&&sp.mode!=='into')return moveTo(g,o,sp.mode==='after');
-  if(o){const made=!fById(gs(o.id).dir), f=made?newFolder('Untitled folder'):fById(gs(o.id).dir); gs(o.id).dir=gs(g.id).dir=f.id; save(); blip('ok'); render(true); return toast(made?'Folder made. Right-click it to name it':'Added to '+f.name)}
-  if(t.dataset.f){gs(g.id).dir=t.dataset.f;toast('Added to '+fById(t.dataset.f).name)}else{delete gs(g.id).dir;toast('Taken out of the folder')}
-  save(); blip('ok'); render(true);
-});
+  if(d.t.dataset.gap){snap();const O=S.order,id=d.t.dataset.gap;O.splice(O.indexOf(id),1);O.splice(O.indexOf(o.id)+(sp.mode==='after'?1:0),0,id);save();blip('ok');return render(true)}
+  if(sp.mode==='gap'){snap();const O=S.order,a=O.indexOf(g.id),b=O.indexOf(t.dataset.gap);O[b]=g.id;O[a]=t.dataset.gap;save();blip('ok');return render(true)}   // onto an empty slot: the game moves there, its old place becomes the empty slot
+  put(d.ids,t,sp.mode);
+}
+for(const ev of ['pointerup','pointercancel'])addEventListener(ev,()=>{if(drag)letGo(ghost&&ev==='pointerup'?drag.sp:null)});
+// moving without a mouse: hold Y (or press M) to lift, steer, A or Enter to place, X to make a folder, B or Escape to put it back
+let CARRY=null;
+function lift(t=document.activeElement){
+  if(!t?.classList?.contains('tile')||t.dataset.f===''||!keyOf(t))return; if(isStage()||tab==='recent')return toast(isStage()?'Stage fills its rows by itself. Arrange games in Home Menu':'Recent sorts itself');
+  CARRY=SEL.has(t.dataset.id)&&SEL.size>1?[t.dataset.id,...[...SEL].filter(i=>i!==t.dataset.id)]:[keyOf(t)];
+  $('#held')?.remove(); const h=document.createElement('div'); h.id='held'; h.innerHTML=t.querySelector('.art').outerHTML+(CARRY.length>1?`<b>${CARRY.length}</b>`:''); document.body.append(h);
+  (function follow(){if(!CARRY)return h.remove();const x=document.activeElement.closest?.('.tile')?.querySelector('.art');if(x){const b=x.getBoundingClientRect(),w=Math.min(b.width,170);Object.assign(h.style,{left:b.left+b.width*.12+'px',top:b.top-b.height*.12+'px',width:w+'px',height:w*b.height/b.width+'px'})}requestAnimationFrame(follow)})();
+  document.body.classList.add('carry'); tiles().forEach(x=>x.classList.toggle('lifted',CARRY.includes(keyOf(x)))); dots(); padHints(); blip('open'); toast(CARRY.length>1?'Moving '+CARRY.length+' games':'Moving '+(game(t)?.title||fById(t.dataset.f).name));
+}
+function setDown(how){   // how: place, folder, or nothing to put it back
+  const ids=CARRY, t=document.activeElement.closest?.('.tile'); CARRY=null; document.body.classList.remove('carry'); padHints();
+  if(!how||!t||ids.includes(keyOf(t))){AT={...AT,id:ids[0],f:undefined};if(ids[0].startsWith('f:'))AT={i:AT.i,f:ids[0].slice(2)};render(true);return blip('back')}
+  const fold=t.dataset.f!==undefined, isF=ids[0].startsWith('f:');
+  if(t.classList.contains('slot'))return put(ids,t,'slot');
+  if(!isF&&(fold||how==='folder'&&!INF))return put(ids,t,'into');
+  if(onBoard())return put(ids,t,ids.length>1?'before':'swap');
+  if(isF!==fold)return render(true);
+  const all=tiles(), from=all.findIndex(x=>keyOf(x)===ids[0]); put(ids,t,from<all.indexOf(t)?'after':'before');
+}
 $('#dock').addEventListener('contextmenu',e=>{
   const b=e.target.closest('button[data-tab]'); if(!b)return; e.preventDefault(); e.stopPropagation();
   if(b.dataset.tab.startsWith('c:'))return colEdit(colOf(b.dataset.tab));
@@ -1620,12 +1767,13 @@ function pageWall(key,label,e){   // a small menu to give one tab or folder its 
 }   // right-click a collection's tab to change it
 document.addEventListener('contextmenu',e=>{
   if(e.target.closest('.tile,#dock,#layer,#dd,input'))return; e.preventDefault();
-  $('#layer').innerHTML=`<div class="scrim pop"><div class="glass menu" style="left:${Math.min(e.clientX,innerWidth-340)}px;top:${Math.min(e.clientY,innerHeight-140)}px;transform-origin:top left"><div class="body list"><button class="item" data-act="new"><svg class="ic" style="color:var(--acc)" viewBox="0 0 24 24">${FLOOK.folder}</svg><b>Create new folder</b></button><button class="item" data-act="edit"><svg class="ic" style="color:var(--acc)" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><b>${EDIT?'Done editing':'Edit and select games'}</b></button><button class="item" data-act="col"><svg class="ic" style="color:var(--acc)" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/></svg><b>New smart collection</b></button></div></div></div>`;
+  $('#layer').innerHTML=`<div class="scrim pop"><div class="glass menu" style="left:${Math.min(e.clientX,innerWidth-340)}px;top:${Math.min(e.clientY,innerHeight-140)}px;transform-origin:top left"><div class="body list"><button class="item" data-act="new"><svg class="ic" style="color:var(--acc)" viewBox="0 0 24 24">${FLOOK.folder}</svg><b>Create new folder</b></button><button class="item" data-act="edit"><svg class="ic" style="color:var(--acc)" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg><b>${EDIT?'Done arranging':'Arrange and select games'}</b></button><button class="item" data-act="col"><svg class="ic" style="color:var(--acc)" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="16" r="3"/></svg><b>New smart collection</b></button></div></div></div>`;
   focusables()[0].focus(); onChange=()=>{}; onAct=a=>{if(a==='edit'){$('#layer').innerHTML='';return edit(!EDIT)}if(a==='col'){$('#layer').innerHTML='';return colEdit()}const f=newFolder('Untitled folder');save();folderEdit(f)};
 });
 let heroT;
-$('#grid').addEventListener('focusin',e=>{clearTimeout(heroT);heroT=setTimeout(()=>hero(game(e.target)),70);if(S.ui.fx==='wide'&&/v-(shelf|stage)/.test(document.body.className)){document.querySelectorAll('.art .w').forEach(x=>x.remove());const g=game(e.target),w=g&&S.wide[artKey(g)];if(w)e.target.querySelector('.art')?.insertAdjacentHTML('beforeend',`<i class="w" style="background-image:url('${esc(w)}')"></i>`)}});   // settle before redrawing, so fast scrolling stays light
-$('#grid').addEventListener('mousemove',e=>{const t=e.target.closest('.tile');if(t&&t!==document.activeElement&&!$('#layer').children.length){t.focus({preventScroll:true});blip('move')}});
+$('#grid').addEventListener('focusin',e=>{if(!e.target.closest('.tile'))return;if(CARRY)return;note1(e.target);clearTimeout(heroT);heroT=setTimeout(()=>{if(!e.target.isConnected)return;heroOf(e.target);padHints()},70);if(S.ui.fx==='wide'&&/v-(shelf|stage)/.test(document.body.className)){document.querySelectorAll('.art .w').forEach(x=>x.remove());const g=game(e.target),w=g&&S.wide[artKey(g)];if(w)e.target.querySelector('.art')?.insertAdjacentHTML('beforeend',`<i class="w" style="background-image:url('${esc(w)}')"></i>`)}});   // settle before redrawing, so fast scrolling stays light
+let MX=0,MY=0,MOVED=false; addEventListener('mousemove',e=>{MOVED=e.screenX!==MX||e.screenY!==MY;MX=e.screenX;MY=e.screenY},true);   // the browser also reports a move when the page slides under a parked mouse; only a real one may take the selection
+$('#grid').addEventListener('mousemove',e=>{if(!MOVED||ghost||CARRY)return;const t=e.target.closest('.tile');if(t&&!t.classList.contains('slot')&&t!==document.activeElement&&!$('#layer').children.length){t.focus({preventScroll:true});blip('move')}});
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;INF=null;render();blip('tab')}});
 $('#quick').addEventListener('click',async e=>{
   const q=e.target.closest('button')?.dataset.q;
@@ -1652,11 +1800,15 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='u'){e.preventDefault();S.ui.cssoff=!S.ui.cssoff;look();save();return toast(S.ui.cssoff?'Your own CSS is off':'Your own CSS is on')}
   if($('#layer').children.length){if(e.key==='Escape')closeModal();const a={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key],el=document.activeElement;if(a&&!(el.tagName==='SELECT'||el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&el.type!=='checkbox'))){e.preventDefault();navKey(a)}return}
   const typing=document.activeElement===$('#q');
+  if(drag&&e.key==='Escape')return letGo(null);
+  if(CARRY){const k=e.key.toLowerCase(), m={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k];e.preventDefault();if(m)move(...m);if(k==='pageup'||k==='pagedown')leap(k==='pageup'?-1:1);if(k==='enter'||k===' ')setDown('place');if(k==='x')setDown('folder');if(k==='escape'||k==='m')setDown();return}
   if(e.key==='Escape'){if(EDIT)return edit(false);if(FULL&&!INF){FULL=false;look();return render()}$('#q').value='';$('#q').blur();INF=null;render();return}
   if(typing){if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();$('.tile')?.focus()}return}
   const k=e.key.toLowerCase(), g=game(document.activeElement);
   const m={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[k];
   if(m){e.preventDefault();move(...m)}
+  else if(/^(pageup|pagedown|home|end)$/.test(k)){e.preventDefault();leap(/up|home/.test(k)?-1:1,/home|end/.test(k))}
+  else if(k==='m')lift();
   else if(k==='/'){e.preventDefault();$('#q').focus()}
   else if(k==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}
   else if(k==='='||k==='+')zoom(1); else if(k==='-')zoom(-1);
@@ -1665,7 +1817,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='z'&&g&&S.ui.view==='bento'){const o=gs(g.id),n=SPANS.map(x=>x[0]);o.span=n[(n.indexOf(o.span||(/z-(\w)/.exec(document.activeElement.className)||[0,'t'])[1])+1)%4];save();render(true);blip('tab')} else if(k==='l')menu('layout'); else if(k==='t')menu('theme'); else if(k==='r')surprise();
 });
 // controller: works everywhere, including settings and the folder browser
-// main: d-pad/stick move, A start, X favourite, Y options, LB/RB systems, Select layout, Start settings
+// main: d-pad/left stick move, right stick scrolls, A start, X favourite, Y options (hold: move the game), LB/RB tabs, LT/RT a page, View layout, Menu settings
 // panels: up/down move between controls, left/right change a dropdown or slider, A press, B back, LB/RB switch settings tab
 const focusables=()=>[...document.querySelectorAll('#layer button,#layer select,#layer input,#layer textarea,#layer summary')].filter(e=>e.offsetParent);
 // a fold-away section for the settings most people never need; it remembers being open while the panel redraws
@@ -1707,35 +1859,50 @@ window.navKey=k=>{
   }
   const open=$('#layer').children.length, g=game(document.activeElement);
   if(open){
+    if(k==='lt'||k==='rt')for(let i=0;i<6;i++)mgo(0,k==='lt'?-1:1);   // six lines at once
     if(k==='u')mgo(0,-1); if(k==='d')mgo(0,1); if(k==='l')madjust(-1); if(k==='r')madjust(1);
     if(k==='a'){const e=document.activeElement;e.tagName==='SELECT'?dropdown(e):e.click?.()} if(k==='bk')closeModal(); if(k==='lb')mtab(-1); if(k==='rb')mtab(1);
   }else{
-    const m={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[k]; if(m)move(...m);
-    if(k==='a'&&EDIT&&g){pickTile(document.activeElement,false)} else if(k==='a'){if(g)start(g);else document.activeElement.closest?.('#quick button,#news button,.fold')?.click()} if(k==='x'&&g)fav(g); if(k==='bk'&&EDIT)edit(false); else if(k==='bk'&&FULL&&!INF){FULL=false;look();render();blip('back')} else if(k==='bk'&&INF){INF=null;render();blip('back')} if(k==='y')opts(document.activeElement);
-    if(k==='lb')cycle(-1); if(k==='rb')cycle(1); if(k==='start')settings(); if(k==='sel'||k==='lt')menu('layout'); if(k==='rt')menu('theme'); if(k==='s3')palette();
+    const m={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[k]; if(m)return move(...m); if(k==='lt'||k==='rt')return leap(k==='lt'?-1:1);
+    if(CARRY){if(k==='a')setDown('place');if(k==='x')setDown('folder');if(k==='bk')setDown();return}
+    if(EDIT&&g&&k==='a')return lift(); if(EDIT&&g&&k==='x')return pickTile(document.activeElement,false);
+    if(k==='a'){if(g)start(g);else document.activeElement.closest?.('#quick button,#news button,.fold')?.click()} if(k==='x'&&g)fav(g); if(k==='bk'&&EDIT)edit(false); else if(k==='bk'&&FULL&&!INF){FULL=false;look();render();blip('back')} else if(k==='bk'&&INF){INF=null;render();blip('back')} if(k==='y')opts(document.activeElement);
+    if(k==='lb')cycle(-1); if(k==='rb')cycle(1); if(k==='start')settings(); if(k==='sel')menu('layout'); if(k==='s3')palette();
   }
 };
-let padPrev={},padT=0,padRep=0;
+let padPrev={},padT=0,padRep=0,padY=0,padDir='',padAt=0,rolled=false;
 addEventListener('gamepadconnected',e=>toast('Controller connected: '+e.gamepad.id.replace(/\s*\(.*$/,'')));
+// right stick: free scrolling, faster the further it is pushed. On the Home Menu it turns pages. When it is let go, the selection joins what is on screen
+function roll(rx,ry,dt){
+  const L=$('#dd .menu')||$('#layer .body')||$('#layer .menu'), m=$('main'), c=v=>Math.sign(v)*((Math.abs(v)-.18)/.82)**2, X=Math.abs(rx)>.18?c(rx):0, Y=Math.abs(ry)>.18?c(ry):0;
+  if(!X&&!Y){if(rolled){rolled=false;const l=tiles(),t=CUR();if(!L&&l.length&&(!t||!seen(t))){const n=mid(l);n.focus({preventScroll:true})}}return}
+  if(L)return void(L.scrollTop+=Y*dt*1.9); if(CARRY)return;
+  if(pageW()){const w=pageW(),v=Math.abs(rx)>Math.abs(ry)?rx:ry;if(Math.abs(v)>.6&&performance.now()-padAt>380){padAt=performance.now();rolled=true;glide(m,Math.max(0,Math.round((glides.get(m)?.x??m.scrollLeft)/w)+Math.sign(v))*w,0)}return}
+  const rail=isStage()&&document.activeElement.closest?.('.rail:not(.wrap) .rr'), side=S.ui.view==='shelf'&&!FULL; rolled=true; glides.delete(m); if(rail)glides.delete(rail);
+  if(side)m.scrollLeft+=(X||Y)*dt*1.9; else{if(rail)rail.scrollLeft+=X*dt*1.9;m.scrollTop+=Y*dt*1.9}
+}
 (function pad(){
   if(window.CoveNative)return;   // the Android app sends buttons itself
   // every connected pad counts (a wheel, a stream deck or a virtual pad can sit in slot 0 and hide the real one)
   const pads=[...navigator.getGamepads()].filter(p=>p&&p.connected);
   if(pads.length&&document.hasFocus()){
-    const now=performance.now(), st={};
+    const now=performance.now(), st={}, dt=Math.min(50,now-(pad.t||now)); pad.t=now; let RX=0,RY=0,STICK='';
     for(const p of pads){
       const b=i=>p.buttons[i]?.pressed, ax=p.axes, std=p.mapping==='standard';
       // pads the browser cannot map report the d-pad as a "hat" on the last axis: 8 directions from -1 (up) clockwise to 1
       const hat=!std&&ax.length>=10?Math.round((ax[9]+1)*3.5):-1, H=(...v)=>v.includes(hat);
-      const big=Math.abs(ax[0])>=Math.abs(ax[1]), sx=big?ax[0]:0, sy=big?0:ax[1];   // a stick pushed diagonally means its stronger direction
+      const lean=padDir==='h'?1.35:padDir==='v'?1/1.35:1, big=Math.abs(ax[0]||0)*lean>=Math.abs(ax[1]||0), need=padDir?.35:.5, sx=big?ax[0]:0, sy=big?0:ax[1], on=Math.abs(sx)>need||Math.abs(sy)>need; if(on)STICK=big?'h':'v';   // a stick pushed diagonally means its stronger direction; it lets go later than it takes hold, so a tired thumb does not skip or double up
+      if(std){if(Math.abs(ax[2]||0)>Math.abs(RX))RX=ax[2];if(Math.abs(ax[3]||0)>Math.abs(RY))RY=ax[3]}
       if(Object.values(p.buttons).some(z=>z.pressed)&&wake()){padPrev=Object.fromEntries('a bk x y lb rb lt rt sel start l r u d s3'.split(' ').map(z=>[z,true]));padT=now}
-      const sw=S?.ui.swap&&std, cur={l:(std&&b(14))||sx<-.5||H(5,6,7),r:(std&&b(15))||sx>.5||H(1,2,3),u:(std&&b(12))||sy<-.5||H(7,0,1),d:(std&&b(13))||sy>.5||H(3,4,5),
+      const sw=S?.ui.swap&&std, cur={l:(std&&b(14))||sx<-need||H(5,6,7),r:(std&&b(15))||sx>need||H(1,2,3),u:(std&&b(12))||sy<-need||H(7,0,1),d:(std&&b(13))||sy>need||H(3,4,5),
         a:b(std?(sw?1:0):1),bk:b(std?(sw?0:1):2),x:b(std?(sw?3:2):0),y:b(sw?2:3),s3:std&&(b(10)||b(11)),lb:b(4),rb:b(5),lt:std&&b(6),rt:std&&b(7),sel:b(8),start:b(9)};
       for(const k in cur)st[k]=st[k]||cur[k];
     }
-    const hit=k=>st[k]&&(!padPrev[k]||('lrud'.includes(k)&&now-padT>(padRep?110:380)));   // hold: a pause, then steady steps
-    if(!'lrud'.split('').some(k=>st[k]))padRep=0;
-    for(const k in st)if(hit(k)){if('lrud'.includes(k)){padRep=padPrev[k]?1:0;padT=now}navKey(k)}
+    const hit=k=>st[k]&&(!padPrev[k]||('lrud'.includes(k)&&now-padT>(padRep?Math.max(55,120-padRep*3):360)));   // hold: a pause, then steady steps that speed up
+    padDir=STICK; if(!'lrud'.split('').some(k=>st[k]))padRep=0; roll(RX,RY,dt);
+    const tile=!$('#layer').children.length&&!$('#dd')&&!CARRY&&!isStage()&&document.activeElement.classList.contains('tile');
+    if(st.y&&!padPrev.y&&tile)padY=now; else if(padY&&st.y&&now-padY>400){padY=0;lift()} else if(padY&&!st.y){padY=0;navKey('y')}   // a tap opens the options, holding lifts the game
+    for(const k in st)if(hit(k)){if(k==='y'&&tile)continue;if('lrud'.includes(k)){padRep=padPrev[k]?padRep+1:0;padT=now}navKey(k)}
     padPrev=st;
   }
   requestAnimationFrame(pad);
@@ -1780,7 +1947,7 @@ for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{if(!S?.ui.sou
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3800)}
 function look(){
   if(S.ui.view==='wheel')S.ui.view='shelf';   // the Wheel layout was removed
-  const u=S.ui, d=document.documentElement, swap=DRAWN&&DRAWN!==u.view, stay=['tall','pad','vflow'].filter(c=>document.body.classList.contains(c)).map(c=>' '+c).join('');
+  const u=S.ui, d=document.documentElement, swap=DRAWN&&DRAWN!==u.view, stay=['tall','pad','vflow','carry','dragging'].filter(c=>document.body.classList.contains(c)).map(c=>' '+c).join('');
   if(swap){FULL=false;if(EDIT&&isStage()){EDIT=false;SEL.clear();bulkBar()}}
   d.dataset.theme=u.theme; const big=Math.max(.76,Math.min(1.7,innerHeight/1010)); d.style.setProperty('--tile',u.size*big+'px'); d.style.setProperty('--r',radNow()+'px');d.style.setProperty('--ar1',Math.max(0,radNow()-4)+'px');if(!LAYOUTS.some(l=>l[0]===u.view))u.view='shelf';
   CV.forEach(v=>d.style.removeProperty(v));
@@ -1798,7 +1965,7 @@ function look(){
   set('--gap',gapNow()+'px');set('--ui',(u.uiz||100)/100*big*(u.theme==='crt'&&!u.font?1.22:1));set('--bgb',(u.bgb||0)+'px');set('--bgd',(u.bgd||0)/100);set('--wk',(u.wash??100)/100);   // the CRT font is drawn small, so it gets more zoom
   setAcc(''); if(u.tone&&HERO)applyTone(HERO);
   let us=$('#ucss'); if(!us){us=document.createElement('style');us.id='ucss';document.head.append(us)} us.textContent=u.css&&!u.cssoff?u.css:'';
-  document.body.className='v-'+(FULL?'grid':u.view)+' m-'+u.motion+' s-'+(u.style||'frost')+(INFO&&INFO.android?' android':'')+(u.fit==='contain'?' fit-whole':u.fit==='cover'?'':' fit-box')+(ct&&ct.glow===false?' no-glow':'')+(u.gap!=null||u.sp?' gap-set':'')+(u.info===false&&!['stage','bento'].includes(u.view)?' no-info':'')+(u.names===false?' no-names':u.names?' names':'')+(u.fit==='cover'?' fit-sq':'')+' fx-'+(u.fx||'glow')+' dk-'+(u.dock||'top')+' tb-'+(u.tabs||'both')+['clock','search','quick','count','hints'].map(k=>u['no'+k]?' no-'+k:'').join('')+(EDIT?' edit':'')+(lum(getComputedStyle(d).getPropertyValue('--bg'))>.55?' light':'')+stay;
+  document.body.className='v-'+(FULL?'grid':u.view)+' m-'+u.motion+' s-'+(u.style||'frost')+(INFO&&INFO.android?' android':'')+(u.fit==='contain'?' fit-whole':u.fit==='cover'?'':' fit-box')+(ct&&ct.glow===false?' no-glow':'')+(u.gap!=null||u.sp?' gap-set':'')+(u.info===false&&!['stage','bento'].includes(u.view)?' no-info':'')+(u.names===false?' no-names':u.names?' names':'')+(u.fit==='cover'?' fit-sq':'')+' fx-'+(u.fx||'glow')+' dk-'+(u.dock||'top')+' tb-'+(u.tabs||'both')+['clock','search','quick','count','hints'].map(k=>u['no'+k]?' no-'+k:'').join('')+(EDIT?' edit':'')+(wallFor()?' walled':'')+(innerHeight/Math.max(1,(u.uiz||100)/100*big*(u.theme==='crt'&&!u.font?1.22:1))<880?' short':'')+(lum(getComputedStyle(d).getPropertyValue('--bg'))>.55?' light':'')+stay;
   placeDock();live();wallVideo();
   d.style.setProperty('--rows',u.rows||(u.view==='ds'?3:2));
   $('#bg').style.backgroundImage=wallFor()&&!/\.(mp4|webm)$/i.test(wallFor())?`url("/file?t=${T}&p=${encodeURIComponent(wallFor())}")`:'';
@@ -1848,7 +2015,7 @@ function rails(){
   return out;
 }
 const isStage=()=>S.ui.view==='stage'&&!FULL;
-const railHtml=(r,body,wrap)=>`<section class="rail ${wrap?'wrap':''}" data-r="${esc(r.id)}"><h3 class="rh">${esc(r.name)}${r.n>0?`<small class="dim">${r.n}</small>`:''}</h3><button class="rn pv" tabindex="-1" title="Back">${svg(PIC.left)}</button><div class="rr">${body}</div><button class="rn nx" tabindex="-1" title="More">${svg(PIC.right)}</button></section>`;
+const railHtml=(r,body,wrap)=>`<section class="rail ${wrap?'wrap':r.n<=4?'sm':''}" data-r="${esc(r.id)}"><h3 class="rh">${esc(r.name)}${r.n>0?`<small class="dim">${r.n}</small>`:''}</h3><button class="rn pv" tabindex="-1" title="Back">${svg(PIC.left)}</button><div class="rr">${body}</div><button class="rn nx" tabindex="-1" title="More">${svg(PIC.right)}</button></section>`;
 const seeAll=r=>r.tab&&r.n>r.list.length?`<button class="tile fold" data-tabgo="${esc(r.tab)}" title="See all"><span class="art" style="--ar:1">${svg(ICON.layout,'ic big')}</span><span class="name">See all ${r.n}</span></button>`:'';
 $('#grid').addEventListener('click',e=>{const n=e.target.closest('.rn');if(n){const r=n.parentNode.querySelector('.rr');glide(r,(glides.get(r)?.x??r.scrollLeft)+(n.classList.contains('nx')?1:-1)*r.clientWidth*.8)}});
 // tabs along the top: order, hidden ones, and where the bar sits
@@ -2230,7 +2397,7 @@ async function dataDir(e){
 // Customize: each section opens on its own, and the page shows behind it while you change things
 const LOOKSEC=[['theme','Theme'],['layout','Layout'],['rows','Rows on Stage'],['covers','Covers and selection'],['bg','Background'],['type','Colour and type'],['bars','Tabs and bars'],['ct','Make your own theme'],['slots','Saved looks'],['time','Day and night, idle screen'],['sound','Sound, motion and vibration'],['css','Your own CSS']];
 const SETTABS=()=>[['lib','Library',PIC.folder],['stores','Stores',PIC.store],['art','Artwork',PIC.art],['emus','Emulators',PIC.chip],['look','Customize',PIC.look],['play','Playing',PIC.play],['saves','Saves',PIC.save],['discord','Discord',PIC.chat],['share','Share and back up',PIC.share],['about','About',PIC.info]].filter(x=>!INFO.android||!['saves','discord','share','stores'].includes(x[0]));
-const FX=[['glow','Glow'],['line','Outline'],['shine','Shine'],['lift','Lift'],['wide','Open wide']];
+const FX=[['glow','Ring'],['line','Thin line'],['shine','Shine'],['lift','Lift'],['wide','Open wide']];
 const range=(k,lab,min,max,val,unit='',step=1)=>`<div class="row"><label>${lab}</label><input type="range" min="${min}" max="${max}" step="${step}" data-set="${k}" data-unit="${unit}" value="${val}"><output>${val}${unit}</output></div>`;
 const tog=(k,lab,on,sub='')=>`<div class="row"><label>${lab}</label><input type="checkbox" data-set="${k}" ${on?'checked':''}>${sub?`<small>${sub}</small>`:''}</div>`;
 const order=(list,act)=>list.map(([id,n,on,lock],i)=>`<div class="ordr"><input type="checkbox" data-set="${act}" data-arg="${esc(id)}" ${on?'checked':''} ${lock?'disabled':''}><b>${esc(n)}</b><button class="btn" data-act="${act}up" data-arg="${esc(id)}" title="Move up" ${i?'':'disabled'}>${svg(PIC.up)}</button><button class="btn" data-act="${act}dn" data-arg="${esc(id)}" title="Move down" ${i<list.length-1?'':'disabled'}>${svg(PIC.down)}</button></div>`).join('');
@@ -2247,7 +2414,7 @@ function lookPage(){
     ${v==='stage'?tog('logos','Game logos as titles',u.logos!==false):''}
     ${v==='bento'?'<p class="dim">Right-click a game to set its tile size, or press Z on it to step through them. Drag tiles to move them.</p>':''}
     ${['stage','bento','grid'].includes(v)?'':tog('info','Details of the selected game',u.info!==false)}
-    ${S.order?.length?`<div class="row"><button class="btn" data-act="reorder">Reset game order</button><small>Takes out empty slots and your own arrangement</small></div>`:''}`)}
+    ${(onBoard()?S.slots?.[slotKey()]:S.order?.length)?`<div class="row"><button class="btn" data-act="reorder">Reset game order</button><small>Takes out empty slots and your own arrangement</small></div>`:''}`)}
   ${sec('rows',railOrder().filter(railOn).length+' showing',`<small>Switch rows on or off and put them in the order you want.</small>${order(railOrder().map(id=>[id,RAILS.find(r=>r[0]===id)[1],railOn(id)]),'rail')}`)}
   ${sec('covers',u.size+' px',`${range('size','Size',90,340,u.size,' px',5)}${range('rad','Roundness',0,60,radNow(),' px')}${range('gap','Spacing',0,60,gapNow(),' px')}
     <div class="row"><label>Shape</label><select data-set="fit">${opt('box','Each console\'s own box',u.fit||'box')}${opt('cover','All square, filled',u.fit||'box')}${opt('contain','Whole cover, blurred edge',u.fit||'box')}</select></div>
@@ -2282,9 +2449,9 @@ function lookPage(){
 }
 const customTheme=ct=>`<div class="row"><button class="btn ${ct?'':'pri'}" data-act="newtheme">New theme</button><small>Starts as a copy of the one you are on.</small></div>
   ${ct?`<div class="row"><label>Name</label><input class="w" type="text" data-set="c.name" value="${esc(ct.name)}"></div>
-  ${[['acc','Accent'],['bg','Background'],['fg','Text'],['o1','Glow 1'],['o2','Glow 2'],['o3','Glow 3']].map(([k,n])=>`<div class="row"><label>${n}</label><input type="color" data-set="c.${k}" value="${hex6(ct[k])}"></div>`).join('')}
+  ${[['acc','Accent'],['bg','Background'],['fg','Text'],['o1','Top tint'],['o2','Bottom tint']].map(([k,n])=>`<div class="row"><label>${n}</label><input type="color" data-set="c.${k}" value="${hex6(ct[k])}"></div>`).join('')}
   <small>A light background makes the whole theme light.</small>
-  ${range('c.glass','Glass',0,100,ct.glass??40,'%')}${tog('c.glow','Background glow',ct.glow!==false)}
+  ${range('c.glass','Glass',0,100,ct.glass??40,'%')}${tog('c.glow','Background tint',ct.glow!==false)}
   <div class="row"><label>Font</label><select data-set="c.font">${[...new Set(Object.keys(FONTS).concat(ct.font))].map(f=>opt(f,f,ct.font)).join('')}</select></div>
   <div class="row"><label>Title font</label><select data-set="c.head">${opt('','Same as the font',ct.head||'')}${[...new Set(Object.keys(FONTS).concat(ct.head||[]))].map(f=>opt(f,f,ct.head||'')).join('')}</select></div>
   <div class="row"><label>Colours from</label><select data-set="c.from">${opt('','Pick a theme to copy','')}${THEMES.map(x=>opt(x[0],x[1],'')).join('')}</select></div>
@@ -2502,7 +2669,7 @@ async function settings(t='lib'){
     if(a==='smenu')return startMenu();
     if(a==='stats')return stats();
     if(a==='clrlog'){S.log=[];save();return toast('Cleared. Total hours are kept')}
-    if(a==='reorder'){snap();S.order=null;S.ui.sort='console';save();render(true);toast('Order reset. Ctrl+Z brings it back');return again()}
+    if(a==='reorder'){snap();unplace();save();render(true);toast('Order reset. Ctrl+Z brings it back');return again()}
     if(a==='laydef'){['fit','size','corners','sp','info','names','rows','rad','gap','fx'].forEach(k=>k in DEF.ui?S.ui[k]=structuredClone(DEF.ui[k]):delete S.ui[k]);render(true);look();save();return again()}
     if(a==='lsave'){saveLayout(+arg);blip('ok');toast('Saved to slot '+(+arg+1));return again()}
     if(a==='lload'){loadLayout(+arg);blip('ok');return again()}

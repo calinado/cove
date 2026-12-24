@@ -29,6 +29,9 @@ CONTROLS
   O / Y            game options  S / Start      settings
   /                filter        Esc / B        back
   Ctrl+K / stick press           search everything
+  M / hold Y       move a game   PgUp, PgDn / LT, RT   a page
+  While moving: Enter / A places it, X makes a folder, Esc / B puts it back.
+  The right stick scrolls.
   In panels: up/down move between controls, left/right change a dropdown or
   slider, A presses, B goes back, LB/RB switch settings tabs. Folder and file
   choosers are built in, so a controller works there too. Search shows letters

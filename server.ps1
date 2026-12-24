@@ -63,14 +63,21 @@ public static class CoveWin {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] static extern void keybd_event(byte k, byte s, uint f, UIntPtr e);
-  // Cove's window is an Edge app window whose title starts with "Cove"
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  // Cove's window is an Edge app window whose title starts with "Cove". The Claude app, Discord and others use the same window class,
+  // and a normal Edge window can show a page called Cove, so the program and the rest of the title are checked too
+  static bool Ours(IntPtr h, string title) {
+    if (title.Contains(" - Microsoft")) return false;
+    uint pid; GetWindowThreadProcessId(h, out pid);
+    try { return String.Equals(System.Diagnostics.Process.GetProcessById((int)pid).ProcessName, "msedge", StringComparison.OrdinalIgnoreCase); } catch { return false; }
+  }
   public static IntPtr Find() {
     IntPtr found = IntPtr.Zero;
     EnumWindows(delegate(IntPtr h, IntPtr l) {
       if (!IsWindowVisible(h)) return true;
       StringBuilder t = new StringBuilder(256), c = new StringBuilder(256);
       GetWindowText(h, t, 256); GetClassName(h, c, 256);
-      if (t.ToString().StartsWith("Cove") && c.ToString().StartsWith("Chrome_WidgetWin")) { found = h; return false; }
+      if (t.ToString().StartsWith("Cove") && c.ToString().StartsWith("Chrome_WidgetWin") && Ours(h, t.ToString())) { found = h; return false; }
       return true;
     }, IntPtr.Zero);
     return found;
