@@ -1,5 +1,5 @@
 {
-  "version": "1.6.3",
+  "version": "1.6.4",
   "repo": "calinado/cove",
-  "notes": "Button labels at the bottom no longer hide behind covers, and covers fade out at the bottom edge instead of being cut off."
+  "notes": "A tidy-up of every screen: one shared left edge, folder names clear of their covers, selections that are never clipped, folders open on their first game, and better empty screens. Surprise me now picks from whatever your library is showing, including games that are not installed when those are shown. Game logos show on each game's page. The running game no longer grows over its neighbours. New in Settings, Playing: minimise or close Cove to the system tray."
 }

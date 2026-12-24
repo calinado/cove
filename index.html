@@ -596,6 +596,19 @@ body:not(.walled) #bg{display:none}   /* the blurred picture is only for your ow
 .stage{isolation:isolate;z-index:0;position:relative}header,#news,footer{position:relative;z-index:3}footer{z-index:4}
 #quick button::after{background:color-mix(in srgb,var(--bg) 88%,var(--fg));color:var(--fg);border:0;border-radius:8px;padding:6px 11px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 :is(.v-grid,.v-bento,.v-list) main{mask:linear-gradient(#000 calc(100% - 28px),transparent)}
+/* one left edge and one right edge for the whole window: picture, strip, covers and the icons in the bottom bar */
+header{padding-inline:calc(40px/var(--ui,1))}#news{padding-inline:calc(40px/var(--ui,1));mask:linear-gradient(90deg,#000 calc(100% - 60px),transparent)}footer{padding-inline:calc(40px/var(--ui,1) - 13px) calc(40px/var(--ui,1))}.rh{padding-inline:calc(40px/var(--ui,1))}
+.dk-left .left{margin-left:calc(-206px/var(--ui,1))}.dk-left.tb-icon .left{margin-left:calc(-74px/var(--ui,1))}
+.v-grid main{padding-inline:16px}.v-ds #hero{margin-inline:16px}.v-list #hero .info{padding-inline:0}.v-shelf #hero{padding-inline:16px}
+.v-ds main{mask:linear-gradient(90deg,transparent calc(var(--pl,22px) - 14px),#000 calc(var(--pl,22px) - 14px) calc(var(--pl,22px) + var(--pw,100vw)),transparent calc(var(--pl,22px) + var(--pw,100vw)))}
+.tile.playing{scale:1;margin:0}
+.v-bento .fold .mini{inset:9% 9% calc(34px*var(--ui,1))}.v-bento .fold .name{padding:0 10px 10px;text-align:center}
+.modal:has(>.foot>:nth-child(8)){width:min(1140px,95vw)}.modal .foot{align-items:center}
+#empty{padding-top:18vh;font-size:15px}#empty b{display:block;font-size:22px;font-weight:800;color:var(--fg);margin-bottom:4px}
+#toast{background:color-mix(in srgb,var(--bg) 88%,var(--fg))!important;color:var(--fg);border:0;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.light #dock button:not(.on){opacity:.75}
+.gph .logo{display:block;max-width:min(460px,100%);max-height:150px;object-fit:contain;object-position:left bottom;margin-bottom:14px;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45))}.gph .lgok h1{position:absolute;opacity:0;pointer-events:none}.logo.inv{filter:brightness(0) invert(1)!important}
+body.fx-lift.v-ds .tile:focus{transform:translateY(-4px) scale(1.05)!important}
 /* panels: everything in a section shares one left edge, and a highlight stays inside its own row */
 .modal details.adv>small{display:block}details.adv>summary:focus{outline-offset:-2px;border-radius:12px}details.adv[open]>summary{margin-bottom:8px}details.adv[open]{padding-bottom:14px}
 .modal details.adv>:not(summary){margin-left:14px!important;margin-right:14px!important}.modal details.adv>details.adv>:not(summary){margin-left:0!important;margin-right:0!important}.modal details.adv>details.adv>summary{padding-left:0}
@@ -1122,11 +1135,12 @@ setInterval(()=>poll().then(()=>MISS=0,e=>{if(/bad token/.test(e.message)||(e in
 if('serviceWorker' in navigator&&!window.CoveNative)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 // coming back to Cove while a game is open lands on that game, like a console's switcher
 addEventListener('focus',()=>{if(NOW&&!$('#layer').children.length){const t=tiles().find(x=>x.dataset.id===NOW.id);if(t)goto(t)}});
+const tray=hide=>INFO.android?0:api('tray',{min:!!S.ui.traymin,close:!!S.ui.trayclose,hide:!!hide}).catch(()=>{});   // the helper owns the icon by the clock
 addEventListener('pagehide',()=>navigator.sendBeacon('/api/quit?t='+T));
 
 /* ---------- main view ---------- */
 const STYLES=[['frost','Frosted','Glass panels over the theme colour'],['art','Full art','The selected game fills the screen'],['flat','Flat','One solid colour']];
-const LAYOUTS=[['stage','Stage','The game fills the screen, your library in rows below'],['shelf','Shelf','One row of large covers'],['ds','Home Menu','3DS style: an icon grid you zoom in and out, with folders and empty slots'],['grid','Grid','Big covers with titles, grouped by system'],['bento','Bento','A wall of mixed tile sizes, each one yours to set'],['list','List','Cover on the left, rows on the right']];
+const LAYOUTS=[['stage','Stage','Big artwork, with your library in rows'],['shelf','Shelf','One row of large covers'],['ds','Home Menu','Put games anywhere, in pages and folders'],['grid','Grid','Big covers with titles, grouped by system'],['bento','Bento','A wall of mixed tile sizes'],['list','List','Cover on the left, rows on the right']];
 const THEMES=[['calinado','CALINADO','#CCFF00','#0a0a0a'],['frost','Frost','#CCFF00','#0b0d08'],['aurora','Aurora','#b9a2ff','#090818'],['joy','Joy','#ff4554','#0f0f13'],['midnight','Midnight','#ffd166','#050a1c'],['mint','Mint','#5eead4','#03110f'],['sunset','Sunset','#ffb347','#160910'],['mono','Mono','#ffffff','#111'],['neon','Arcade neon','#ff2bd6','#05010d'],['crt','CRT retro','#7cff6b','#060b06'],['dark','Console dark','#4da3ff','#0c0d10'],['obsidian','Obsidian','#e8e6e1','#000000'],['ember','Ember','#ff7a1a','#0d0604'],['tide','Tide','#36d6ff','#02131f'],['grape','Grape','#d9a7ff','#140822'],['basicb','Basic black','#19d3c5','#2d2d2d'],
   ['daylight','Daylight','#2563eb','#dde6f6'],['glacier','Glacier','#0b7d6e','#e6eff0'],['channel','Channel','#00a3e0','#eef4f8'],['pocket','Pocket','#f26b1d','#f5ede2'],['sakura','Sakura','#e2457f','#fbeaf1'],['paper','Paper light','#d9480f','#f4f1ea'],['basicw','Basic white','#0ab9e6','#ebebeb']];
 const LIGHT=['daylight','glacier','channel','pocket','sakura','paper','basicw'];
@@ -1185,7 +1199,7 @@ const glyph=id=>id.startsWith('c:')?'<path d="M4 6h16M4 12h10M4 18h6"/><circle c
 // drop <system id>.png into Library\Art\systems (gba.png, switch2.png ...) and it replaces the name everywhere
 const groupBy=()=>S.ui.sort==='custom'||tab!=='all'||INF?'none':S.ui.group||'console';   // your own arrangement is never regrouped
 const ord=g=>{const i=(S.order||[]).indexOf(g.id);return i<0?1e9:i};
-const SORTS=[['custom','My order','Drag covers to arrange them'],['console','By console','Grouped by system, A to Z inside each'],['az','A to Z',''],['za','Z to A',''],['new','Newest first','By release year'],['old','Oldest first','By release year'],['recent','Recently played',''],['most','Most played',''],['rate','Highest rated','']];
+const SORTS=[['custom','My order','Hold and drag to arrange'],['console','By console','Grouped by system, A to Z inside each'],['az','A to Z',''],['za','Z to A',''],['new','Newest first','By release year'],['old','Oldest first','By release year'],['recent','Recently played',''],['most','Most played',''],['rate','Highest rated','']];
 const FLOOK={folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.8z"/>',heart:'<path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',stack:'<path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>'};
 let INF=null;   // the folder that is open, if any
 const fById=id=>(S.folders||[]).find(f=>f.id===id);
@@ -1199,7 +1213,7 @@ const LAYPIC={stage:'<rect x="1" y="1" width="30" height="20" rx="2" opacity=".2
   list:'<rect x="1" y="1" width="11" height="20" rx="2"/><rect x="14" y="1" width="17" height="5" rx="1.5"/><rect x="14" y="8.5" width="17" height="5" rx="1.5"/><rect x="14" y="16" width="17" height="5" rx="1.5"/>'};
 const ago=t=>{if(!t)return 'Never played';const d=Math.floor((Date.now()-t)/864e5);return 'Last played '+(d<1?'today':d<2?'yesterday':d+' days ago')};
 const played=x=>{const m=Math.round((x||0)/60);return m<1?'':m<60?m+' min':(m/60).toFixed(1)+' h'};
-const artOk=i=>{const a=i.parentNode;if(!a)return;a.classList.add('has');if(i.naturalWidth<i.naturalHeight*.82)a.classList.remove('sq')};   // a tall cover on a system with square boxes fills its tile like any other
+const artOk=i=>{const a=i.parentNode;if(!a)return;a.classList.add('has');if(S.ui.view==='bento'&&!FULL&&a.clientHeight&&!a.closest('.z-n')){const r=i.naturalWidth/i.naturalHeight,T=a.closest('.z-l');if(T&&r<1)T.classList.replace('z-l','z-t');const t=a.clientWidth/a.clientHeight;a.classList.toggle('sq',Math.max(t/r,r/t)>1.28)}};   // Bento goes by the picture itself: close to the tile's shape fills it, a square icon or a wide box is shown whole over a soft copy of itself
 // width / height of the front of each console's retail case (North American releases). Keep cases, jewel cases and game-card cases are measured sizes;
 // the cardboard-box systems (SNES, N64, NES, Game Boy, Sega) are the commonly quoted sizes and have not been measured
 const AR={switch:.612,switch2:.612,wiiu:.711,wii:.711,gc:.711,n3ds:.904,nds:.904,gba:1,gbc:1,gb:1,n64:1.4,snes:1.4,nes:.719,
@@ -1286,7 +1300,7 @@ addEventListener('resize',()=>{clearTimeout(RSZ);RSZ=setTimeout(()=>{if(S){look(
 function measure(){   // cover sizes that depend on the window, the size slider and the spacing
   document.documentElement.style.setProperty('--gmax',Math.max(120,$('main').clientHeight-150)+'px');
   if(FULL||S.ui.view==='grid'){
-    const cs=getComputedStyle($('#grid')), G=parseFloat(cs.columnGap)||22, W=$('main').clientWidth-56, n=Math.max(2,Math.round((W+G)/(parseFloat(document.documentElement.style.getPropertyValue('--tile'))*1.4+G)));
+    const cs=getComputedStyle($('#grid')), G=parseFloat(cs.columnGap)||22, W=$('main').clientWidth-32, n=Math.max(2,Math.round((W+G)/(parseFloat(document.documentElement.style.getPropertyValue('--tile'))*1.4+G)));
     document.documentElement.style.setProperty('--gc',n); document.querySelectorAll('.gs').forEach(x=>x.style.gridColumn='span '+Math.min(n,Math.max(1,x.querySelectorAll('.tile').length)));
   }
   if(S.ui.view==='bento'&&!FULL){   // the row height comes from the real column width, so a tile is always the shape of a cover
@@ -1304,7 +1318,7 @@ function render(keep){
   const tabs=ALLTABS.filter(t=>t[2]||t[0]===tab||t[0]==='all');
   $('#dock').innerHTML=tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-tab="${esc(t[0])}" title="${esc(t[1])}" tabindex="-1">${mark(t[0],t[1])}</button>`).join('');
   $('#dock .on')?.scrollIntoView({inline:'center',block:'nearest'});
-  const left=WASIN&&!INF?WASIN:''; WASIN=INF; if(left)AT={i:0,f:left};   // back out of a folder: the selection lands on that folder
+  const left=WASIN&&!INF?WASIN:'', WASIN0=WASIN; WASIN=INF; if(left)AT={i:0,f:left};   // back out of a folder: the selection lands on that folder
   const list=visible(), at=AT, heads=!INF&&tab==='all'&&!$('#q').value.trim()&&groupBy()!=='none'&&(groupBy()==='category'||used.length>1);
   if(INF&&!fById(INF))INF=null;
   const inF=f=>GAMES.filter(g=>gs(g.id).dir===f.id), q0=$('#q').value.trim();
@@ -1347,8 +1361,8 @@ function render(keep){
   const rec=GAMES.filter(g=>gs(g.id).last).sort((a,b)=>gs(b.id).last-gs(a.id).last).slice(0,4), fresh=GAMES.filter(g=>!g.owned&&S.seen[g.id]>Date.now()-14*864e5&&!gs(g.id).last).sort((a,b)=>S.seen[b.id]-S.seen[a.id]).slice(0,4);
   $('#news').innerHTML=tab==='all'&&!INF&&!q0&&S.ui.news!==false?(rec.length?'<span>Jump back in</span>'+rec.map(g=>chip(g,ago(gs(g.id).last).replace('Last played ',''))).join(''):'')+(fresh.length?'<span>New</span>'+fresh.map(g=>chip(g,sysOf(g.sys).label||sysOf(g.sys).name)).join(''):''):'';
   const em=$('#empty'); em.hidden=list.length>0||!!pre||isStage()&&!!$('.tile');
-  if(!list.length)em.innerHTML=GAMES.length?'Nothing here yet.':'No games yet.<br>Point Cove at the folder where your games are and they show up here. Nothing gets moved.<br><br><button class="btn pri xl" data-act="addgames">Add a games folder</button>';
-  const all=tiles(), same=x=>x.dataset.id===at.id&&x.dataset.f===at.f, t=(keep||left)&&(all.find(x=>same(x)&&x.closest('.rail')?.dataset.r===at.r)||all.find(same)||all[Math.min(at.i,all.length-1)]);   // the selection stays on the same game, or on its neighbour if it is gone
+  if(!list.length)em.innerHTML=q0?`<b>No games match "${esc(q0)}"</b>Try fewer letters, or search everything with Ctrl+K.<br><br><button class="btn pri" data-act="clearq">Clear the filter</button>`:GAMES.length?(tab==='fav'?'<b>No favourites yet</b>Press F on a game, or X on a controller.':tab==='recent'?'<b>Nothing played yet</b>Games show up here once you start them.':'<b>Nothing here yet</b>'):'No games yet.<br>Point Cove at the folder where your games are and they show up here. Nothing gets moved.<br><br><button class="btn pri xl" data-act="addgames">Add a games folder</button>';
+  const all=tiles(), same=x=>x.dataset.id===at.id&&x.dataset.f===at.f, enter=INF&&WASIN0!==INF, t=INF&&(enter||!keep)?all.find(x=>x.dataset.id):(keep||left)&&(all.find(x=>same(x)&&x.closest('.rail')?.dataset.r===at.r)||all.find(same)||all[Math.min(at.i,all.length-1)]);   // the selection stays on the same game, or on its neighbour if it is gone
   if($('#layer').children.length||document.activeElement===$('#q')){const x=t||all[0];if(x){note1(x);heroOf(x)}else hero(null)}   // a panel or the search box keeps the cursor
   else if(t||all[0]){(t||all[0]).focus({preventScroll:!!keep});heroOf(t||all[0])}
   else hero(null);
@@ -1381,9 +1395,9 @@ function hero(g){
   const h=$('#hero'); h.classList.toggle('none',!g);
   if(!g){HERO=null;world('');$('#hero').style.setProperty('--wide','none');if(!wallFor())for(const b of [$('#bg'),$('#bgart')]){b.dataset.img='';b.classList.add('swap')}return}   // a folder or Back has no art of its own: fade the last game's out
   const o=gs(g.id), s=sysOf(g.sys), r=resolve(g), u=artUrl(g);
-  const M=S.meta[artKey(g)]||{}, lg=S.ui.view==='stage'&&S.ui.logos!==false&&S.logo[artKey(g)];
+  const M=S.meta[artKey(g)]||{}, lg=S.ui.view==='stage'&&logoImg(g);
   HERO=g; clearTimeout(LAZY); LAZY=setTimeout(()=>{if(S.ui.view==='stage'&&S.ui.logos!==false)findLogo(g);if(S.ui.tone)tone(g)},380); if(S.ui.tone)applyTone(g);
-  h.innerHTML=`<div class="cover" ${cover(g)}</div><div class="info">${lg?`<img class="logo" alt="${esc(g.title)}" src="${esc(lg)}" onload="this.parentNode.classList.add('lgok')" onerror="this.remove()">`:''}<h1>${esc(g.title)}</h1>
+  h.innerHTML=`<div class="cover" ${cover(g)}</div><div class="info">${lg||''}<h1>${esc(g.title)}</h1>
     <div class="ml">${ART['systems/'+g.sys]?`<img class="lg" alt="${esc(s.name)}" src="/file?t=${T}&p=${encodeURIComponent(ART['systems/'+g.sys])}">`:`<b>${svg(glyph(g.sys))}${esc(s.name)}</b>`}${M.y?`<span>${esc(M.y)}</span>`:''}${cats(g).slice(0,2).map(c=>`<span>${esc(c)}</span>`).join('')}${o.st?`<span>${stName(o.st)}</span>`:''}${starRow(o.rate)}</div>
     <p style="margin-top:5px">${esc(played(o.time)?played(o.time)+' played. '+(o.last?ago(o.last):''):o.last?ago(o.last):g.owned?'In your library, not installed':'Never played')}${r||g.owned?'':esc(g.sys==='unsorted'?'. Pick a system to play':'. No emulator set up yet')}</p>
     ${M.d?`<p class="about">${esc(M.d)}</p>`:''}
@@ -1502,7 +1516,7 @@ function menu(kind){
   blip('tab');
 }
 function surprise(){
-  const l=(!INF&&tab==='all'&&!$('#q').value.trim()?GAMES:visible()).filter(g=>g&&g.id&&!g.owned), t0=tiles();; if(l.length<2)return t0[0]&&goto(t0[0]);   // only installed games; on the main screen, games tucked in folders are in the draw too
+  const l=(!INF&&tab==='all'&&!$('#q').value.trim()?GAMES:visible()).filter(g=>g&&g.id&&!g.gap&&(S.ui.show!=='installed'||!g.owned)), t0=tiles(); if(l.length<2)return t0[0]&&goto(t0[0]);   // the draw is what the library is showing: installed games only when that is the filter, everything otherwise. On the main screen, games tucked in folders are in the draw too
   const win=l[Math.floor(Math.random()*l.length)], n=36, at=n-5, strip=Array.from({length:n},(_,i)=>i===at?win:l[Math.floor(Math.random()*l.length)]);
   const d=document.createElement('div'); d.id='gacha';
   d.innerHTML=`<div class="reel"><div class="strip">${strip.map(g=>`<div class="cover" ${cover(g).replace('loading="lazy"','')}</div>`).join('')}</div><i></i></div><h2>&nbsp;</h2>`;
@@ -1511,7 +1525,7 @@ function surprise(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{st.style.transform=`translateX(${innerWidth/2-w.offsetLeft-w.offsetWidth/2}px)`}));
   for(let i=1;i<=at;i++)setTimeout(()=>blip('move'),3300*(1-(1-i/at)**2.4));   // ticks slow down with the reel
   setTimeout(()=>{w.classList.add('win');d.querySelector('h2').textContent=win.title;blip('ok')},3400);
-  setTimeout(()=>{d.remove();const f=gs(win.id).dir;if(!INF&&fById(f)&&!visible().includes(win)){INF=f;render()}const t=tiles().find(x=>x.dataset.id===win.id);if(t)goto(t)},4900);   // a pick from a folder opens that folder
+  setTimeout(()=>{d.remove();const f=gs(win.id).dir;if(!INF&&fById(f)&&!visible().includes(win)){INF=f;render()}const t=tiles().find(x=>x.dataset.id===win.id);if(t){goto(t)}else if(S.ui.view==='shelf'&&!FULL){FULL=true;look();render();const x=tiles().find(x=>x.dataset.id===win.id);x&&goto(x)}},4900);   // a pick from a folder opens that folder
 }
 // the card shown before a game starts: confirms the game, the emulator, and that its saves are where they should be
 const begin=g=>S.ui.confirm===false?launch(g):preview(g);
@@ -1554,7 +1568,7 @@ async function preview(g){
   const M=S.meta[artKey(g)]||{}, W=S.wide[artKey(g)], log=(S.log||[]).filter(x=>x[0]===g.id&&(!x[3]||x[3]===S.user)), added=S.seen[g.id];
   const checks=[NOW&&NOW.id===g.id?line('warn','Already running','Starting it again opens a second copy'):'',g.owned?line('warn','Not installed','Play opens '+esc(s.name)+' to install it'):g.store?(ok[0]||!g.home?'':line('bad','Install folder not found',g.home)):ok[0]?'':line('bad','Game file is missing',g.folder||g.path),
     plain(g)||r&&ok[1]?'':r?line('bad',esc(r.name)+' could not be found',r.exe):line('bad','No emulator set up for '+esc(s.name),'Add one in Settings')].join('');
-  modal('',`<div class="gph" style="${W?`--w:url('${esc(W)}')`:''}">${W?'':`<div class="cover" ${cover(g)}</div>`}<div style="min-width:0"><h1>${esc(g.title)}</h1><div class="ml"><b>${svg(glyph(g.sys))}${esc(s.name)}</b>${M.y?`<span>${esc(M.y)}</span>`:''}${cats(g).slice(0,3).map(c=>`<span>${esc(c)}</span>`).join('')}</div></div></div>
+  modal('',`<div class="gph" style="${W?`--w:url('${esc(W)}')`:''}">${W?'':`<div class="cover" ${cover(g)}</div>`}<div style="min-width:0" data-lg="${esc(g.id)}">${logoImg(g)}<h1>${esc(g.title)}</h1><div class="ml"><b>${svg(glyph(g.sys))}${esc(s.name)}</b>${M.y?`<span>${esc(M.y)}</span>`:''}${cats(g).slice(0,3).map(c=>`<span>${esc(c)}</span>`).join('')}</div></div></div>
     <div class="gpb"><div>${checks}${M.d?`<p>${esc(M.d)}</p>`:''}
       <div class="row"><label>Status</label><select data-set="st">${STATES.map(x=>opt(x[0],x[1],o.st||'')).join('')}</select><span class="rate">${[1,2,3,4,5].map(n=>`<button class="${n<=(o.rate||0)?'on':''}" data-act="rate" data-arg="${n}" title="${n} of 5"><svg viewBox="0 0 24 24">${FLOOK.star}</svg></button>`).join('')}</span></div>
       ${fits.length>1?`<div class="row"><label>Launch with</label><select data-set="emu">${opt('','System default',o.emu||'')}${fits.map(e=>opt(e.id,e.name,o.emu)).join('')}</select></div>`:''}
@@ -1563,6 +1577,7 @@ async function preview(g){
     `<button class="btn" data-act="no">Back</button><button class="btn" data-act="opts">Options</button><button class="btn" data-act="fav">${o.fav?'Unfavourite':'Favourite'}</button>${r?`<button class="btn pri xl" data-act="go">${g.owned?'Install':'Play'}</button>`:'<button class="btn pri" data-act="emus">Set up an emulator</button>'}`);
   $('#layer .modal').classList.add('gp');
   $('#layer h2').remove();
+  if(S.ui.logos!==false)findLogo(g);
   onChange=(k,v)=>{v?o[k]=v:delete o[k];save();if(k!=='note')preview(g)};
   onAct=(a,arg)=>{if(a==='rate'){o.rate=o.rate===+arg?0:+arg;if(!o.rate)delete o.rate;save();return preview(g)}if(a==='fav'){o.fav=!o.fav;if(!o.fav)delete o.fav;save();return preview(g)}if(a==='go'){closeModal();launch(g)}else if(a==='opts')details(g);else if(a==='emus')settings('emus');else closeModal()};
 }
@@ -2063,15 +2078,25 @@ let ALLTABS=[];
 function placeDock(){const at=S.ui.dock||'top', d=$('#dock'), to=at==='left'?$('#side'):at==='bottom'?$('#foot'):null;if(to){if(d.parentNode!==to)to.append(d)}else if(d.parentNode!==$('header'))$('header').insertBefore(d,$('.right'))}
 
 /* the game's logo and its main colour, looked up only for games you actually stop on */
-async function findLogo(g){
-  const k=artKey(g); if(k in S.logo||INFO.android)return; const m=/\/apps\/(\d+)\//.exec(S.wide[k]||'');
+const logoImg=g=>S.ui.logos!==false&&S.logo[artKey(g)]?`<img class="logo" data-id="${esc(g.id)}" alt="${esc(g.title)}" src="${esc(S.logo[artKey(g)])}" onload="logoOk(this)" onerror="logoBad(this)">`:'';
+const DARKLOGO=new Map();
+function logoOk(i){   // a black logo on a dark window cannot be read, so it is shown in white
+  i.parentNode?.classList.add('lgok'); const u=i.src, set=d=>i.classList.toggle('inv',d&&!document.body.classList.contains('light')); if(DARKLOGO.has(u))return set(DARKLOGO.get(u));
+  const p=new Image(); p.crossOrigin='anonymous'; p.onload=()=>{try{const c=document.createElement('canvas');c.width=60;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(p,0,0,60,24);const d=x.getImageData(0,0,60,24).data;let n=0,k=0;for(let q=0;q<d.length;q+=4)if(d[q+3]>120){n++;if(Math.max(d[q],d[q+1],d[q+2])<70)k++}DARKLOGO.set(u,n>0&&k/n>.6);set(DARKLOGO.get(u))}catch{}}; p.src=u+(u.includes('?')?'&':'?')+'c=1';
+}
+function logoBad(i){   // Steam has no logo at the usual address for some newer games: ask SteamGridDB instead
+  const g=GAMES.find(x=>x.id===i.dataset.id), k=g&&artKey(g); i.remove(); if(!g||!S.logo[k])return; const steam=/steamstatic/.test(S.logo[k]); delete S.logo[k]; steam?findLogo(g,true):(S.logo[k]=0,save());
+}
+async function findLogo(g,noSteam){
+  const k=artKey(g); if(k in S.logo||INFO.android)return; const m=!noSteam&&(/\/apps\/(\d+)\//.exec(S.wide[k]||'')||g.store==='steam'&&/:(\d+)$/.exec(g.id));
   if(m){S.logo[k]=`https://cdn.cloudflare.steamstatic.com/steam/apps/${m[1]}/logo.png`}
   else if(K().sgdb&&!S.scrape.off.sgdb)try{
     const h={headers:{Authorization:'Bearer '+K().sgdb}}, s=await viaHelper('https://www.steamgriddb.com/api/v2/search/autocomplete/'+encodeURIComponent(lookFor(g)),h), hit=(s.data||[])[0];
     const w=(nrm(lookFor(g)).match(/[a-z0-9]{3,}/g)||[]), ok=hit&&(!w.length||w.some(x=>nrm(hit.name).includes(x))), l=ok?await viaHelper('https://www.steamgriddb.com/api/v2/logos/game/'+hit.id+'?types=static',h):{};
     S.logo[k]=l.data?.[0]?.url||0;
   }catch{return} else return;
-  save(); if(S.logo[k]&&HERO===g)hero(g);
+  save(); if(!S.logo[k])return; if(HERO===g)hero(g);
+  const pg=$('.gph [data-lg]'); if(pg?.dataset.lg===g.id&&!pg.querySelector('.logo'))pg.insertAdjacentHTML('afterbegin',logoImg(g));   // the game's page is open: put it in place
 }
 const TONING=new Set();
 function tone(g){   // accent from the cover: the most colourful part of it, lightened or darkened until it reads on the background
@@ -2095,7 +2120,7 @@ const onCol=c=>{const h=hex6(c),[r,g,b]=[1,3,5].map(i=>{const v=parseInt(h.slice
 /* quick search: every game, page, setting and command in one box. Ctrl+K, the magnifier, or press the left stick */
 function palette(q=''){
   const go=(n,sub,ic,run,img)=>({n,sub,ic,run,img}), jump=(t,sec)=>()=>{if(sec){OPEN.clear();OPEN.add(sec)}settings(t)};
-  const cmds=[go('Surprise me','Pick a random installed game',ICON.random||PIC.play,surprise),go('Your play','Hours, streaks and most played',PIC.stats,stats),go('Edit and select games','',PIC.edit,()=>edit(!EDIT)),go('New folder','',PIC.folder,()=>{const f=newFolder('Untitled folder');save();folderEdit(f)}),go('New smart collection','A tab that fills itself',PIC.more,()=>colEdit()),
+  const cmds=[go('Surprise me','Pick a random game from what is showing',ICON.random||PIC.play,surprise),go('Your play','Hours, streaks and most played',PIC.stats,stats),...(INFO.android?[]:[go('Hide Cove in the system tray','Click its icon by the clock to come back',PIC.down,()=>tray(true))]),go('Arrange and select games','',PIC.edit,()=>edit(!EDIT)),go('New folder','',PIC.folder,()=>{const f=newFolder('Untitled folder');save();folderEdit(f)}),go('New smart collection','A tab that fills itself',PIC.more,()=>colEdit()),
     go('Add from the Start menu','Any app or game on this PC',ICON.add,startMenu),go('Rescan library','',PIC.get,async()=>{await scan();render();toast(GAMES.length+' games found')}),go('Full screen','',PIC.full,fullscreen),go('Check for updates','',PIC.get,()=>checkUpdate(true)),
     ...LOOKSEC.map(x=>go(x[1],'Customize',PIC.look,jump('look',x[0]))),...SETTABS().map(x=>go(x[1]+' settings','',x[2],jump(x[0]))),
     ...LAYOUTS.map(x=>go(x[1]+' layout',x[2],ICON.layout,()=>{S.ui.view=x[0];FULL=false;look();save();render()})),...THEMES.map(x=>go(x[1]+' theme','',PIC.look,()=>{S.ui.theme=x[0];delete S.ui.accent;look();save();render(true)})),
@@ -2236,7 +2261,7 @@ async function dropGames(fs){
   }
   if(n){await scan();render(true);toast(n===1?'Added to your PC games':'Added '+n+' games to your PC games')}
 }
-$('#empty').addEventListener('click',async e=>{if(e.target.dataset.act==='addgames'){const p=await pick('folder');if(p){addRoot(p);await scan();render()}}});
+$('#empty').addEventListener('click',async e=>{if(e.target.dataset.act==='clearq'){$('#q').value='';return render()}if(e.target.dataset.act==='addgames'){const p=await pick('folder');if(p){addRoot(p);await scan();render()}}});
 const opt=(v,l,sel)=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(l)}</option>`;
 const addRoot=p=>{if(!romRoots().some(r=>r.toLowerCase()===p.toLowerCase()))S.roots.push(p);save()};
 
@@ -2450,7 +2475,7 @@ function lookPage(){
   ${sec('layout',LAYOUTS.find(x=>x[0]===v)[1],`<div class="lays">${LAYOUTS.map(x=>`<button class="${x[0]===v?'on':''}" data-act="view" data-arg="${x[0]}" title="${x[2]}"><svg class="lp" viewBox="0 0 32 22">${LAYPIC[x[0]]}</svg>${x[1]}</button>`).join('')}</div><p class="dim" style="margin:10px 0 0">${LAYOUTS.find(x=>x[0]===v)[2]}.</p>
     ${v==='ds'?`<div class="row"><label>Rows</label>${seg([1,2,3,4,5,6].map(n=>[''+n,n]),String(u.rows||3),'rows')}</div>`:''}
     ${v==='shelf'?`<div class="row"><label>Shelf length</label>${seg([['12','12'],['24','24'],['48','48'],['0','All']],String(u.cap??24),'cap')}</div>`:''}
-    ${v==='stage'?tog('logos','Game logos as titles',u.logos!==false):''}
+    ${tog('logos','Game logos as titles',u.logos!==false,v==='stage'?'':'On each game\'s page, and on Stage')}
     ${v==='bento'?'<p class="dim">Right-click a game to set its tile size, or press Z on it to step through them. Drag tiles to move them.</p>':''}
     ${['stage','bento','grid'].includes(v)?'':tog('info','Details of the selected game',u.info!==false)}
     ${v!=='stage'&&(onBoard()?S.slots?.[slotKey()]:S.order?.length)?`<div class="row"><button class="btn" data-act="reorder">Reset game order</button><small>Takes out empty slots and your own arrangement</small></div>`:''}`)}
@@ -2586,9 +2611,11 @@ async function settings(t='lib'){
     <h3>Opening Cove</h3>
     <div class="row"><label>When Cove opens</label><select data-set="bootlast">${opt('','Show the library',u.bootlast?'1':'')}${opt('1','Start the last game I played',u.bootlast?'1':'')}</select><small>You get 3 seconds to stay in Cove instead</small></div>
     ${tog('full','Fill the screen',u.full,'Goes full screen at your first key press or click')}
+    ${INFO.android?'':`<h3>Minimise and close</h3>${tog('traymin','Minimise to the system tray',!!u.traymin,'The icon by the clock. Click it to come back')}${tog('trayclose','Closing keeps Cove in the tray',!!u.trayclose,'Opens faster next time. Right-click the icon to quit')}
+    <div class="row"><button class="btn" data-act="traynow">Hide Cove in the tray now</button></div>`}
     <h3>Controller</h3>
     ${tog('swap','Swap A with B, and X with Y',u.swap,'For Nintendo-style pads')}
-    <small>Move with the d-pad or left stick. LB and RB change tab. Press a stick in to search, with letters on screen. Start opens settings.</small>
+    <small>Move with the d-pad or left stick, scroll with the right one. LB and RB change tab, LT and RT jump a page. Hold Y to move a game. Press a stick in to search, with letters on screen. Start opens settings.</small>
     <h3>Your play</h3><div class="row"><button class="btn" data-act="stats">See your hours</button><button class="btn" data-act="clrlog">Clear the day-by-day record</button></div>`}
   if(t==='share')body=`
     <div class="card"><b>Desktop shortcut</b><p class="dim">Puts a Cove shortcut on this PC's desktop.</p><button class="btn pri" data-act="applnk">Create desktop shortcut</button></div>
@@ -2628,6 +2655,7 @@ async function settings(t='lib'){
       if(k==='cssx'){S.ui.cssoff=!v;look();return save()}
       if(k==='fontx'){if(!v.trim())return;k='font';v=v.trim()}
       S.ui[k]=n?+v:v; if(k==='accent')S.ui.tone=false; if(k==='rad')delete S.ui.corners; if(k==='gap')delete S.ui.sp;
+      if(k==='traymin'||k==='trayclose'){save();return void tray()}
       look();save();if(k==='sound')blip('ok');if(k==='h24')tick();if(['news','logos','names'].includes(k))render(true);if(['tone','css','font'].includes(k))return again();return}
     if(k==='store1'){S.storesOff=S.storesOff||{};v?delete S.storesOff[arg]:S.storesOff[arg]=1;save();return scan().then(()=>render(true))}
     if(k==='showall'){S.ui.show=v?'all':'installed';save();return render(true)}
@@ -2723,6 +2751,7 @@ async function settings(t='lib'){
     if(a==='wall'){const p=await pick('wall');if(p){S.ui.wall=p;look();save();again()}return}
     if(a==='nowall'){S.ui.wall='';look();save();return again()}
     if(a==='upd')return checkUpdate(true);
+    if(a==='traynow'){closeModal();return tray(true)}
     if(a==='site'){if(INFO.repo)openLink('https://github.com/'+INFO.repo);return}
     if(a==='applnk'){await api('shortcut',{name:'Cove'});return toast('Cove is on your desktop')}
     if(a==='pack'){const r=await api('pack',{preset:JSON.stringify({ui:{...S.ui,wall:'',walls:{},css:''},systems:S.systems,discord:{...S.discord,on:false}})});toast('Saved '+r.path);return api('open',{path:dir(r.path)})}
@@ -2820,6 +2849,7 @@ async function checkUpdate(manual){
     setTimeout(()=>{if(go){go=false;$('#bootgo')?.remove();BOOTSTOP=null;begin(lastG)}},3200);
   }
   if(INFO.version){$('#ver').textContent='v'+INFO.version;$('#ver').onclick=()=>settings('about')}
+  if(S.ui.traymin||S.ui.trayclose)tray();
   setTimeout(()=>checkUpdate(false),2500);
   syncPresence();
   if(!INFO.android&&!S.esde&&S.esde!==''&&INFO.docs){const g=J(dir(INFO.docs),'ES-DE');try{if((await api('exists',{paths:[J(g,'downloaded_media')]})).r[0]){S.esde=g;save();await scan();render(true)}}catch{}}

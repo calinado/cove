@@ -40,6 +40,7 @@ The `android` folder holds an early Android version for handhelds, with a second
 - Search everything with Ctrl+K: games, settings, themes, commands. With a controller, press a stick in and type with letters on screen.
 - A page for every game with status, rating, notes and sessions, and a page for your hours, streaks and most played.
 - Full controller support, menu sounds, vibration.
+- Minimise or close to the system tray, if you like (Settings, Playing).
 - Covers shaped like each console's real game cases, and a launch screen that shows the game on its own disc or cartridge.
 - A Home Menu that works like a handheld's: every game keeps the place you give it, blank spaces stay blank, dropping one game on another makes a folder, and holding a game at the edge turns the page.
 - Sorting, smart collections, bulk editing with undo, and a Surprise me roll.

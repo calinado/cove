@@ -58,7 +58,10 @@ public static class CoveWin {
   [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr l);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
-  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  public static void Close(IntPtr h) { PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero); }
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
@@ -91,10 +94,11 @@ public static class CoveWin {
       return true;
     }, IntPtr.Zero);
   }
-  public static IntPtr Find() {
+  public static IntPtr Find() { return Find(false); }
+  public static IntPtr Find(bool hidden) {   // hidden: also a window put away in the system tray
     IntPtr found = IntPtr.Zero;
     EnumWindows(delegate(IntPtr h, IntPtr l) {
-      if (!IsWindowVisible(h)) return true;
+      if (!hidden && !IsWindowVisible(h)) return true;
       StringBuilder t = new StringBuilder(256), c = new StringBuilder(256);
       GetWindowText(h, t, 256); GetClassName(h, c, 256);
       if (t.ToString().StartsWith("Cove") && c.ToString().StartsWith("Chrome_WidgetWin") && Ours(h, t.ToString())) { found = h; return false; }
@@ -104,6 +108,7 @@ public static class CoveWin {
   }
   // Windows only lets the active program hand focus to another window; a tap of Alt makes it allow this
   public static void Front(IntPtr h) {
+    if (!IsWindowVisible(h)) ShowWindow(h, 5);
     if (IsIconic(h)) ShowWindow(h, 9);
     keybd_event(0x12, 0, 0, UIntPtr.Zero); keybd_event(0x12, 0, 2, UIntPtr.Zero);
     SetForegroundWindow(h);
@@ -132,7 +137,7 @@ if (-not $started -and -not $NoBrowser) {   # a copy is already running; if it h
   }
 }
 if (-not $started) {   # already running and answering: bring its window forward, or open one if it was closed
-  $h = [IntPtr]::Zero; if ($HasWin) { $h = [CoveWin]::Find() }
+  $h = [IntPtr]::Zero; if ($HasWin) { $h = [CoveWin]::Find($true) }
   if ($h -ne [IntPtr]::Zero) { [CoveWin]::Front($h) } else { Open-UI }
   exit
 }
@@ -164,26 +169,53 @@ $coveWin = [IntPtr]::Zero   # Cove's window while it is minimised or hidden for 
 $tray = $null
 $front = $null              # a just-launched game waiting for its window, to be brought to the front
 $frontUntil = Get-Date
-function Restore-Cove {
+$trayMin = $false; $trayClose = $false   # the two tray switches in Settings > Playing
+$bye = $false
+function Restore-Cove {   # after a game: put the window back the way it was before
   if ($script:tray) { $script:tray.Visible = $false }
   if ($HasWin -and $script:coveWin -ne [IntPtr]::Zero) { [void][CoveWin]::ShowWindow($script:coveWin, 9); [CoveWin]::Front($script:coveWin); $script:coveWin = [IntPtr]::Zero }
+}
+function Open-Cove {   # from the tray: the window if there is one, a new one if it was closed
+  $h = $script:coveWin; if ($h -eq [IntPtr]::Zero -or -not [CoveWin]::IsWindow($h)) { $h = [CoveWin]::Find($true) }
+  $script:coveWin = $h; $script:quitAt = $null; $script:lastSeen = Get-Date
+  if ($h -ne [IntPtr]::Zero) { Restore-Cove } else { $script:tray.Visible = $false; Start-Process 'msedge.exe' "--app=$Url --autoplay-policy=no-user-gesture-required" }
+}
+function Show-Tray {   # Cove's icon by the clock: click to open, right-click for the menu
+  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  if (-not $script:tray) {
+    $script:tray = New-Object System.Windows.Forms.NotifyIcon
+    $script:tray.Icon = New-Object System.Drawing.Icon (Join-Path $App 'cove.ico')
+    $script:tray.Text = 'Cove'
+    $script:tray.add_MouseClick({ param($o, $e) if ($e.Button -eq [System.Windows.Forms.MouseButtons]::Left) { Open-Cove } })
+    $m = New-Object System.Windows.Forms.ContextMenuStrip
+    $open = $m.Items.Add('Open Cove'); $open.add_Click({ Open-Cove })
+    $quit = $m.Items.Add('Quit Cove'); $quit.add_Click({ $script:bye = $true })
+    $script:tray.ContextMenuStrip = $m
+  }
+  $script:tray.Visible = $true
 }
 function Hide-Cove($how) {
   if (-not $HasWin -or $how -eq 'stay') { return }
   $h = [CoveWin]::Find()
   if ($h -eq [IntPtr]::Zero) { return }
   $script:coveWin = $h
-  if ($how -eq 'tray') {
-    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-    if (-not $script:tray) {
-      $script:tray = New-Object System.Windows.Forms.NotifyIcon
-      $script:tray.Icon = New-Object System.Drawing.Icon (Join-Path $App 'cove.ico')
-      $script:tray.Text = 'Cove (click to open)'
-      $script:tray.add_MouseClick({ Restore-Cove })
-    }
-    $script:tray.Visible = $true
-    [void][CoveWin]::ShowWindow($h, 0)
-  } else { [void][CoveWin]::ShowWindow($h, 6) }
+  if ($how -eq 'tray') { Show-Tray; [void][CoveWin]::ShowWindow($h, 0) } else { [void][CoveWin]::ShowWindow($h, 6) }
+}
+function Leave {   # an icon left behind would sit by the clock until the mouse passes over it
+  if ($script:tray) { $script:tray.Visible = $false; $script:tray.Dispose() }
+}
+function Watch-Tray {
+  if (-not $HasWin) { return }
+  if ($script:bye) {
+    $h = [CoveWin]::Find($true); if ($h -ne [IntPtr]::Zero) { [CoveWin]::Close($h) }
+    Leave; $listener.Stop(); exit
+  }
+  if ($script:tray -and $script:tray.Visible) {   # opened again some other way (the shortcut): the icon is no longer needed
+    $h = [CoveWin]::Find(); if ($h -ne [IntPtr]::Zero -and -not [CoveWin]::IsIconic($h)) { $script:tray.Visible = $false; $script:coveWin = [IntPtr]::Zero }
+  }
+  if ($script:trayMin -and $running.Count -eq 0) {
+    $h = [CoveWin]::Find(); if ($h -ne [IntPtr]::Zero -and [CoveWin]::IsIconic($h)) { Hide-Cove 'tray' }
+  }
 }
 
 $running = New-Object System.Collections.ArrayList   # launched games still open
@@ -482,6 +514,10 @@ function Handle($ctx) {
         docs = [Environment]::GetFolderPath('MyDocuments'); desktop = [Environment]::GetFolderPath('Desktop') }
     }
     '/api/ping' { Sweep; Tag-Cove; $d = @($done); $done.Clear(); Json $res @{ done = $d; running = $running.Count; ids = @($running | ForEach-Object { $_.id }) } }
+    '/api/tray' {   # min: minimising goes to the tray. close: closing does too. hide: put it away now
+      $script:trayMin = [bool]$j.min; $script:trayClose = [bool]$j.close; Json $res @{ ok = $true }
+      if ($j.hide) { Hide-Cove 'tray' }
+    }
     '/api/quit' { $script:quitAt = (Get-Date).AddSeconds(8); Json $res @{ ok = $true } }
     '/api/exists' { Json $res @{ r = @($j.paths | ForEach-Object { [bool]($_ -and (Test-Path -LiteralPath $_)) }) } }
     '/api/mkdir' { foreach ($p in $j.paths) { [void](New-Item -ItemType Directory -Force -Path $p) }; Json $res @{ ok = $true } }
@@ -768,9 +804,10 @@ function Handle($ctx) {
 while ($listener.IsListening) {
   $task = $listener.GetContextAsync()
   $swept = Get-Date
-  while (-not $task.Wait(300)) {
+  while (-not $task.Wait($(if ($tray -and $tray.Visible) { 40 } else { 300 }))) {
+    if ($bye) { Watch-Tray }
     try {
-    if (((Get-Date) - $swept).TotalMilliseconds -gt 1500) { Sweep; $swept = Get-Date }   # listing processes is slow: not every 300 ms
+    if (((Get-Date) - $swept).TotalMilliseconds -gt 1500) { Sweep; Watch-Tray; $swept = Get-Date }   # listing processes is slow: not every 300 ms
     if ($tray -and $tray.Visible) { [System.Windows.Forms.Application]::DoEvents() }   # lets the tray icon answer clicks
     if ($front) {   # the game's window has appeared: put it in front of everything
       try {
@@ -779,8 +816,10 @@ while ($listener.IsListening) {
         elseif ($HasWin -and $front.MainWindowHandle -ne [IntPtr]::Zero) { [CoveWin]::Front($front.MainWindowHandle); $front = $null }
       } catch { $front = $null }
     }
-    if ($quitAt -and (Get-Date) -gt $quitAt) { $listener.Stop(); exit }
-    if ($running.Count -eq 0 -and ((Get-Date) - $lastSeen).TotalMinutes -gt 10 -and -not ($HasWin -and [CoveWin]::Find() -ne [IntPtr]::Zero)) { $listener.Stop(); exit }   # nobody left: the window is gone
+    if ($quitAt -and (Get-Date) -gt $quitAt) {
+      if ($trayClose) { $quitAt = $null; $coveWin = [IntPtr]::Zero; Show-Tray } else { Leave; $listener.Stop(); exit }   # closed, but asked to wait by the clock
+    }
+    if (-not ($tray -and $tray.Visible) -and $running.Count -eq 0 -and ((Get-Date) - $lastSeen).TotalMinutes -gt 10 -and -not ($HasWin -and [CoveWin]::Find() -ne [IntPtr]::Zero)) { Leave; $listener.Stop(); exit }   # nobody left: the window is gone
     } catch {}   # one bad moment in the background work must not take Cove down
   }
   $ctx = $task.Result
@@ -790,7 +829,7 @@ while ($listener.IsListening) {
     try { Json $ctx.Response @{ error = $_.Exception.Message } 500 } catch {}
   }
   if ($restart) {   # an update was installed: hand over to the new helper
-    $listener.Stop(); $listener.Close()
+    Leave; $listener.Stop(); $listener.Close()
     Start-Helper ' -NoBrowser'
     exit
   }
