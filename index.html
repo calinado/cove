@@ -592,6 +592,11 @@ body:not(.walled) #bg{display:none}   /* the blurred picture is only for your ow
 /* names along the top: the one you are on is bright, the rest step back. No line, no box */
 #dock button{opacity:.62;font-weight:700;transition:opacity .2s}#dock button:hover{opacity:1}#dock button.on{opacity:1}#dock button.on::after{display:none}.dk-left #dock button.on::after{display:block}
 #dots i{opacity:.38;background:var(--fg)}#dots i.on{opacity:1;background:var(--fg)}
+/* panels: everything in a section shares one left edge, and a highlight stays inside its own row */
+.modal details.adv>small{display:block}details.adv>summary:focus{outline-offset:-2px;border-radius:12px}details.adv[open]>summary{margin-bottom:8px}details.adv[open]{padding-bottom:14px}
+.modal details.adv>:not(summary){margin-left:14px!important;margin-right:14px!important}.modal details.adv>details.adv>:not(summary){margin-left:0!important;margin-right:0!important}.modal details.adv>details.adv>summary{padding-left:0}
+#layer :is(.lays,.seg,.sws,.list,.rate) button:focus{outline-offset:-2px}#layer .sw:focus{outline:none}.lays{gap:10px}
+.panning,.panning *{cursor:grabbing!important;user-select:none!important}
 /* new themes */
 [data-theme=calinado]{--acc:#CCFF00;--on:#0a0a0a;--bg:#0a0a0a;--o1:#33400a;--o2:#0c2a30;--o3:#1a1a1a;--ga:.07;--gb:.05;--edge:.08;--shine:0;--head:"Roboto Flex",Roboto,sans-serif}
 [data-theme=calinado] :is(#hero h1,.gph h1,.modal h2,.rh,.sec){font-family:var(--head);font-stretch:151%;font-weight:1000;text-transform:uppercase;letter-spacing:-.045em}[data-theme=calinado] :is(.rh,.sec){font-size:15px;letter-spacing:-.03em}[data-theme=calinado] #hero h1{line-height:.95}
@@ -1270,7 +1275,7 @@ function dots(){
 }
 const blank=(i,c='')=>`<div class="tile slot ${c}" data-slot="${i}" tabindex="-1"><div class="art"></div></div>`;
 $('main').addEventListener('scroll',()=>requestAnimationFrame(dots),{passive:true});
-$('main').addEventListener('scrollend',()=>{const m=$('main'),w=pageW();if(w&&!glides.has(m)&&m.scrollLeft%w&&m.scrollLeft<m.scrollWidth-m.clientWidth-2)glide(m,Math.round(m.scrollLeft/w)*w,0)});   // a trackpad swipe settles on a page
+$('main').addEventListener('scrollend',()=>{const m=$('main'),w=pageW();if(w&&!pan?.el&&!glides.has(m)&&m.scrollLeft%w&&m.scrollLeft<m.scrollWidth-m.clientWidth-2)glide(m,Math.round(m.scrollLeft/w)*w,0)});   // a trackpad swipe settles on a page
 $('main').addEventListener('wheel',e=>{const w=pageW();if(!w||e.ctrlKey||!e.deltaY)return;e.preventDefault();const m=$('main');if(m.dataset.flip)return;m.dataset.flip=1;setTimeout(()=>delete m.dataset.flip,350);glide(m,Math.max(0,(Math.round(m.scrollLeft/w)+Math.sign(e.deltaY))*w),0)},{passive:false});
 $('#dots').addEventListener('click',e=>{const p=e.target.dataset.p;if(p!=null){glide($('main'),p*pageW(),0);blip('move')}});
 addEventListener('resize',()=>{clearTimeout(RSZ);RSZ=setTimeout(()=>{if(S){look();render(true)}},150)});
@@ -1572,7 +1577,7 @@ function folderEdit(f){
     <div class="row"><label>Icon</label><select data-set="look">${Object.keys(FLOOK).map(k=>opt(k,k[0].toUpperCase()+k.slice(1),f.look)).join('')}</select></div>
     <div class="row"><label>Colour</label><input type="color" data-set="col" value="${esc(f.col||'#888888')}"><button class="btn" data-act="nocol">Follow the theme</button></div>
     <div class="row"><label>Background</label><button class="btn" data-act="fwall">${(S.ui.walls||{})['f:'+f.id]?'Change':'Choose'} image</button>${(S.ui.walls||{})['f:'+f.id]?'<button class="btn" data-act="fnowall">Clear</button>':''}<small>Shown while this folder is open</small></div>
-    <small>Drag games onto this folder to add them, or pick it under Folder in a game's Options. Inside the folder, drag a game onto Back to take it out.</small>`,
+    <small>Hold a game and drag it onto this folder to add it, or pick it under Folder in a game's Options. Inside the folder, drag a game onto Back to take it out.</small>`,
     `<button class="btn bad" data-act="del">Delete folder</button><button class="btn pri" data-act="x">Done</button>`);
   $('#layer input').focus(); $('#layer input').select();
   onChange=(k,v)=>{f[k]=v.trim()||f[k];save();render(true)};
@@ -1705,7 +1710,7 @@ function put(ids,t,mode){
   save();blip('ok');render(true); if(msg)toast(msg);
 }
 $('#grid').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||e.button||CARRY||isStage()||tab==='recent'||t.classList.contains('slot')||!(game(t)||t.dataset.f||t.dataset.gap))return;
-  drag={t,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'}; if(drag.touch)drag.hold=setTimeout(()=>drag&&!ghost&&pickUp(drag.x,drag.y),300)});   // a finger holds for a moment first, so swiping still scrolls
+  const touch=e.pointerType==='touch'; drag={t,x:e.clientX,y:e.clientY,touch,wait:touch||!EDIT}; if(drag.wait)drag.hold=setTimeout(()=>drag&&!ghost&&pickUp(drag.x,drag.y),touch?300:220)});   // like the 3DS: hold for a moment to pick a game up, slide right away to scroll. While arranging, a mouse picks up at once
 function pickUp(x,y){
   drag.ids=SEL.has(drag.t.dataset.id)?[...new Set([drag.t.dataset.id,...tiles().map(z=>z.dataset.id).filter(i=>SEL.has(i))])]:[keyOf(drag.t)];
   ghost=drag.t.querySelector('.art').cloneNode(true); ghost.id='ghost'; if(drag.t.dataset.gap)ghost.style.cssText='background:none;box-shadow:none;border:2px dashed var(--acc)'; if(drag.ids.length>1)ghost.insertAdjacentHTML('beforeend',`<b>${drag.ids.length}</b>`);
@@ -1721,13 +1726,14 @@ function edges(now){   // holding a game at the edge turns the page (after half 
 addEventListener('touchmove',e=>{if(ghost)e.preventDefault()},{passive:false});
 addEventListener('pointermove',e=>{
   if(!drag)return;
-  if(!ghost){const far=Math.hypot(e.clientX-drag.x,e.clientY-drag.y); if(drag.touch){if(far>10){clearTimeout(drag.hold);drag=null}return} if(far<8)return; pickUp(e.clientX,e.clientY)}
-  else if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)drag.moved=1;
+  if(!ghost){const far=Math.hypot(e.clientX-drag.x,e.clientY-drag.y); if(drag.wait){if(far>=8){clearTimeout(drag.hold);drag=null}return} if(far<8)return; pickUp(e.clientX,e.clientY)}
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)drag.moved=1;
   ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px'; drag.at=[e.clientX,e.clientY]; aim(e);
 });
 function letGo(sp){
   const d=drag; clearTimeout(d.hold); showSpot(null); tiles().forEach(x=>x.classList.remove('lifted')); drag=null;
-  if(!ghost)return; ghost.remove(); ghost=null; document.body.classList.remove('dragging'); dragged=true; setTimeout(()=>dragged=false,60);   // the release is not a click on the game
+  if(!ghost)return; ghost.remove(); ghost=null; document.body.classList.remove('dragging'); if(!d.moved&&!d.touch)return dots();   // a slow click is still a click
+  dragged=true; setTimeout(()=>dragged=false,60);   // the release is not a click on the game
   if(!sp){render(true);if(d.touch&&!d.moved)opts(d.t);return}
   const t=sp.t, g=game(d.t), o=game(t);
   if(d.t.dataset.gap){snap();const O=S.order,id=d.t.dataset.gap;O.splice(O.indexOf(id),1);O.splice(O.indexOf(o.id)+(sp.mode==='after'?1:0),0,id);save();blip('ok');return render(true)}
@@ -1735,6 +1741,35 @@ function letGo(sp){
   put(d.ids,t,sp.mode);
 }
 for(const ev of ['pointerup','pointercancel'])addEventListener(ev,()=>{if(drag)letGo(ghost&&ev==='pointerup'?drag.sp:null)});
+// grab and drag with the mouse to scroll: covers, rows, tabs, the strip on top, panels, or the empty background. Let go while moving and it glides on
+let pan=null, panned=false;
+addEventListener('pointerdown',e=>{
+  if(e.button||e.pointerType==='touch'||CARRY||EDIT&&e.target.closest('.tile')||e.target.closest('input,select,textarea,code,#bulk'))return;
+  const find=(p,w,c)=>{for(let n=e.target;n&&n!==document.body;n=n.parentElement)if(n[w]>n[c]+2&&/auto|scroll/.test(getComputedStyle(n)[p]))return n;return null};
+  let x=find('overflowX','scrollWidth','clientWidth'), y=find('overflowY','scrollHeight','clientHeight');
+  if(!$('#layer').children.length&&e.target.closest('.stage')){const m=$('main');y=y||(m.scrollHeight>m.clientHeight+2&&!pageW()&&(S.ui.view!=='shelf'||FULL)?m:null);x=x||(isStage()?CUR()?.closest('.rail:not(.wrap)')?.querySelector('.rr'):m.scrollWidth>m.clientWidth+2?m:null)}
+  if(x||y)pan={x,y,sx:e.clientX,sy:e.clientY,v:0};
+});
+addEventListener('pointermove',e=>{
+  if(!pan)return; if(ghost||!e.buttons)return endPan();
+  if(!pan.el){
+    const dx=e.clientX-pan.sx, dy=e.clientY-pan.sy; if(Math.hypot(dx,dy)<8)return;
+    pan.h=Math.abs(dx)>Math.abs(dy); pan.el=pan.h?pan.x:pan.y; if(!pan.el){pan=null;return}
+    glides.delete(pan.el); pan.from=pan.h?pan.el.scrollLeft:pan.el.scrollTop; pan.at=pan.h?e.clientX:pan.sy=e.clientY; pan.p=pan.at; pan.t=e.timeStamp; document.body.classList.add('panning');
+  }
+  const p=pan.h?e.clientX:e.clientY, dt=Math.max(1,e.timeStamp-pan.t); pan.h?pan.el.scrollLeft=pan.from+pan.at-p:pan.el.scrollTop=pan.from+pan.at-p;
+  pan.v=pan.v*.7+(pan.p-p)/dt*.3; pan.p=p; pan.t=e.timeStamp;
+});
+function endPan(e){
+  const q=pan; pan=null; if(!q?.el)return; document.body.classList.remove('panning'); panned=true; setTimeout(()=>panned=false,60);
+  const v=e&&e.timeStamp-q.t<60?q.v:0, el=q.el, w=el===$('main')&&pageW();
+  if(w){const c=el.scrollLeft/w, f=Math.round(q.from/w), d=c-f;return glide(el,(Math.abs(v)>.4||Math.abs(d)>.18?f+Math.sign(Math.abs(v)>.4?v:d):f)*w,0)}   // Home Menu lands on a whole page
+  if(Math.abs(v)>.05)q.h?glide(el,el.scrollLeft+v*320,null):glide(el,null,el.scrollTop+v*320);
+}
+for(const ev of ['pointerup','pointercancel'])addEventListener(ev,endPan);
+addEventListener('blur',()=>endPan());
+addEventListener('click',e=>{if(panned){e.stopPropagation();e.preventDefault()}},true);   // letting go after a drag is not a click
+$('main').addEventListener('mousedown',e=>{if(!e.target.closest('button')&&document.activeElement!==$('#q'))e.preventDefault()});   // grabbing the background keeps the selection
 // moving without a mouse: hold Y (or press M) to lift, steer, A or Enter to place, X to make a folder, B or Escape to put it back
 let CARRY=null;
 function lift(t=document.activeElement){
@@ -1773,7 +1808,7 @@ document.addEventListener('contextmenu',e=>{
 let heroT;
 $('#grid').addEventListener('focusin',e=>{if(!e.target.closest('.tile'))return;if(CARRY)return;note1(e.target);clearTimeout(heroT);heroT=setTimeout(()=>{if(!e.target.isConnected)return;heroOf(e.target);padHints()},70);if(S.ui.fx==='wide'&&/v-(shelf|stage)/.test(document.body.className)){document.querySelectorAll('.art .w').forEach(x=>x.remove());const g=game(e.target),w=g&&S.wide[artKey(g)];if(w)e.target.querySelector('.art')?.insertAdjacentHTML('beforeend',`<i class="w" style="background-image:url('${esc(w)}')"></i>`)}});   // settle before redrawing, so fast scrolling stays light
 let MX=0,MY=0,MOVED=false; addEventListener('mousemove',e=>{MOVED=e.screenX!==MX||e.screenY!==MY;MX=e.screenX;MY=e.screenY},true);   // the browser also reports a move when the page slides under a parked mouse; only a real one may take the selection
-$('#grid').addEventListener('mousemove',e=>{if(!MOVED||ghost||CARRY)return;const t=e.target.closest('.tile');if(t&&!t.classList.contains('slot')&&t!==document.activeElement&&!$('#layer').children.length){t.focus({preventScroll:true});blip('move')}});
+$('#grid').addEventListener('mousemove',e=>{if(!MOVED||ghost||CARRY||pan?.el)return;const t=e.target.closest('.tile');if(t&&!t.classList.contains('slot')&&t!==document.activeElement&&!$('#layer').children.length){t.focus({preventScroll:true});blip('move')}});
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;INF=null;render();blip('tab')}});
 $('#quick').addEventListener('click',async e=>{
   const q=e.target.closest('button')?.dataset.q;
@@ -1819,7 +1854,7 @@ document.addEventListener('keydown',e=>{
 // controller: works everywhere, including settings and the folder browser
 // main: d-pad/left stick move, right stick scrolls, A start, X favourite, Y options (hold: move the game), LB/RB tabs, LT/RT a page, View layout, Menu settings
 // panels: up/down move between controls, left/right change a dropdown or slider, A press, B back, LB/RB switch settings tab
-const focusables=()=>[...document.querySelectorAll('#layer button,#layer select,#layer input,#layer textarea,#layer summary')].filter(e=>e.offsetParent);
+const focusables=()=>[...document.querySelectorAll('#layer button,#layer select,#layer input,#layer textarea,#layer summary')].filter(e=>e.offsetParent&&!e.disabled&&(!e.checkVisibility||e.checkVisibility()));
 // a fold-away section for the settings most people never need; it remembers being open while the panel redraws
 const OPEN=new Set(), adv=(id,title,html)=>`<details class="adv" data-d="${id}" ${OPEN.has(id)?'open':''}><summary tabindex="0">${title}</summary>${html}</details>`;
 $('#layer').addEventListener('toggle',e=>{const d=e.target.dataset?.d;if(d)OPEN[e.target.open?'add':'delete'](d)},true);
@@ -1947,7 +1982,7 @@ for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{if(!S?.ui.sou
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3800)}
 function look(){
   if(S.ui.view==='wheel')S.ui.view='shelf';   // the Wheel layout was removed
-  const u=S.ui, d=document.documentElement, swap=DRAWN&&DRAWN!==u.view, stay=['tall','pad','vflow','carry','dragging'].filter(c=>document.body.classList.contains(c)).map(c=>' '+c).join('');
+  const u=S.ui, d=document.documentElement, swap=DRAWN&&DRAWN!==u.view, stay=['tall','pad','vflow','carry','dragging','panning'].filter(c=>document.body.classList.contains(c)).map(c=>' '+c).join('');
   if(swap){FULL=false;if(EDIT&&isStage()){EDIT=false;SEL.clear();bulkBar()}}
   d.dataset.theme=u.theme; const big=Math.max(.76,Math.min(1.7,innerHeight/1010)); d.style.setProperty('--tile',u.size*big+'px'); d.style.setProperty('--r',radNow()+'px');d.style.setProperty('--ar1',Math.max(0,radNow()-4)+'px');if(!LAYOUTS.some(l=>l[0]===u.view))u.view='shelf';
   CV.forEach(v=>d.style.removeProperty(v));
@@ -2414,7 +2449,7 @@ function lookPage(){
     ${v==='stage'?tog('logos','Game logos as titles',u.logos!==false):''}
     ${v==='bento'?'<p class="dim">Right-click a game to set its tile size, or press Z on it to step through them. Drag tiles to move them.</p>':''}
     ${['stage','bento','grid'].includes(v)?'':tog('info','Details of the selected game',u.info!==false)}
-    ${(onBoard()?S.slots?.[slotKey()]:S.order?.length)?`<div class="row"><button class="btn" data-act="reorder">Reset game order</button><small>Takes out empty slots and your own arrangement</small></div>`:''}`)}
+    ${v!=='stage'&&(onBoard()?S.slots?.[slotKey()]:S.order?.length)?`<div class="row"><button class="btn" data-act="reorder">Reset game order</button><small>Takes out empty slots and your own arrangement</small></div>`:''}`)}
   ${sec('rows',railOrder().filter(railOn).length+' showing',`<small>Switch rows on or off and put them in the order you want.</small>${order(railOrder().map(id=>[id,RAILS.find(r=>r[0]===id)[1],railOn(id)]),'rail')}`)}
   ${sec('covers',u.size+' px',`${range('size','Size',90,340,u.size,' px',5)}${range('rad','Roundness',0,60,radNow(),' px')}${range('gap','Spacing',0,60,gapNow(),' px')}
     <div class="row"><label>Shape</label><select data-set="fit">${opt('box','Each console\'s own box',u.fit||'box')}${opt('cover','All square, filled',u.fit||'box')}${opt('contain','Whole cover, blurred edge',u.fit||'box')}</select></div>

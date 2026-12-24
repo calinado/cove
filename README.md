@@ -56,12 +56,12 @@ Cove checks this repository each time it opens. When there is a newer version it
 | Action | Keyboard | Controller |
 | --- | --- | --- |
 | Move the selection | Arrow keys | D-pad or left stick |
-| Scroll | Mouse wheel | Right stick |
+| Scroll | Mouse wheel, or click and drag | Right stick |
 | Jump a page | Page Up and Page Down | LT and RT |
 | First or last game | Home and End | |
 | Start a game | Enter | A |
 | Game options | O or right-click | Y |
-| Move a game | Drag it, or M | Hold Y |
+| Move a game | Hold it, then drag, or press M | Hold Y |
 | Place it, make a folder, put it back | Enter, X, Esc | A, X, B |
 | Favourite | F | X |
 | Switch tab | Q and E | LB and RB |

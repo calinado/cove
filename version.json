@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.6.1",
   "repo": "calinado/cove",
-  "notes": "Home Menu works like a DS: drop a game in any blank space, on another game to make a folder, or into a folder, and it stays there. Hold it at the edge to turn the page. Controllers can move games too (hold Y), the right stick scrolls and the triggers jump a page. New look: no more glow, the selected game's own colours light the window, plus a CALINADO theme. Every layout shows more games and less empty space. Many scrolling and selection fixes. Cove no longer groups with the Claude app on the taskbar."
+  "notes": "Click and drag to scroll everywhere, sideways and up and down, with a flick to glide. To move a game, hold it for a moment first, like a 3DS or a phone. Settings sections line up and nothing overlaps. Controllers no longer land on buttons inside closed sections."
 }
