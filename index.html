@@ -208,7 +208,7 @@ main{flex:1;min-height:0;overflow:auto;padding:24px 12px 24px;scrollbar-width:th
 .btn.bad{color:#ff6b6b;border-color:rgba(255,90,90,.45)}
 .foot.stack{flex-direction:column}.foot.stack .btn{width:100%}
 body:not(.pad) #hints,body:not(.pad) .cta .gl{display:none}
-.gl span{display:none}body:not([data-pad=ps]):not([data-pad=nin]) .gx,[data-pad=ps] .gp,[data-pad=nin] .gn{display:contents}
+.gl span{display:none}body:not([data-pad=ps]):not([data-pad=nin]) .gl .gx,[data-pad=ps] .gl .gp,[data-pad=nin] .gl .gn{display:contents}
 .gl svg{width:11px;height:11px;display:block;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 .modal .body.pgin{animation:rise .22s both}
 .modal:has(.tabs){height:min(88vh,860px)}.modal:has(.tabs) .body{flex:1}
@@ -502,7 +502,7 @@ body.v-stage:has(#bgart.wide) #orbs{opacity:.25}
 .v-bento .tile:is(.z-n,:focus,:hover) .name{opacity:1}.v-bento .tile.z-n .name{font-size:clamp(20px,2vw,32px);font-weight:900;letter-spacing:-.02em;padding:60px 22px 16px}.v-bento .tile.z-b .name{opacity:0}.v-bento .tile:is(.z-b,.z-n):focus{transform:scale(1.01)}.v-bento .fold .name{opacity:1;background:none;color:var(--fg)}
 .v-bento .tile:focus{transform:scale(1.025)}.v-bento.no-names .tile .name{display:none!important}
 /* ---- the game's page ---- */
-.modal.gp{width:min(1080px,94vw);overflow:hidden}.gp .body{padding:0 0 8px}
+.modal.gpage{width:min(1080px,94vw);overflow:hidden}.gpage .body{padding:0 0 8px}
 .gph{position:relative;min-height:min(44vh,400px);display:flex;align-items:flex-end;padding:32px 36px 24px;background:var(--w,none) center 20%/cover}
 .gph::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--pn) 2%,color-mix(in srgb,var(--pn) 55%,transparent) 45%,transparent),linear-gradient(90deg,color-mix(in srgb,var(--pn) 80%,transparent),transparent 70%)}
 .gph>*{position:relative}.gph .cover{width:150px;aspect-ratio:var(--ar,1);border-radius:14px;overflow:hidden;flex:none;margin-right:24px;box-shadow:0 14px 34px rgba(0,0,0,.45)}.gph .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -1139,7 +1139,7 @@ async function launch(g){
     if(r.need&&!(await api('exists',{paths:[coreDll(r.need.ra,r.need.core)]})).r[0]){   // first game on this system: fetch its core
       toast('Getting the '+r.need.core+' core');await api('core',{kind:'core',name:r.need.core,dir:dir(r.need.ra.exe)});
     }
-    blip('launch');rumble(160,.7);launchFx(g,r);await new Promise(d=>setTimeout(d,2100));   // let the disc or cartridge play before Cove gets out of the way
+    dsKeep=true;blip('launch');launchFx(g,r);await new Promise(d=>setTimeout(d,2100));   // let the disc or cartridge play before Cove gets out of the way
     await api('launch',r.intent?{id:g.id,...r.intent}:r.uri?{id:g.id,uri:r.uri,args:r.args,dir:r.home,after:S.ui.after||'taskbar'}:{id:g.id,exe:r.exe,args:r.args,cwd:r.cwd,free:!!r.free,after:r.free?'stay':S.ui.after||'taskbar'});
     gs(g.id).last=Date.now();save(); if(r.free)return render(true);   // opened in a browser window: there is no program to follow
     NOW={id:g.id,title:g.title,emu:r.name,t:Date.now()};nowUI();render();syncPresence();   // re-drawn so the running game moves to the front and takes the cursor
@@ -1439,7 +1439,7 @@ function hero(g){
   if(!g){HERO=null;world('');$('#hero').style.setProperty('--wide','none');if(!wallFor())for(const b of [$('#bg'),$('#bgart')]){b.dataset.img='';b.classList.add('swap')}return}   // a folder or Back has no art of its own: fade the last game's out
   const o=gs(g.id), s=sysOf(g.sys), r=resolve(g), u=artUrl(g);
   const M=S.meta[artKey(g)]||{}, lg=S.ui.view==='stage'&&logoImg(g);
-  HERO=g; clearTimeout(LAZY); LAZY=setTimeout(()=>{if(S.ui.view==='stage'&&S.ui.logos!==false)findLogo(g);if(S.ui.tone)tone(g)},380); if(S.ui.tone)applyTone(g);
+  HERO=g; clearTimeout(LAZY); LAZY=setTimeout(()=>{if(S.ui.view==='stage'&&S.ui.logos!==false)findLogo(g);if(S.ui.tone)tone(g);dsLight()},DS.length?160:380); if(S.ui.tone)applyTone(g);
   h.innerHTML=`<div class="cover" ${cover(g)}</div><div class="info">${lg||''}<h1>${esc(g.title)}</h1>
     <div class="ml">${ART['systems/'+g.sys]?`<img class="lg" alt="${esc(s.name)}" src="/file?t=${T}&p=${encodeURIComponent(ART['systems/'+g.sys])}">`:`<b>${svg(glyph(g.sys))}${esc(s.name)}</b>`}${M.y?`<span>${esc(M.y)}</span>`:''}${cats(g).slice(0,2).map(c=>`<span>${esc(c)}</span>`).join('')}${o.st?`<span>${stName(o.st)}</span>`:''}${starRow(o.rate)}</div>
     <p style="margin-top:5px">${esc(played(o.time)?played(o.time)+' played. '+(o.last?ago(o.last):''):o.last?ago(o.last):g.owned?'In your library, not installed':'Never played')}${r||g.owned?'':esc(g.sys==='unsorted'?'. Pick a system to play':'. No emulator set up yet')}</p>
@@ -1567,7 +1567,7 @@ function surprise(){
   const st=d.querySelector('.strip'), w=st.children[at];
   requestAnimationFrame(()=>requestAnimationFrame(()=>{st.style.transform=`translateX(${innerWidth/2-w.offsetLeft-w.offsetWidth/2}px)`}));
   for(let i=1;i<=at;i++)setTimeout(()=>blip('move'),3300*(1-(1-i/at)**2.4));   // ticks slow down with the reel
-  setTimeout(()=>{w.classList.add('win');d.querySelector('h2').textContent=win.title;blip('ok')},3400);
+  setTimeout(()=>{w.classList.add('win');d.querySelector('h2').textContent=win.title;blip('ok');feel('win')},3400);
   setTimeout(()=>{d.remove();const f=gs(win.id).dir;if(!INF&&fById(f)&&!visible().includes(win)){INF=f;render()}const t=tiles().find(x=>x.dataset.id===win.id);if(t){goto(t)}else if(S.ui.view==='shelf'&&!FULL){FULL=true;look();render();const x=tiles().find(x=>x.dataset.id===win.id);x&&goto(x)}},4900);   // a pick from a folder opens that folder
 }
 // the card shown before a game starts: confirms the game, the emulator, and that its saves are where they should be
@@ -1618,7 +1618,7 @@ async function preview(g){
       <textarea rows="3" data-set="note" placeholder="Notes: where you left off, a cheat, what to do next">${esc(o.note||'')}</textarea></div>
       <dl><dt>Played</dt><dd>${played(o.time)||'Not yet'}</dd><dt>Last played</dt><dd>${o.last?esc(ago(o.last).replace('Last played ','')):'Never'}</dd>${log.length?`<dt>Sessions</dt><dd>${log.length}</dd><dt>Longest</dt><dd>${played(Math.max(...log.map(x=>x[2])))}</dd>`:''}${added?`<dt>Added</dt><dd>${esc(new Date(added).toLocaleDateString())}</dd>`:''}<dt>Opens in</dt><dd>${esc(r?r.name:'Nothing yet')}</dd>${plain(g)?'':`<dt>Save</dt><dd title="${esc(sav?file(sav):data&&ok[2]?data:'')}">${sav?'Found':data&&ok[2]?'Data folder found':'None yet'}</dd>`}</dl></div>`,
     `<button class="btn" data-act="no">Back</button><button class="btn" data-act="opts">Options</button><button class="btn" data-act="fav">${o.fav?'Unfavourite':'Favourite'}</button>${r?`<button class="btn pri xl" data-act="go">${g.owned?'Install':'Play'}</button>`:'<button class="btn pri" data-act="emus">Set up an emulator</button>'}`);
-  $('#layer .modal').classList.add('gp');
+  $('#layer .modal').classList.add('gpage');
   $('#layer h2').remove();
   if(S.ui.logos!==false)findLogo(g);
   onChange=(k,v)=>{v?o[k]=v:delete o[k];save();if(k!=='note')preview(g)};
@@ -1960,7 +1960,7 @@ window.navKey=k=>{
     if(k==='u')mgo(0,-1); if(k==='d')mgo(0,1); if(k==='l')madjust(-1); if(k==='r')madjust(1);
     if(k==='a'){const e=document.activeElement;e.tagName==='SELECT'?dropdown(e):e.click?.()} if(k==='bk')closeModal(); if(k==='lb')mtab(-1); if(k==='rb')mtab(1);
   }else{
-    const m={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[k]; if(m)return move(...m); if(k==='lt'||k==='rt')return leap(k==='lt'?-1:1);
+    const m={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[k]; if(m){const was=document.activeElement;move(...m);if(was===document.activeElement&&!padRep)feel('edge');return} if(k==='lt'||k==='rt')return leap(k==='lt'?-1:1);
     if(CARRY){if(k==='a')setDown('place');if(k==='x')setDown('folder');if(k==='bk')setDown();return}
     if(EDIT&&g&&k==='a')return lift(); if(EDIT&&g&&k==='x')return pickTile(document.activeElement,false);
     if(k==='a'){if(g)start(g);else document.activeElement.closest?.('#quick button,#news button,.fold')?.click()} if(k==='x'&&g)fav(g); if(k==='bk'&&EDIT)edit(false); else if(k==='bk'&&FULL&&!INF){FULL=false;look();render();blip('back')} else if(k==='bk'&&INF){INF=null;render();blip('back')} if(k==='y')opts(document.activeElement);
@@ -1968,7 +1968,7 @@ window.navKey=k=>{
   }
 };
 let padPrev={},padT=0,padRep=0,padY=0,padDir='',padAt=0,rolled=false;
-addEventListener('gamepadconnected',e=>toast('Controller connected: '+e.gamepad.id.replace(/\s*\(.*$/,'')));
+addEventListener('gamepadconnected',async e=>{await dsFind();const tip=S&&navigator.hid&&isDS(e.gamepad.id)&&!DS.length&&!S.dsTip;if(tip){S.dsTip=1;save()}toast(tip?'PS5 controller connected. Turn on its lights and triggers in Settings, Playing':'Controller connected: '+e.gamepad.id.replace(/\s*\(.*$/,''))});
 // right stick: free scrolling, faster the further it is pushed. On the Home Menu it turns pages. When it is let go, the selection joins what is on screen
 function roll(rx,ry,dt){
   const L=$('#dd .menu')||$('#layer .body')||$('#layer .menu'), m=$('main'), c=v=>Math.sign(v)*((Math.abs(v)-.18)/.82)**2, X=Math.abs(rx)>.18?c(rx):0, Y=Math.abs(ry)>.18?c(ry):0;
@@ -1985,21 +1985,21 @@ function roll(rx,ry,dt){
   if(pads.length&&document.hasFocus()){
     const now=performance.now(), st={}, dt=Math.min(50,now-(pad.t||now)); pad.t=now; let RX=0,RY=0,STICK='';
     for(const p of pads){
-      const b=i=>p.buttons[i]?.pressed, ax=p.axes, std=p.mapping==='standard';
+      const b=i=>p.buttons[i]?.pressed, T=i=>DS.length&&isDS(p.id)&&S.ui.trig!=='off'?p.buttons[i]?.value>.5:b(i), ax=p.axes, std=p.mapping==='standard';
       // pads the browser cannot map report the d-pad as a "hat" on the last axis: 8 directions from -1 (up) clockwise to 1
       const hat=!std&&ax.length>=10?Math.round((ax[9]+1)*3.5):-1, H=(...v)=>v.includes(hat);
       const lean=padDir==='h'?1.35:padDir==='v'?1/1.35:1, big=Math.abs(ax[0]||0)*lean>=Math.abs(ax[1]||0), need=padDir?.35:.5, sx=big?ax[0]:0, sy=big?0:ax[1], on=Math.abs(sx)>need||Math.abs(sy)>need; if(on)STICK=big?'h':'v';   // a stick pushed diagonally means its stronger direction; it lets go later than it takes hold, so a tired thumb does not skip or double up
       if(std){if(Math.abs(ax[2]||0)>Math.abs(RX))RX=ax[2];if(Math.abs(ax[3]||0)>Math.abs(RY))RY=ax[3]}
       if(Object.values(p.buttons).some(z=>z.pressed)&&wake()){padPrev=Object.fromEntries('a bk x y lb rb lt rt sel start l r u d s3'.split(' ').map(z=>[z,true]));padT=now}
       const sw=S?.ui.swap&&std, cur={l:(std&&b(14))||sx<-need||H(5,6,7),r:(std&&b(15))||sx>need||H(1,2,3),u:(std&&b(12))||sy<-need||H(7,0,1),d:(std&&b(13))||sy>need||H(3,4,5),
-        a:b(std?(sw?1:0):1),bk:b(std?(sw?0:1):2),x:b(std?(sw?3:2):0),y:b(sw?2:3),s3:std&&(b(10)||b(11)),lb:b(4),rb:b(5),lt:std&&b(6),rt:std&&b(7),sel:b(8),start:b(9)};
+        a:b(std?(sw?1:0):1),bk:b(std?(sw?0:1):2),x:b(std?(sw?3:2):0),y:b(sw?2:3),s3:std&&(b(10)||b(11)),lb:b(4),rb:b(5),lt:std&&T(6),rt:std&&T(7),sel:b(8),start:b(9)};
       for(const k in cur)st[k]=st[k]||cur[k];
     }
     const hit=k=>st[k]&&(!padPrev[k]||('lrud'.includes(k)&&now-padT>(padRep?Math.max(55,120-padRep*3):360)));   // hold: a pause, then steady steps that speed up
     padDir=STICK; if(!'lrud'.split('').some(k=>st[k]))padRep=0; roll(RX,RY,dt);
     const tile=!$('#layer').children.length&&!$('#dd')&&!CARRY&&!isStage()&&document.activeElement.classList.contains('tile');
     if(st.y&&!padPrev.y&&tile)padY=now; else if(padY&&st.y&&now-padY>400){padY=0;lift()} else if(padY&&!st.y){padY=0;navKey('y')}   // a tap opens the options, holding lifts the game
-    for(const k in st)if(hit(k)){if(k==='y'&&tile)continue;if('lrud'.includes(k)){padRep=padPrev[k]?padRep+1:0;padT=now}navKey(k)}
+    for(const k in st)if(hit(k)){PADLAST=true;if(k==='y'&&tile)continue;if('lrud'.includes(k)){padRep=padPrev[k]?padRep+1:0;padT=now}navKey(k)}
     padPrev=st;
   }
   requestAnimationFrame(pad);
@@ -2037,7 +2037,52 @@ const SFX={
   boot:()=>[C,G,C2].forEach((f,i)=>note(f,i*.14,.06,.9)),
 };
 let blipT=0;
-function blip(kind){if(!S?.ui.sound)return;const n=performance.now();if(kind==='move'&&n-blipT<90)return;blipT=n;try{audio();(SFX[kind]||SFX.move)()}catch{}}   // quick sweeps across the covers do not machine-gun
+function blip(kind){feel(kind);if(!S?.ui.sound)return;const n=performance.now();if(kind==='move'&&n-blipT<90)return;blipT=n;try{audio();(SFX[kind]||SFX.move)()}catch{}}   // quick sweeps across the covers do not machine-gun
+/* controller feel. Each one is a list of [milliseconds, heavy motor, light motor], played one after another */
+const FEEL={move:[[28,0,.3]],tab:[[35,0,.45]],ok:[[35,.25,.55]],back:[[40,.35,.1]],open:[[25,0,.3],[35,.3,.5]],edge:[[50,.5,0]],error:[[60,.7,.4],[60,0,0],[60,.7,.4]],
+  launch:[[90,.1,.3],[110,0,0],[90,.25,.4],[110,0,0],[110,.45,.55],[110,0,0],[420,1,.8],[300,.3,.2]],win:[[70,.4,.8],[60,0,0],[280,.9,1]]};
+let PADLAST=false, feelT, feelEnd=0;   // only while a controller is what is being used
+for(const ev of ['pointermove','pointerdown','keydown'])addEventListener(ev,()=>{PADLAST=false},true);
+function feel(kind){
+  const q=FEEL[kind], u=S?.ui, big=['launch','win','error'].includes(kind), now=performance.now(); if(!q||!u||u.rumble===false||!PADLAST||!big&&(u.feel===false||now<feelEnd))return;
+  if(big)feelEnd=now+q.reduce((a,x)=>a+x[0],0); if(kind==='error')dsFlash([255,0,0]); if(kind==='win')dsFlash([255,255,255]);
+  const k=(u.rumb??70)/70; clearTimeout(feelT);
+  (function step(i){const [ms,a,b]=q[i]||[0,0,0], hi=Math.min(1,a*k), lo=Math.min(1,b*k); if(kind==='launch'&&a+b>.3)dsFlash([255,255,255]);
+    OUT.hi=hi; OUT.lo=lo; dsSend();
+    if(hi||lo)for(const p of navigator.getGamepads())if(p?.connected&&!(DS.length&&isDS(p.id)))p.vibrationActuator?.playEffect?.('dual-rumble',{duration:Math.max(45,ms),strongMagnitude:hi,weakMagnitude:lo}).catch(()=>{});
+    if(i<q.length)feelT=setTimeout(step,ms,i+1)})(0);
+}
+/* DualSense (PS5) on a USB cable: real vibration, light bar, player lights and adaptive triggers, which browsers do not offer by themselves.
+   Bluetooth is left alone on purpose: one of these messages switches the pad to another input mode, and other programs then stop reading it until it reconnects. */
+const isDS=id=>/0ce6|0df2/i.test(id), OUT={hi:0,lo:0,rgb:[0,0,0],to:[0,0,0]};
+let DS=[], dsWhy='', dsKeep=false, dsT;
+async function dsFind(){
+  if(!navigator.hid||!S)return; dsWhy=''; const ok=[];
+  for(const d of await navigator.hid.getDevices()){
+    if(d.vendorId!==0x54c||!isDS(d.productId.toString(16).padStart(4,'0')))continue;
+    const ids=d.collections.flatMap(c=>(c.outputReports||[]).map(x=>x.reportId)); if(ids.includes(0x31)){dsWhy='bt';continue} if(!ids.includes(2))continue;
+    try{if(!d.opened)await d.open();ok.push(d)}catch{dsWhy='busy'}
+  }
+  DS=ok; if(DS.length){dsWhy='';dsLight()}
+}
+function dsTrig(){   // 11 bytes for one trigger: the kind of effect, then which tenths of the travel it covers and how strong it is
+  const b=new Uint8Array(11), k=S.ui.trig||'click', zones=(from,v)=>{let on=0,f=0;for(let i=from;i<10;i++){on|=1<<i;f|=(v-1)<<(3*i)}b.set([on&255,on>>8,f&255,f>>8&255,f>>16&255,f>>>24],1)};
+  if(k==='click')b.set([0x25,(1<<3)|(1<<5),0,5]); else if(k==='firm'){b[0]=0x21;zones(2,4)} else if(k==='buzz'){b[0]=0x26;zones(2,4);b[9]=28} else b[0]=5;
+  return b;
+}
+function dsSend(leave){   // leave: Cove is no longer in front, so hand the controller over
+  if(!DS.length||!leave&&!document.hasFocus())return; const keep=leave&&S.ui.trigkeep&&(NOW||dsKeep), b=new Uint8Array(47);
+  b[0]=keep?3:15; b[1]=0x14; if(!leave){b[2]=Math.round(OUT.lo*255);b[3]=Math.round(OUT.hi*255);const t=dsTrig();b.set(t,10);b.set(t,21)}else b[10]=b[21]=5;
+  b[43]=0x20|[4,10,21,27,31][Math.min(4,Math.max(0,S.users.findIndex(u=>u.id===S.user)))]; b.set(leave?OUT.to:OUT.rgb,44);
+  for(const d of DS){d.sendReport(2,b).catch(()=>{}); if(leave)d.sendReport(2,new Uint8Array(47)).catch(()=>{})}
+}
+function dsFade(){clearTimeout(dsT); const far=OUT.rgb.some((v,i)=>Math.abs(v-OUT.to[i])>4); OUT.rgb=far?OUT.rgb.map((v,i)=>Math.round(v+(OUT.to[i]-v)*.22)):[...OUT.to]; dsSend(); if(far)dsT=setTimeout(dsFade,33)}
+function dsFlash(c){if(DS.length&&S.ui.dslight!=='off'){OUT.rgb=c;dsFade()}}
+function dsLight(){
+  if(!DS.length)return; const m=S.ui.dslight||'game', t=m==='game'&&HERO&&S.tone[artKey(HERO)]; if(m==='game'&&HERO&&!t)tone(HERO);
+  const h=m==='off'?'#000000':t?hslHex(t[0],100,50):hex6(getComputedStyle(document.documentElement).getPropertyValue('--acc')); OUT.to=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); dsFade();
+}
+if(navigator.hid){for(const ev of ['connect','disconnect'])navigator.hid.addEventListener(ev,dsFind);addEventListener('focus',()=>{dsKeep=false;dsFind()});for(const ev of ['blur','pagehide'])addEventListener(ev,()=>dsSend(true))}
 // browsers keep sound off until the first key press or click; wake it then, with the start-up chime
 let woke=false;
 for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{if(!S?.ui.sound)return;try{audio()}catch{};if(!woke){woke=true;blip('boot')}},true);
@@ -2148,7 +2193,7 @@ function tone(g){   // accent from the cover: the most colourful part of it, lig
   im.onload=()=>{try{
     const c=document.createElement('canvas'); c.width=c.height=28; const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0,28,28); const d=x.getImageData(0,0,28,28).data, bins=Array.from({length:24},()=>[0,0,0,0]);
     for(let i=0;i<d.length;i+=4){const [r,g,b]=[d[i]/255,d[i+1]/255,d[i+2]/255],mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,s=mx-mn;if(s<.18||l<.12||l>.93)continue;const h=(mx===r?(g-b)/s+6:mx===g?(b-r)/s+2:(r-g)/s+4)%6,q=bins[Math.floor(h*4)%24];q[0]+=s;q[1]+=h*60*s;q[2]+=s*s;q[3]+=l*s}
-    const b=bins.reduce((a,z)=>z[0]>a[0]?z:a); S.tone[k]=b[0]>6?[Math.round(b[1]/b[0]),Math.round(Math.min(95,45+b[2]/b[0]*70))]:0; save(); if(HERO===g)applyTone(g);
+    const b=bins.reduce((a,z)=>z[0]>a[0]?z:a); S.tone[k]=b[0]>6?[Math.round(b[1]/b[0]),Math.round(Math.min(95,45+b[2]/b[0]*70))]:0; save(); if(HERO===g){applyTone(g);if(S.tone[k])dsLight()}
   }catch{}};
   im.src=u+(/^https:/.test(u)?(u.includes('?')?'&':'?')+'c=1':'');   // its own cache entry: a copy loaded without permission to read pixels cannot be read later
 }
@@ -2242,7 +2287,6 @@ setInterval(()=>{
   dayNight();
 },15000);
 function dayNight(){const d=S.ui.dn;if(!d?.on)return;const h=new Date().getHours(),want=h>=(+d.from||7)&&h<(+d.to||19)?d.day:d.night;if(want&&S.ui.theme!==want){S.ui.theme=want;delete S.ui.accent;look();save()}}
-const rumble=(ms=90,k=.5)=>{if(S.ui.rumble===false)return;for(const p of navigator.getGamepads())p?.connected&&p.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:k,weakMagnitude:k}).catch(()=>{})};
 
 /* a look as one line of text: copy it to a friend, paste theirs. Only known settings are read back, never paths, keys or CSS */
 const LOOKTYPES={theme:/^[a-z]{2,12}$/,style:/^(frost|art|flat)$/,view:/^[a-z]{2,8}$/,corners:/^(soft|round|sharp)$/,fit:/^(box|cover|contain)$/,accent:/^(#[0-9a-f]{6})?$/i,motion:/^(full|calm|off)$/,pack:/^[a-z]{2,8}$/,fx:/^[a-z]{2,8}$/,dock:/^[a-z]{2,8}$/,tabs:/^[a-z]{2,8}$/,live:/^[a-z]{0,8}$/,font:/^[\w ]{0,40}$/,head:/^[\w ]{0,40}$/,group:/^[a-z]{2,10}$/,
@@ -2550,7 +2594,7 @@ function lookPage(){
     ${dn.on?`<div class="row"><label>By day</label><select data-set="dn.day">${opt('','Choose a theme',dn.day||'')}${allThemes().map(x=>opt(x[0],x[1],dn.day||'')).join('')}</select></div><div class="row"><label>By night</label><select data-set="dn.night">${opt('','Choose a theme',dn.night||'')}${allThemes().map(x=>opt(x[0],x[1],dn.night||'')).join('')}</select></div>${range('dn.from','Day starts',0,23,dn.from??7,':00')}${range('dn.to','Night starts',0,23,dn.to??19,':00')}`:''}
     <div class="row"><label>Idle screen</label><select data-set="idle">${[['0','Never'],['2','After 2 minutes'],['5','After 5 minutes'],['10','After 10 minutes'],['20','After 20 minutes']].map(x=>opt(x[0],x[1],String(u.idle??10))).join('')}</select><button class="btn" data-act="amb">Show it now</button></div><small>Your games' artwork and a clock. Any key, button or mouse move brings Cove back.</small>`)}
   ${sec('sound',(PACKS.find(x=>x[0]===(u.pack||'soft'))||['',''])[1],`${tog('sound','Menu sounds',u.sound)}${range('vol','Volume',0,100,u.vol??70,'%')}<div class="row"><label>Sound set</label>${seg(PACKS,u.pack||'soft','pack')}</div><div class="row"><button class="btn" data-act="sfx">Play them</button></div>
-    <div class="row"><label>Motion</label>${seg([['full','Full'],['calm','Calm'],['off','Off']],u.motion,'motion')}</div>${tog('rumble','Controller vibration',u.rumble!==false,'A short buzz when a game starts')}`)}
+    <div class="row"><label>Motion</label>${seg([['full','Full'],['calm','Calm'],['off','Off']],u.motion,'motion')}</div>`)}
   ${sec('css',u.css?(u.cssoff?'Off':'On'):'',`<small>For anything the settings above do not cover. It changes how Cove looks on this PC only, and is never included when you share a look. If something breaks, Ctrl+Shift+U switches it off.</small>
     <textarea class="code" rows="9" data-set="css" spellcheck="false" style="margin-top:10px;width:calc(100% - 28px)" placeholder=".tile .name { font-style: italic }">${esc(u.css||'')}</textarea>${u.css?tog('cssx','Use it',!u.cssoff):''}`)}`;
 }
@@ -2660,8 +2704,14 @@ async function settings(t='lib'){
     ${INFO.android?'':`<h3>Minimise and close</h3>${tog('traymin','Minimise to the system tray',!!u.traymin,'The icon by the clock. Click it to come back')}${tog('trayclose','Closing keeps Cove in the tray',!!u.trayclose,'Opens faster next time. Right-click the icon to quit')}
     <div class="row"><button class="btn" data-act="traynow">Hide Cove in the tray now</button></div>`}
     <h3>Controller</h3>
+    ${tog('rumble','Vibration',u.rumble!==false)}${u.rumble===false?'':range('rumb','Strength',10,100,u.rumb??70,'%')+tog('feel','Feel the menus',u.feel!==false,'Off: only starting a game, Surprise me and errors')}
+    <div class="row"><button class="btn" data-act="feeltry">Try it</button></div>
     ${tog('swap','Swap A with B, and X with Y',u.swap,'For Nintendo-style pads')}
     <small>Move with the d-pad or left stick, scroll with the right one. LB and RB change tab, LT and RT jump a page. Hold Y to move a game. Press a stick in to search, with letters on screen. Start opens settings.</small>
+    ${navigator.hid?`<h3>PS5 controller</h3>${DS.length?`<div class="row"><label>Light bar</label><select data-set="dslight">${[['game','Match the game'],['theme','Match the theme'],['off','Off']].map(x=>opt(x[0],x[1],u.dslight||'game')).join('')}</select></div>
+    <div class="row"><label>Trigger feel</label><select data-set="trig">${[['click','Click'],['firm','Firm'],['buzz','Buzz'],['off','Off']].map(x=>opt(x[0],x[1],u.trig||'click')).join('')}</select></div>
+    ${tog('trigkeep','Keep the triggers while playing',!!u.trigkeep,'For emulators. Games with their own trigger effects replace it')}`
+      :`<div class="row"><button class="btn pri" data-act="dscon">Connect PS5 controller</button><small>${dsWhy==='bt'?'It is on Bluetooth. Plug in its USB cable for these.':dsWhy==='busy'?'Another program is holding it, such as DS4Windows. Close that and try again.':'Adds the light bar, adaptive triggers and stronger vibration. Plug it in with USB first, then pick it from the list.'}</small></div>`}`:''}
     <h3>Your play</h3><div class="row"><button class="btn" data-act="stats">See your hours</button><button class="btn" data-act="clrlog">Clear the day-by-day record</button></div>`}
   if(t==='share')body=`
     <div class="card"><b>Desktop shortcut</b><p class="dim">Puts a Cove shortcut on this PC's desktop.</p><button class="btn pri" data-act="applnk">Create desktop shortcut</button></div>
@@ -2692,7 +2742,7 @@ async function settings(t='lib'){
         Object.assign(ct,{acc:g('--acc'),bg:g('--bg'),fg:g('--fg'),o1:g('--o1'),o2:g('--o2'),o3:g('--o3')});d.dataset.theme=keep;saved.forEach(([x,y])=>y&&d.style.setProperty(x,y));look();save();return again()}
       ct[k]=k==='glass'?+v:v;look();save();return k==='font'&&!FONTS[v]?again():undefined}
     if(t==='look'||t==='play'){
-      const n=['size','vol','rad','gap','bgd','bgb','wash','uiz'].includes(k);
+      const n=['size','vol','rad','gap','bgd','bgb','wash','uiz','rumb'].includes(k);
       if(k==='rail'){const on=new Set(railOrder().filter(railOn));v?on.add(arg):on.delete(arg);S.ui.rails=[...on];save();return render(true)}
       if(k==='tabx'){const off=new Set(S.ui.tabOff||[]);v?off.delete(arg):off.add(arg);S.ui.tabOff=[...off];save();return render(true)}
       if(k==='lname'){S.layouts[arg].name=v.trim()||'Look '+(+arg+1);return save()}
@@ -2702,7 +2752,7 @@ async function settings(t='lib'){
       if(k==='fontx'){if(!v.trim())return;k='font';v=v.trim()}
       S.ui[k]=n?+v:v; if(k==='accent')S.ui.tone=false; if(k==='rad')delete S.ui.corners; if(k==='gap')delete S.ui.sp;
       if(k==='traymin'||k==='trayclose'){save();return void tray()}
-      look();save();if(k==='sound')blip('ok');if(k==='h24')tick();if(['news','logos','names'].includes(k))render(true);if(['tone','css','font'].includes(k))return again();return}
+      look();save();if(['rumble','rumb','feel','dslight','trig'].includes(k)){PADLAST=true;feelEnd=0;dsLight();feel('ok');if(k==='rumble')return again()}if(k==='sound')blip('ok');if(k==='h24')tick();if(['news','logos','names'].includes(k))render(true);if(['tone','css','font'].includes(k))return again();return}
     if(k==='store1'){S.storesOff=S.storesOff||{};v?delete S.storesOff[arg]:S.storesOff[arg]=1;save();return scan().then(()=>render(true))}
     if(k==='showall'){S.ui.show=v?'all':'installed';save();return render(true)}
     if(t==='discord'){S.discord[k]=typeof v==='string'?v.trim():v;save();return syncPresence().then(again)}
@@ -2769,6 +2819,9 @@ async function settings(t='lib'){
       if(d.on){d.on=false;save();try{await api('discord',{clientId:did(),activity:null})}catch{};return again()}
       try{await api('discord',{clientId:did(),activity:{type:0,details:'In the library',state:'Choosing a game',timestamps:{start:BOOT},assets:{large_image:'cove',large_text:'Cove'}}});DERR=''}catch(e){DERR=e.message;d.on=true;save();return again()}   // stays on, showing why, and keeps retrying
       d.on=true;save();blip('ok');toast('Connected. Check your Discord profile');return again()}
+    if(a==='feeltry'){['move','edge','open','error','win','launch'].forEach((k,i)=>setTimeout(()=>{PADLAST=true;feelEnd=0;feel(k)},i*700));return}
+    if(a==='dscon'){try{const l=await navigator.hid.requestDevice({filters:[{vendorId:0x54c,productId:0xce6},{vendorId:0x54c,productId:0xdf2}]});if(!l.length)return}catch{return toast('Click this one with the mouse the first time')}
+      await dsFind();if(DS.length){PADLAST=true;feel('win')}return again()}
     if(a==='sfx'){['move','tab','ok','back','open','launch'].forEach((k,i)=>setTimeout(()=>blip(k),i*650));return}
     if(a==='rows'||a==='cap'){S.ui[a]=+arg;look();render(true);save();return again()}
     if(['fx','live','dock','tabs','motion'].includes(a)){S.ui[a]=arg;look();render(true);save();blip('tab');return again()}

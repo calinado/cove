@@ -36,6 +36,7 @@ The `android` folder holds an early Android version for handhelds, with a second
 - Reads your games where they already are, in any folder layout, and works out the system for each one.
 - Looks up a cover, a short description and the year for each game.
 - Reads installed games from Steam, Epic (old and new launcher), GOG, Xbox app, EA, Ubisoft, Battle.net and Riot. Epic games you own but have not installed show up with no key; Steam needs a free one.
+- Controllers vibrate with what you do. A PS5 controller on USB also gets a light bar in the game's colour, player lights and adaptive triggers.
 - Streams your own PS5, PS4, Xbox Series X/S or Xbox One from a tile. PlayStation uses [chiaki-ng](https://chiaki-ng.github.io/chiaki-ng/) (free, installed separately), Xbox uses Microsoft's remote play page. Set them up in Settings, Stores.
 - Six layouts, 23 themes, your own themes, any Google font, colours that follow the game, moving and video backgrounds, day and night themes, 12 saved looks, and your own CSS. Copy a look as one line of text and send it to a friend.
 - Search everything with Ctrl+K: games, settings, themes, commands. With a controller, press a stick in and type with letters on screen.

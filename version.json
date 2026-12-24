@@ -1,5 +1,5 @@
 {
-  "version": "1.6.5",
+  "version": "1.6.6",
   "repo": "calinado/cove",
-  "notes": "Play your consoles from Cove: add a PS5, PS4, Xbox Series X/S or Xbox One in Settings, Stores, and it gets its own tile. PlayStation streams through chiaki-ng (free), Xbox through Microsoft's own remote play."
+  "notes": "Fixed the game page falling apart when a PlayStation controller is connected. Controllers now have a feel for moving, choosing, hitting an edge, errors and starting a game. PS5 controller on USB: light bar in the game's colour, player lights and adaptive triggers (Settings, Playing)."
 }
