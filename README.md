@@ -1,15 +1,15 @@
 # Cove
 
-![Cove's shelf layout with the full art style](docs/shelf.jpg)
+![Cove's Stage layout: the selected game fills the screen, with the library in rows below](docs/stage.jpg)
 
-One launcher for every emulator. Cove finds your emulators and your games, opens each game in the right emulator with the right settings, and looks like a console home screen.
+One launcher for everything you play. Cove brings your emulators, Steam, Epic, GOG, Xbox app, EA, Ubisoft, Battle.net and Riot games together on one screen that works like a console, and that you can make look however you want.
 
 ## Screenshots
 
 | | |
 |---|---|
-| ![Full art style, home layout](docs/full-art.jpg) Full art style | ![List layout, Aurora theme](docs/aurora.png) List layout, Aurora theme |
-| ![List layout, Sakura theme](docs/sakura.png) Light themes | ![CRT retro theme](docs/crt.jpg) CRT retro theme |
+| ![Bento layout](docs/bento.jpg) Bento: tile sizes you choose | ![Home Menu layout](docs/homemenu.jpg) Home Menu: icons, pages and folders |
+| ![A game's page](docs/game.jpg) Every game has its own page | ![Customize panel](docs/customize.jpg) Customize, with your library live behind it |
 
 ## Download
 
@@ -32,8 +32,11 @@ The `android` folder holds an early Android version for handhelds, with a second
 - Recognises about 20 emulators, plus Switch and Switch 2 forks it has never seen, and lets you add any other `.exe`.
 - Reads your games where they already are, in any folder layout, and works out the system for each one.
 - Looks up a cover, a short description and the year for each game.
-- Shows a preview card before a game starts: the game file, the emulator, and whether save data was found.
-- Five layouts, fifteen themes, three styles, menu sounds, and full controller support.
+- Reads installed games from Steam, Epic (old and new launcher), GOG, Xbox app, EA, Ubisoft, Battle.net and Riot. Epic games you own but have not installed show up with no key; Steam needs a free one.
+- Six layouts, 23 themes, your own themes, any Google font, colours that follow the game, moving and video backgrounds, day and night themes, 12 saved looks, and your own CSS. Copy a look as one line of text and send it to a friend.
+- Search everything with Ctrl+K: games, settings, themes, commands. With a controller, press a stick in and type with letters on screen.
+- A page for every game with status, rating, notes and sessions, and a page for your hours, streaks and most played.
+- Full controller support, menu sounds, vibration.
 - Covers shaped like each console's real game cases, and a launch screen that shows the game on its own disc or cartridge.
 - Sorting, your own folders (drag one game onto another), and a Surprise me roll.
 - Downloads RetroArch and the right core for older systems when you have no emulator for them.
@@ -55,7 +58,9 @@ Cove checks this repository each time it opens. When there is a newer version it
 | Switch system | Q and E | LB and RB |
 | Layout menu | L | Select |
 | Settings | S | Start |
-| Search | / | |
+| Search everything | Ctrl+K | Press a stick in |
+| Filter the library | / | |
+| Change a tile's size (Bento) | Z | Options |
 
 ---
 

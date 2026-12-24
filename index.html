@@ -17,7 +17,7 @@
 [data-theme=mint]{--acc:#5eead4;--bg:#03110f;--o1:#0d9488;--o2:#22c55e;--o3:#a7f3d0}
 [data-theme=sunset]{--acc:#ffb347;--bg:#160910;--o1:#b8434a;--o2:#4b238f;--o3:#8a4a2c}
 [data-theme=mono]{--acc:#fff;--bg:#070707;--o1:#5a5a5a;--o2:#2a2a2a;--o3:#9a9a9a}
-[data-theme=daylight],[data-theme=channel],[data-theme=pocket],[data-theme=sakura],[data-theme=paper],[data-theme=basicw]{--on:#fff;--fg:#141a2b;--dim:rgba(20,26,43,.62);--ga:.72;--gb:.42;--edge:.9;--shine:1;--shade:rgba(40,60,110,.18);--field:rgba(255,255,255,.7)}
+[data-theme=daylight],[data-theme=glacier],[data-theme=channel],[data-theme=pocket],[data-theme=sakura],[data-theme=paper],[data-theme=basicw]{--on:#fff;--fg:#141a2b;--dim:rgba(20,26,43,.62);--ga:.72;--gb:.42;--edge:.9;--shine:1;--shade:rgba(40,60,110,.18);--field:rgba(255,255,255,.7)}
 [data-theme=daylight]{--acc:#2563eb;--bg:#dde6f6;--o1:#8ec5ff;--o2:#c4b5fd;--o3:#ffe08a}
 [data-theme=channel]{--acc:#00a3e0;--bg:#eef4f8;--o1:#b8e6ff;--o2:#fff;--o3:#cdeffd;--font:"Nunito","Segoe UI",system-ui,sans-serif}
 [data-theme=pocket]{--acc:#f26b1d;--bg:#f5ede2;--o1:#ffd2a6;--o2:#fff0b8;--o3:#ffc4c4;--font:"Nunito","Segoe UI",system-ui,sans-serif}
@@ -204,7 +204,6 @@ main{flex:1;min-height:0;overflow:auto;padding:24px 12px 24px;scrollbar-width:th
 #ghost{position:fixed;z-index:50;pointer-events:none;translate:-50% -50%;width:110px!important;height:auto!important;aspect-ratio:var(--ar,1);border-radius:16px;overflow:hidden;opacity:.92;box-shadow:0 16px 40px rgba(0,0,0,.6)}
 #ghost img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #hero h1,.modal h2{font-family:var(--head,var(--font))}
-.sp-compact #grid{gap:10px!important}.sp-roomy #grid{gap:44px!important}
 .no-info #hero{display:none!important}
 #bootgo{position:fixed;left:50%;top:40%;translate:-50% 0;z-index:90;padding:22px 30px;border-radius:18px;font-size:17px;animation:pop .3s var(--spring)}
 .no-names .tile .name,.no-names .tile .meta{display:none}
@@ -230,7 +229,7 @@ details.adv>summary:focus{outline:2px solid var(--acc);outline-offset:2px}
 .v-ds #hero .cover{height:100%;width:auto;aspect-ratio:var(--ar,1)}
 .v-ds main{container-type:size;flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;scrollbar-width:none;padding:0;--e:calc(var(--pl,22px) + var(--pw,100vw) - 6px);mask:linear-gradient(90deg,transparent calc(var(--pl,22px) - 8px),#000 calc(var(--pl,22px) - 8px) var(--e),transparent var(--e))}   /* hide the edge of the next and last pages */
 .v-ds .tile.gap{visibility:visible;pointer-events:auto;background:none;box-shadow:none;border:1px solid rgba(var(--tint),.07)}.v-ds .tile.gap .art{background:none;box-shadow:none}   /* empty slots stay visible, like the 3DS grid */
-.v-ds #grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,3),auto);grid-auto-columns:max(44px,min(calc(var(--tile)*1.1),calc((100cqh - 44px - (var(--rows,3) - 1)*14px)/var(--rows,3) - 12px)));gap:14px;padding:22px;margin:auto 0}
+.v-ds #grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,3),auto);grid-auto-columns:max(44px,min(calc(var(--tile)*1.1),calc((100cqh - 44px - (var(--rows,3) - 1)*var(--gap,14px))/var(--rows,3) - 12px)));gap:14px;padding:22px;margin:auto 0}
 body.filedrop::after{content:"Drop games here";position:fixed;inset:14px;z-index:90;display:grid;place-items:center;border:2px dashed var(--acc);border-radius:var(--r);background:rgba(0,0,0,.55);color:var(--acc);font-size:30px;font-weight:800;letter-spacing:-.01em;pointer-events:none}   /* a dragged .exe or shortcut */
 #grid .tile.slot{pointer-events:none;background:none;box-shadow:none;border:0;animation:none}#grid .tile.slot .art{background:rgba(var(--tint),.025);box-shadow:inset 0 0 0 1px rgba(var(--tint),.09);outline:0}#grid .tile.slot .art::before{content:none}   /* Home Menu: empty places on a page */
 #dots{display:none}.v-ds #dots{display:flex;justify-content:center;gap:10px;height:8px}#dots i{width:7px;height:7px;border-radius:50%;background:rgba(var(--tint),.22);cursor:pointer;transition:background .2s,scale .2s}#dots i.on{background:var(--acc);scale:1.25}   /* Home Menu pages */
@@ -431,16 +430,150 @@ span.dot.big{width:56px;height:56px;border-radius:50%;flex:none;display:inline-g
 #news button{background:none;border:0;box-shadow:none;backdrop-filter:none}#news button:hover,#news button:focus{background:rgba(var(--tint),.08)}
 .v-list #hero .cover{width:auto;max-width:100%;height:min(46vh,420px);align-self:center}
 .v-list .run{display:none}
+/* ===== 2027 look: sentence case, one typeface, the game's own art and name do the talking ===== */
+.sec,#news span,.tile .meta,#count,#ver,.menu h2,.modal h3,#clock,.chip,.run,#now span{font-family:var(--font);letter-spacing:0;text-transform:none}
+.sec{font-size:17px;font-weight:800;color:var(--fg);margin:20px 4px -4px}.tile .meta{font-size:11.5px;font-weight:500}
+#news span{font-size:13px;font-weight:700;color:var(--fg)}#count,#ver{font-size:12.5px}#clock{font-size:14px;font-weight:700}
+.menu h2{font-size:14px;font-weight:800;color:var(--fg)}.modal h3{font-size:15px;font-weight:800;opacity:1;margin:24px 0 6px}
+.chip{background:rgba(var(--tint),.1);color:var(--fg);font-size:12px;font-weight:600;padding:4px 10px}.run{font-size:11px;font-weight:800}
+#dock button{position:relative;font-size:14px;padding:9px 13px}#dock button.on{background:none;color:var(--fg)}
+#dock button.on::after{content:"";position:absolute;left:13px;right:13px;bottom:2px;height:3px;border-radius:3px;background:var(--acc)}
+.tb-icon #dock button:not(.on) span{display:none}.tb-text #dock .ic{display:none}
+#q{width:180px}#pal{border:0;background:rgba(var(--tint),.07);border-radius:var(--rb);width:40px;height:40px;display:grid;place-items:center;cursor:pointer;color:var(--fg)}#pal:hover{background:rgba(var(--tint),.14)}
+header,#news,footer,#hero .info,.modal{zoom:var(--ui,1)}
+.gap-set #grid,.gap-set .rr{gap:var(--gap)!important}
+.no-clock #clock,.no-search #q,.no-search #pal,.no-quick #quick,.no-count :is(#count,#ver),body.no-hints #hints{display:none!important}
+.no-quick.no-count:not(.dk-bottom) footer:not(:has(#hints:not(:empty))){padding:4px}
+/* tabs down the side or along the bottom */
+#side:empty,#foot:empty{display:none}
+body.dk-left{padding-left:206px}.dk-left #side{position:fixed;left:0;top:0;bottom:0;width:206px;padding:84px 12px 20px;display:flex;overflow:auto;scrollbar-width:none}
+.dk-left #dock{flex-direction:column;align-items:stretch;width:100%;max-width:none;overflow:visible;height:max-content;padding:0}.dk-left #dock button.on{background:rgba(var(--tint),.09)}.dk-left #dock button.on::after{left:0;right:auto;top:9px;bottom:9px;width:3px;height:auto}
+.dk-left.tb-icon{padding-left:74px}.dk-left.tb-icon #side{width:74px}.dk-left.tb-icon #dock button span{display:none}.dk-left #dock button{justify-content:flex-start}.dk-left .left{margin-left:-190px}.dk-left.tb-icon .left{margin-left:-58px}
+#foot{flex:1;min-width:0;display:flex;justify-content:center}.dk-bottom :is(#count,#ver,#hints){display:none}.dk-hide #dock{display:none}
+/* selection effects */
+body.fx-line:not(.v-list) .tile:focus .art{box-shadow:none;outline-width:2px}
+body.fx-lift:not(.v-list) .tile:focus .art{outline-color:transparent;box-shadow:0 26px 50px rgba(0,0,0,.6)}body.fx-lift .tile:focus{transform:translateY(-10px) scale(1.1)}
+body.fx-shine:not(.v-list) .tile:focus .art{outline-color:var(--fg);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.fx-shine .tile:focus .art::after{background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%) 0 0/300% 100%;animation:shine 1.1s .1s ease-out both}@keyframes shine{from{background-position:100% 0}to{background-position:-60% 0}}
+.art .w{position:absolute;inset:0;background:center/cover;animation:fade .3s both}
+:is(.fx-wide.v-shelf,.fx-wide.v-stage) .art{transition:aspect-ratio .34s cubic-bezier(.3,.9,.3,1)}:is(.fx-wide.v-shelf,.fx-wide.v-stage) .tile:focus:has(.w) .art{aspect-ratio:1.9!important}
+/* wallpaper extras */
+#bgv,#live{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none}#bgv{z-index:-2}
+#bgart{filter:blur(var(--bgb,0px))}#shade{position:fixed;inset:0;z-index:-1;background:var(--bg);opacity:var(--bgd,0);pointer-events:none}
+/* hero buttons: the same in every layout */
+#hero h1{letter-spacing:-.025em}
+.ml{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px;font-weight:600;color:var(--dim);margin:2px 0 0}.ml b{color:var(--fg)}.ml .ic{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.stars{display:inline-flex;gap:2px}.stars svg{width:15px;height:15px;fill:rgba(var(--tint),.22)}.stars svg.on{fill:var(--acc)}
+.cta{gap:8px;margin-top:16px}.cta button{display:flex;align-items:center;gap:8px;border:0;cursor:pointer;border-radius:var(--rb);padding:10px 16px;font-weight:700;font-size:14px;background:rgba(var(--tint),.1);color:var(--fg)}
+.cta button:hover{background:rgba(var(--tint),.2)}.cta button.go{background:var(--acc);color:var(--on);padding:10px 22px}.cta button.go:hover{filter:brightness(1.08)}.cta .ic{width:16px;height:16px}.cta button.on .ic{fill:var(--acc);stroke:var(--acc)}.cta .gl{margin:0}
+#hero .logo{display:none;max-width:min(420px,42vw);max-height:min(17vh,150px);object-fit:contain;object-position:left bottom;margin-bottom:12px;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45))}
+
+/* ---- Stage: the game fills the screen, its name is its own logo, your library runs along the bottom in rows ---- */
+.v-stage .stage{padding:0;gap:0}
+.v-stage #bgart{display:block;background:no-repeat center/cover;mask-image:none;transition:opacity .4s}.v-stage #bgart.swap{opacity:0}.v-stage #bgart:not(.wide){display:none}
+.v-stage #wash{display:block;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) calc(var(--wk,1)*88%),transparent) 8%,transparent 66%),linear-gradient(0deg,var(--bg) 12%,color-mix(in srgb,var(--bg) calc(var(--wk,1)*72%),transparent) 38%,transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--bg) calc(var(--wk,1)*70%),transparent),transparent 18%)}
+body.v-stage:has(#bgart.wide) #orbs{opacity:.25}
+.v-stage #hero{flex:1 1 0;min-height:170px;align-items:flex-end;background:none!important;border:0;box-shadow:none;padding:0 40px 14px;border-radius:0}
+.v-stage #hero::before,.v-stage #hero .cover,.v-stage #news{display:none!important}
+.v-stage #hero .info{max-width:min(720px,60vw)}.v-stage #hero h1{font-size:clamp(34px,6.4vh,74px);white-space:normal;text-wrap:balance;margin:0 0 8px;line-height:1;text-shadow:0 2px 26px var(--bg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.08em}
+.v-stage #hero .lgok .logo{display:block}.v-stage #hero .lgok h1{position:absolute;opacity:0;pointer-events:none}
+.v-stage #hero .about{font-size:14.5px;line-height:1.5;color:color-mix(in srgb,var(--fg) 82%,transparent);max-width:62ch}
+.v-stage main{--sh:min(calc(var(--tile)*1.3),30vh);flex:0 0 auto;height:calc(var(--sh) + 126px);padding:0;overflow:hidden auto;scrollbar-width:none;scroll-snap-type:none;mask:linear-gradient(#000 calc(100% - 26px),transparent)}
+.v-stage.tall main{height:58vh}.v-stage.tall #hero .about{display:none}
+.v-stage #grid{display:block;gap:0!important}.v-stage .tile:focus{transform:scale(1.045)}
+#dock{mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}#side #dock{mask:none}
+.rail{position:relative;transition:opacity .25s;padding-bottom:10px}.rh{margin:0;padding:6px 40px 0;font-size:17px;font-weight:800;letter-spacing:-.01em;display:flex;gap:10px;align-items:baseline}.rh small{font-weight:600}
+.rr{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:20px 40px 20px}.rail.wrap .rr{flex-wrap:wrap;overflow:visible}
+.v-stage main:focus-within .rail:not(:focus-within):not(.wrap){opacity:.45}
+.v-stage .tile{flex:0 0 auto;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.v-stage .art{height:var(--sh);aspect-ratio:var(--ar,1)}.v-stage.fit-sq .art{aspect-ratio:1}
+.v-stage:not(.names) :is(.name,.meta),.v-stage .new{display:none}.v-stage .tile .name{width:0;min-width:100%;padding:0 2px}.v-stage .tile .meta{padding:0 2px}
+.v-stage.names main{height:calc(var(--sh) + 164px)}
+.v-stage .fold :is(.name){display:block;width:0;min-width:100%}.v-stage .fold .art{aspect-ratio:1}
+.rn{position:absolute;top:44px;bottom:26px;width:38px;border:0;color:var(--fg);background:linear-gradient(90deg,var(--bg),transparent);opacity:0;cursor:pointer;z-index:3;display:grid;place-items:center;transition:opacity .15s}.rn.nx{right:0;background:linear-gradient(-90deg,var(--bg),transparent)}.rn.pv{left:0}.rail:hover .rn{opacity:.95}.rail.wrap .rn{display:none}.pad .rn{display:none}
+/* ---- Bento: mixed tile sizes, each one yours to set ---- */
+.v-bento #hero,.v-bento .sec,.v-bento .new{display:none}
+.v-bento main{padding:16px 16px 40px}
+.v-bento #grid{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(calc(var(--tile)*.92),1fr));grid-auto-rows:calc(var(--tile)*.66);gap:12px}
+.v-bento .tile{grid-row:span 2;padding:0!important;gap:0;background:none!important;border:0!important;box-shadow:none!important;height:100%}.v-bento .tile .art{height:100%;aspect-ratio:auto}
+.v-bento .tile.z-s{grid-row:span 1}.v-bento .tile.z-w{grid-column:span 2}.v-bento .tile.z-b{grid-column:span var(--bs,4);grid-row:span 4}.v-bento .fold{grid-row:span 2}
+.v-bento .tile .meta{display:none}.v-bento .tile .name{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 11px;font-size:13px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));border-radius:0 0 var(--ar1,14px) var(--ar1,14px);opacity:0;transition:opacity .15s}
+.v-bento .tile:is(.z-w,.z-b,:focus,:hover) .name{opacity:1}.v-bento .tile.z-b .name{font-size:clamp(22px,2.4vw,38px);font-weight:900;letter-spacing:-.02em;padding:70px 24px 20px}.v-bento .fold .name{opacity:1;background:none;color:var(--fg)}
+.v-bento .tile:focus{transform:scale(1.025)}.v-bento.no-names .tile .name{display:none!important}
+/* ---- the game's page ---- */
+.modal.gp{width:min(1080px,94vw);overflow:hidden}.gp .body{padding:0 0 8px}
+.gph{position:relative;min-height:min(44vh,400px);display:flex;align-items:flex-end;padding:32px 36px 24px;background:var(--w,none) center 20%/cover}
+.gph::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--pn) 2%,color-mix(in srgb,var(--pn) 55%,transparent) 45%,transparent),linear-gradient(90deg,color-mix(in srgb,var(--pn) 80%,transparent),transparent 70%)}
+.gph>*{position:relative}.gph .cover{width:150px;aspect-ratio:var(--ar,1);border-radius:14px;overflow:hidden;flex:none;margin-right:24px;box-shadow:0 14px 34px rgba(0,0,0,.45)}.gph .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gph h1{font-size:clamp(28px,4.4vw,52px);font-weight:900;letter-spacing:-.03em;line-height:1.02;margin:0 0 10px;text-wrap:balance}
+.gpb{display:grid;grid-template-columns:1fr 280px;gap:36px;padding:14px 36px 18px}.gpb p{margin:0 0 16px;max-width:68ch}
+.gpb dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:9px 18px;font-size:13.5px;align-content:start}.gpb dt{color:var(--dim)}.gpb dd{margin:0;font-weight:700;text-align:right;overflow:hidden;text-overflow:ellipsis}
+.rate{display:inline-flex}.rate button{border:0;background:none;cursor:pointer;padding:4px 3px}.rate svg{width:24px;height:24px;fill:rgba(var(--tint),.2);display:block}.rate .on svg{fill:var(--acc)}
+textarea{font:500 13.5px/1.5 var(--font);color:inherit;background:var(--field);border:0;border-radius:var(--rb);padding:10px 12px;width:100%;resize:vertical;outline:none}textarea.code{font-family:var(--mono);font-size:12.5px}#layer textarea:focus{outline:2px solid var(--acc)}
+/* ---- settings: a menu on the left, one page on the right ---- */
+.modal:has(.tabs){--pn:var(--bg)}
+.scrim:not(.peek) .modal:has(.tabs){display:grid;grid-template:auto 1fr auto/212px 1fr;width:min(1060px,95vw)}
+.scrim:not(.peek) .modal:has(.tabs) h2{grid-area:1/1;padding:26px 24px 10px}.scrim:not(.peek) .tabs{grid-area:2/1/4/2;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:0 12px 16px;overflow:auto}
+.scrim:not(.peek) .tabs .btn{text-align:left;padding:10px 12px;display:flex;gap:11px;align-items:center;font-weight:600}.tabs .btn.on{background:rgba(var(--tint),.1)!important;color:var(--fg)}.tabs .btn.on .ic{color:var(--acc)}
+.scrim:not(.peek) .modal:has(.tabs) .body{grid-area:1/2/3/3;padding:26px 32px 24px 20px}.scrim:not(.peek) .modal:has(.tabs) .foot{grid-area:3/2}
+.scrim.peek .tabs{display:none}.modal .body>h3:first-child{margin-top:0}
+.modal,.menu{--pn:color-mix(in srgb,var(--bg) 90%,var(--fg) 4%);background:color-mix(in srgb,var(--bg) 82%,transparent)}
+details.adv{margin:2px 0;border-radius:12px}details.adv>summary{background:none;padding:13px 12px;display:flex;align-items:center;gap:12px;font-size:15px}details.adv>summary:hover{background:rgba(var(--tint),.06)}details.adv>summary small{margin-left:auto;font-weight:500}
+details.adv>summary::after,details.adv[open]>summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;opacity:.5;margin:0 4px 3px 0;transition:rotate .15s}details.adv[open]>summary::after{rotate:225deg;margin-bottom:-3px}
+details.adv[open]{background:rgba(var(--tint),.04);padding-bottom:10px}details.adv>:not(summary){margin-inline:14px}
+.row label{color:var(--fg);font-weight:500;opacity:.85}.row input[type=range]{flex:1;min-width:120px}.row output{min-width:44px;text-align:right;font-weight:700;font-size:13px}
+input[type=checkbox]{appearance:none;width:40px;height:24px;border-radius:24px;background:rgba(var(--tint),.2);position:relative;cursor:pointer;flex:none;transition:background .15s;margin:0}input[type=checkbox]::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;left:3px;top:3px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:left .15s}input[type=checkbox]:checked{background:var(--acc)}input[type=checkbox]:checked::after{left:19px;background:var(--on)}
+.lays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lays button{border:0;background:rgba(var(--tint),.06);border-radius:12px;padding:12px 8px 9px;cursor:pointer;display:grid;justify-items:center;gap:6px;font-size:12.5px;font-weight:700}.lays button.on{outline:2px solid var(--acc);outline-offset:-2px}.lays .lp{width:56px;height:38px}
+.ordr{display:flex;gap:10px;align-items:center;padding:5px 0}.ordr b{flex:1;font-weight:600;font-size:13.5px}.ordr .btn{padding:6px 9px;display:grid}.ordr .btn .ic{width:14px;height:14px}
+/* ---- quick search ---- */
+.modal.pal{width:min(680px,94vw);align-self:flex-start;margin-top:12vh;max-height:70vh}.pal h2{display:none}.pal .body{padding:14px}.pal #pq{width:100%;font-size:21px;font-weight:600;padding:12px 14px;background:none}#layer #pq:focus{outline:none}
+.pal .list{margin-top:6px;gap:2px}.pal .item{background:none;border:0}.pal .item:is(:hover,:focus,.hot){background:rgba(var(--tint),.1);outline:none!important}.pal .item i{width:30px;height:38px;border-radius:6px;background:rgba(var(--tint),.1) center/cover;display:grid;place-items:center}.pal .item i .ic{width:16px;height:16px}
+.osk{display:none}.pad .osk{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:6px 0 10px}.osk button{border:0;background:rgba(var(--tint),.08);border-radius:8px;padding:9px 0;font-weight:700;cursor:pointer}
+/* ---- your play ---- */
+.big3{display:flex;gap:44px;flex-wrap:wrap;margin:4px 0 26px}.big3 div{font-size:13px;color:var(--dim)}.big3 b{display:block;font-size:38px;font-weight:900;letter-spacing:-.03em;color:var(--fg);line-height:1.1}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;width:max-content;max-width:100%}.heat i{width:13px;height:13px;border-radius:3px;background:rgba(var(--tint),.07)}
+.bars{display:grid;grid-template-columns:minmax(0,190px) 1fr auto;gap:8px 14px;align-items:center;font-size:13.5px}.bars b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bars i{height:10px;border-radius:5px;background:var(--acc);min-width:3px}
+/* ---- idle screen ---- */
+#amb{position:fixed;inset:0;z-index:55;background:#000;cursor:none;animation:fade 1s}#amb i{position:absolute;inset:0;background:center/cover;opacity:0;transition:opacity 2s}#amb i.on{opacity:1;animation:ken 16s linear both}@keyframes ken{from{scale:1}to{scale:1.09}}
+#amb::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent 45%)}#amb div{position:absolute;left:48px;bottom:40px;z-index:1;color:#fff}#amb b{display:block;font-size:84px;font-weight:900;letter-spacing:-.04em;line-height:1}#amb span{font-size:18px;font-weight:600;opacity:.85}
+.m-calm #amb i.on,.m-off #amb i.on{animation:none}
+@media (max-width:1000px){.gpb{grid-template-columns:1fr}.scrim.peek .modal{width:min(460px,60vw)}#q{display:none}}
+/* covers stand on their own: no card around them */
+body:not(.v-list) .tile:not(.gap):not(.slot){background:none;border-color:transparent;box-shadow:none;padding:0}body:not(.v-list):not(.v-bento) .tile .name{padding:2px 2px 0}body:not(.v-list) .tile .meta{padding:0 2px}
+.v-shelf .tile .name,.v-grid .tile .name{margin-top:6px}.v-ds .tile:not(.gap):not(.slot){padding:5px}
+.v-list .tile{background:none;border-color:transparent;box-shadow:none}.v-list .tile:is(:hover,:focus){background:rgba(var(--tint),.08)}
+.fit-box.v-grid .art{aspect-ratio:var(--ar,1)}.v-grid #grid{align-items:start}.v-grid main{padding:20px 28px 30px}.v-grid .sec{margin:16px 0 0}.v-grid .tile:focus{transform:scale(1.04)}
+#hero::before{display:none}
+.v-list #hero{background:none;border:0;box-shadow:none}
+input[type=password]{background:var(--field);border:0;border-radius:var(--rb);padding:8px 12px;min-width:0;outline:none}
+.btn.pri:is(:hover,:focus,:focus-visible){background:var(--acc);color:var(--on)}.btn[disabled]{opacity:.4;pointer-events:none}
+.modal:has(.tabs) .row>label:not(.sm){width:180px;flex:none}.modal:has(.tabs) .row{margin-block:11px}
+.pal .list{max-height:52vh;overflow:auto}.pal .body{overflow:hidden}
+#bulk{background:color-mix(in srgb,var(--bg) 92%,var(--fg));border:0}.row>.seg{flex:1}
+/* on light themes the white tint cannot be seen, so controls are shaded with the text colour instead */
+.light :is(.btn:not(.pri),.cta button:not(.go),.slot,.lays button,.seg:not(.x),#q,#pal,.osk button,.card,.heat i:not([style])){background-color:color-mix(in srgb,var(--fg) 8%,transparent)}.light .btn:not(.pri):hover,.light .cta button:not(.go):hover{background-color:color-mix(in srgb,var(--fg) 14%,transparent)}
+.light .tabs .btn:not(.on),.light .btn.bad{background-color:transparent}.light input[type=checkbox]:not(:checked){background:color-mix(in srgb,var(--fg) 24%,transparent)}.light :is(.stars,.rate) button:not(.on) svg,.light .stars svg:not(.on){fill:color-mix(in srgb,var(--fg) 22%,transparent)}
+.v-ds .tile.gap{padding:5px;border:0}.v-ds .tile.gap .art{background:rgba(var(--tint),.025);box-shadow:inset 0 0 0 1px rgba(var(--tint),.09)}.v-ds .tile.gap .art::before,.tile.gap .art::after{content:none}.edit.v-ds .tile.gap .art{box-shadow:inset 0 0 0 2px rgba(var(--tint),.3)}
+/* everything that is scaled for big screens still has to fit the window */
+.sec,.rh,.tile .name,.tile .meta,.menu>*,#toast,#bulk>*{zoom:var(--ui,1)}.menu{max-width:calc(420px*var(--ui,1))!important}
+.modal{max-height:calc(88vh/var(--ui,1));max-width:calc(95vw/var(--ui,1))}.modal:has(.tabs){height:min(calc(88vh/var(--ui,1)),860px)}
+.scrim.peek .modal{height:calc((100vh - 36px)/var(--ui,1))!important;width:min(560px,calc(46vw/var(--ui,1)))}.modal.pal{max-height:calc(74vh/var(--ui,1))}.pal .list{max-height:calc(52vh/var(--ui,1))}.pad .pal .list{max-height:calc(30vh/var(--ui,1))}
+/* new themes */
+[data-theme=obsidian]{--acc:#e8e6e1;--bg:#000;--o1:#1c1c1c;--o2:#101010;--o3:#161616;--ga:.08;--gb:.04;--edge:.1;--shine:0}
+[data-theme=ember]{--acc:#ff7a1a;--bg:#0d0604;--o1:#8a2a08;--o2:#4a0f1e;--o3:#7a4a10}
+[data-theme=tide]{--acc:#36d6ff;--bg:#02131f;--o1:#07588a;--o2:#0b3a6b;--o3:#0a7a78}
+[data-theme=grape]{--acc:#d9a7ff;--bg:#140822;--o1:#5a1f94;--o2:#8a1f6e;--o3:#2a2a8a}
+[data-theme=glacier]{--acc:#0b7d6e;--bg:#e6eff0;--o1:#b6e3df;--o2:#c9d8ff;--o3:#f3f7d2}
 </style>
 
 </head>
 <body>
-<div id="orbs"><i></i><i></i><i></i></div><div id="bg"></div><div id="bgart"></div><div id="wash"></div>
+<div id="orbs"><i></i><i></i><i></i></div><div id="bg"></div><div id="bgart"></div><div id="shade"></div><div id="wash"></div><nav id="side"></nav>
 <div id="splash"><div><img src="/cove.ico" alt="">COVE</div></div>
 <header>
   <div class="left"><button id="me" title="Players" tabindex="-1"></button><button id="brand" title="Home" tabindex="-1"><svg viewBox="0 0 24 24"><path d="M17.2 6.6a7.4 7.4 0 1 0 0 10.8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><circle cx="18.2" cy="12" r="2.1" fill="currentColor"/></svg></button></div>
   <div id="dock" class="glass"></div>
-  <div class="right"><div id="now" class="glass" hidden></div><input id="q" class="glass" type="text" placeholder="Search  ( / )"><span id="clock" class="glass"><span id="stat"></span><span id="time"></span></span></div>
+  <div class="right"><div id="now" class="glass" hidden></div><input id="q" class="glass" type="text" placeholder="Filter  ( / )"><button id="pal" title="Search everything (Ctrl+K)" tabindex="-1"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg></button><span id="clock" class="glass"><span id="stat"></span><span id="time"></span></span></div>
 </header>
 <div id="news"></div>
 <div class="stage">
@@ -449,7 +582,7 @@ span.dot.big{width:56px;height:56px;border-radius:50%;flex:none;display:inline-g
   <div id="dots"></div>
 </div>
 <footer>
-  <div id="quick"></div><span id="count"></span><span id="ver"></span>
+  <div id="quick"></div><nav id="foot"></nav><span id="count"></span><span id="ver"></span>
   <div id="hints"><span><b class="gl"><span class="gx">A</span><span class="gp"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="gn">B</span></b>Start</span><span><b class="gl"><span class="gx">Y</span><span class="gp"><svg viewBox="0 0 24 24"><path d="M12 5l8 14H4z"/></svg></span><span class="gn">X</span></b>Options</span><span><b class="gl"><span class="gx">X</span><span class="gp"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></span><span class="gn">Y</span></b>Favourite</span><span><b class="gl w"><span class="gx">LB RB</span><span class="gp">L1 R1</span><span class="gn">L R</span></b>Systems</span><span><b class="gl w"><span class="gx">LT</span><span class="gp">L2</span><span class="gn">ZL</span></b>Layout</span><span><b class="gl w"><span class="gx">RT</span><span class="gp">R2</span><span class="gn">ZR</span></b>Theme</span><span><b class="gl w"><span class="gx">START</span><span class="gp">OPTIONS</span><span class="gn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></b>Settings</span></div>
 </footer>
 <div id="toast" class="glass"></div>
@@ -497,7 +630,9 @@ const SYS=[
  ['arcade','Arcade (MAME)','Arcade',[],['.zip','.7z'],'MAME'],
  ['pc','PC games & shortcuts','PC',['.lnk','.url'],['.exe','.bat'],''],
  ['steam','Steam','Steam',[],[],''],['epic','Epic Games','Epic',[],[],''],['gog','GOG','GOG',[],[],''],
+ ['xboxpc','Xbox app','Xbox app',[],[],''],['ea','EA app','EA',[],[],''],['ubisoft','Ubisoft Connect','Ubisoft',[],[],''],['battlenet','Battle.net','Battle.net',[],[],''],['riot','Riot Games','Riot',[],[],''],
 ].map(a=>({id:a[0],name:a[1],label:a[2],auto:a[3],exts:a[3].concat(a[4]),lr:a[5]}));
+const STORES=['steam','epic','gog','xboxpc','ea','ubisoft','battlenet','riot'];
 const ZIPPED=['gb','gbc','gba','nes','snes','n64','nds','genesis','mastersystem','gamegear'];  // these also accept .zip/.7z
 SYS.forEach(s=>{if(ZIPPED.includes(s.id))s.exts.push('.zip','.7z')});
 const SIDECAR=/\.(sav|srm|dsv|sps|eep|fla|sra|mpk|state|ss\d)$/i;   // save files that travel with their game
@@ -534,7 +669,7 @@ const KINDS=[
  {id:'custom',name:'Custom (write the arguments yourself)',rx:/^$/,args:'"{rom}"',sys:[]},
 ];
 KINDS.find(k=>k.id==='retroarch').sys=Object.keys(KINDS.find(k=>k.id==='retroarch').cores);
-const VER=13;
+const VER=14;
 const RAK=KINDS.find(k=>k.id==='retroarch');
 // other cores you can switch a system to; the first is what Cove picks
 const ALT={gb:['gambatte','sameboy','mgba'],gbc:['gambatte','sameboy','mgba'],gba:['mgba','vbam'],nes:['mesen','nestopia','fceumm'],snes:['snes9x','bsnes'],n64:['mupen64plus_next','parallel_n64'],nds:['melondsds','desmume'],
@@ -588,8 +723,8 @@ const NOT_MAIN=/(cli|cmd|room|tests?|precompile|redist|crash|updat|unins|setup)/
 /* ---------- state ---------- */
 // play time a store keeps (minutes, and last played in seconds): Cove keeps whichever is higher, its own count or the store's
 const takeTime=(id,mins,last)=>{if(!mins&&!last)return;const o=gs(id);if(mins*60>(o.time||0))o.time=mins*60;if(last*1000>(o.last||0))o.last=last*1000};
-let STEAM=null, S, INFO, GAMES=[], HIDDEN=[], ART={}, ESDE={}, DISC={}, NOW=null, tab='all', saveT;
-const DEF={setup:false,library:'',roots:[],emus:[],defaults:{},games:{},systems:[],art:{},meta:{},wide:{},scrape:{order:['igdb','sgdb','steam','wiki'],off:{},keys:{}},discord:{on:false,id:'',art:true},ui:{theme:'frost',accent:'',wall:'',size:150,view:'shelf',style:'frost',corners:'soft',motion:'full',sound:true,vol:70,confirm:true}};
+let STEAM=null, COUNT={}, S, INFO, GAMES=[], HIDDEN=[], ART={}, ESDE={}, DISC={}, NOW=null, tab='all', saveT;
+const DEF={setup:false,library:'',roots:[],emus:[],defaults:{},games:{},systems:[],art:{},meta:{},wide:{},logo:{},tone:{},log:[],scrape:{order:['igdb','sgdb','steam','wiki'],off:{},keys:{}},discord:{on:false,id:'',art:true},ui:{theme:'frost',accent:'',wall:'',size:150,view:'stage',style:'frost',corners:'soft',motion:'full',sound:true,vol:70,confirm:true}};
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>api('state',JSON.stringify(S,null,1)).catch(e=>toast('Could not save settings: '+e.message)),250)};
 const systems=()=>SYS.concat(S.systems.map(s=>({...s,auto:s.exts,lr:''})));
 const sysOf=id=>systems().find(s=>s.id===id)||(id==='unsorted'?UNSORTED:undefined);
@@ -662,6 +797,46 @@ function classify(rel,folderGame){
   const sure=all.filter(s=>s.auto.includes(e)&&s.id!=='pc');
   return sure.length===1?sure[0].id:all.some(s=>s.exts.includes(e))?'unsorted':'';
 }
+// Epic's files, whichever launcher wrote them. The December 2026 launcher logs installs to installations.jsonl (the last line for an install wins) and keeps
+// names, art, your library and play time in its caches; older ones wrote a .item file per game. known(id): Cove has listed this game before.
+const json=t=>{try{return JSON.parse(t)}catch{return null}};
+function epicGames(e,known=()=>false){
+  const cat={}, inst={}, out={}, add=(app,o)=>{if(!app)return;const x=inst[app]||(inst[app]={app});for(const k in o)if(o[k]!==undefined&&o[k]!==''&&(x[k]===undefined||k==='on'&&o[k]))x[k]=o[k]};
+  for(const v of Object.values(json(e.catalog)?.items||{}))if(v?.item?.id)cat[v.item.id]=v.item;
+  try{for(const v of json(new TextDecoder().decode(Uint8Array.from(atob(e.oldcat||''),c=>c.charCodeAt(0))))||[])if(v?.id&&!cat[v.id])cat[v.id]=v}catch{}
+  const log={};
+  for(const l of String(e.log||'').split('\n')){const o=l.trim()&&json(l);if(!o?.installationId)continue;if(o.deleted||o.removed)delete log[o.installationId];else log[o.installationId]=o}
+  const kept={}; const items=(e.items||[]).map(json).filter(Boolean); items.forEach(m=>kept[m.InstallationGuid]=m);
+  const side=m=>m&&(m.AppCategories?.length&&!m.AppCategories.includes('games')||m.MainGameAppName&&m.MainGameAppName!==m.AppName);
+  const isNew=!!String(e.log||'').trim();
+  for(const o of Object.values(log)){
+    const m=kept[o.installationId]; if(!o.artifactId||!o.dir||o.parentInstallationId||side(m))continue;
+    add(o.artifactId,{name:m?.DisplayName,dir:String(o.dir).replace(/\//g,'\\'),ns:o.namespace,item:o.itemId,on:o.complete!==false||!!o.pendingVersion||known(o.artifactId)});   // a game waiting for an update still counts as installed
+  }
+  if(!isNew)for(const m of items)if(m.InstallLocation&&!side(m))add(m.AppName,{name:m.DisplayName,dir:m.InstallLocation,ns:m.CatalogNamespace,item:m.CatalogItemId,on:!m.bIsIncompleteInstall||known(m.AppName)});
+  if(!isNew)for(const o of (e.egi||[]).map(json).filter(Boolean))if(/^installed$/i.test(o.state||'')&&o.dir&&o.manifestData?.launchExe)add(o.artifactId,{dir:o.dir,ns:o.sandboxId||o.namespace,item:o.itemId,on:true});
+  const mins={}; for(const t of e.playtime||[])for(const x of json(t)?.items||[])mins[x.artifactId]=Math.round((x.totalTime||0)/60);
+  for(const l of e.library||[])for(const x of json(l)?.items||[]){const a=x.appId||{};if(a.namespaceId==='ue'||x.owned===false)continue;if(inst[a.appName])add(a.appName,{name:x.title});else if(cat[a.itemId]||(x.tags||[]).length)add(a.appName,{name:x.title,ns:a.namespaceId,item:a.itemId,on:false})}
+  for(const x of Object.values(inst)){
+    const c=cat[x.item], paths=(c?.categories||[]).map(y=>y.path); if(c&&(c.mainGameItem||paths.length&&(!paths.includes('games')||paths.includes('addons')||paths.includes('digitalextras'))))continue;
+    const pic=(...ts)=>{for(const t of ts){const k=(c?.keyImages||[]).find(y=>y.type===t&&/^https:/.test(y.url||''));if(k)return encodeURI(decodeURI(k.url))}return ''}, small=(u,w,h)=>u&&/^https:\/\/cdn1\.epicgames\.com\//.test(u)?u+(u.includes('?')?'&':'?')+`resize=1&w=${w}&h=${h}`:u;
+    const name=x.name||c?.title||String(x.dir||'').split(/[\\/]/).filter(Boolean).pop(); if(!name)continue;
+    const app=`com.epicgames.launcher://apps/${x.ns}%3A${x.item}%3A${x.app}`;
+    out[x.app]={store:'epic',id:x.app,name,dir:x.dir||'',owned:!x.on,uri:app+(x.on?'?action=launch&silent=true':'?action=install'),img:small(pic('DieselGameBoxTall','OfferImageTall'),600,800),hero:small(pic('DieselGameBox','OfferImageWide'),1920,1080),logo:pic('DieselGameBoxLogo'),mins:mins[x.app]};
+  }
+  return Object.values(out);
+}
+// An Xbox app game is started by its package family name, which is its name plus a hash of its publisher
+async function pfn(name,publisher){
+  const b=new Uint8Array(publisher.length*2); for(let i=0;i<publisher.length;i++){b[i*2]=publisher.charCodeAt(i)&255;b[i*2+1]=publisher.charCodeAt(i)>>8}
+  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',b)).slice(0,8), bits=[...h].map(x=>x.toString(2).padStart(8,'0')).join('')+'0';
+  return name+'_'+bits.match(/.{5}/g).map(x=>'0123456789abcdefghjkmnpqrstvwxyz'[parseInt(x,2)]).join('');
+}
+async function xboxGame(x){
+  const d=new DOMParser().parseFromString(x.xml,'text/xml'), id=d.querySelector('Identity'), n=id?.getAttribute('Name'), pub=id?.getAttribute('Publisher'); if(!n||!pub)return null;
+  const t=d.querySelector('ShellVisuals')?.getAttribute('DefaultDisplayName')||'', app=d.querySelector('ExecutableList Executable')?.getAttribute('Id')||'Game';
+  return {store:'xboxpc',id:n,name:t&&!/^ms-resource/i.test(t)?t:x.name,dir:x.dir,uri:`shell:AppsFolder\\${await pfn(n,pub)}!${app}`};
+}
 async function scan(){
   GAMES=[];HIDDEN=[];ART={};DISC={};
   if(!S.library)return;
@@ -691,14 +866,20 @@ async function scan(){
   }
   if(!INFO.android&&S.stores!==false)try{   // games installed through Steam, Epic and GOG, started through their own launcher
     const st=await api('stores',{sid:S.steamid||''}); STEAM={libs:st.libs||[],sid:S.steamid||st.steamid,accts:st.accounts||[],n:st.games.filter(x=>x.store==='steam').length,owned:''};
-    for(const x of st.games){
-      if(!x.name)continue; x.name=String(x.name);   // one odd entry must not stop the rest from loading
-      const id='store:'+x.store+':'+x.id, o=S.games[id]||{}, g={id,sys:x.store,store:x.store,path:x.uri,home:x.dir,base:x.name.replace(/[™®©]/g,'').trim(),title:o.title||x.name.replace(/[™®©]/g,'').trim(),img:x.store==='steam'?`https://cdn.cloudflare.steamstatic.com/steam/apps/${x.id}/library_600x900_2x.jpg`:''};
+    const all=st.games.filter(x=>x.store!=='xboxpc');
+    for(const x of st.games)if(x.store==='xboxpc')try{const g=await xboxGame(x);if(g)all.push(g)}catch{}
+    if(st.epic)try{all.push(...epicGames(st.epic,a=>!!S.seen?.['store:epic:'+a]||!!S.games['store:epic:'+a]))}catch{}
+    COUNT={}; all.forEach(x=>{const c=COUNT[x.store]=COUNT[x.store]||[0,0];c[x.owned?1:0]++});
+    for(const x of all){
+      if(!x.name||(S.storesOff||{})[x.store])continue; x.name=String(x.name);   // one odd entry must not stop the rest from loading
+      const id='store:'+x.store+':'+x.id, o=S.games[id]||{}, g={id,sys:x.store,store:x.store,path:x.uri,home:x.dir,base:x.name.replace(/[™®©]/g,'').trim(),title:o.title||x.name.replace(/[™®©]/g,'').trim(),img:x.img||(x.store==='steam'?`https://cdn.cloudflare.steamstatic.com/steam/apps/${x.id}/library_600x900_2x.jpg`:'')};
+      if(x.args)g.args=x.args; if(x.owned)g.owned=true; const ak=artKey(g);
+      if(x.hero&&!S.wide[ak])S.wide[ak]=x.hero; if(x.logo&&!S.logo[ak])S.logo[ak]=x.logo;
       if(x.store==='steam'&&!S.wide[artKey(g)])S.wide[artKey(g)]=`https://cdn.cloudflare.steamstatic.com/steam/apps/${x.id}/library_hero.jpg`;
       (o.hide?HIDDEN:GAMES).push(g); takeTime(id,x.mins,x.last);
     }
     const key=S.scrape.keys.steamweb, sid=STEAM.sid;   // the account picked in Settings, else the one signed in most recently
-    if(key&&sid){   // with a Steam key, games you own but have not installed are listed too; starting one opens Steam's install window
+    if(key&&sid&&!(S.storesOff||{}).steam){   // with a Steam key, games you own but have not installed are listed too; starting one opens Steam's install window
       const have=new Set(GAMES.concat(HIDDEN).filter(g=>g.store==='steam').map(g=>g.id));
       STEAM.owned='Steam did not answer. Check the key';
       const r=await viaHelper(`https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(key)}&steamid=${sid}&include_appinfo=1&include_played_free_games=1`);
@@ -792,8 +973,7 @@ function applyMatch(g,hit){
   else if(!(k in S.art)&&needsArt(g))S.art[k]=0;
   save();
   for(const x of GAMES.filter(x=>artKey(x)===k)){
-    const a=tiles().find(t=>t.dataset.id===x.id)?.querySelector('.art');
-    if(a&&S.art[k]){a.querySelector('img')?.remove();a.style.setProperty('--img',`url('${S.art[k]}')`);a.insertAdjacentHTML('beforeend',`<img alt="" src="${esc(S.art[k])}" onload="artOk(this)" onerror="this.remove()">`)}
+    for(const a of tiles().filter(t=>t.dataset.id===x.id&&!/z-[swb]/.test(t.className)).map(t=>t.querySelector('.art')))if(S.art[k]){a.querySelector('img')?.remove();a.style.setProperty('--img',`url('${S.art[k]}')`);a.insertAdjacentHTML('beforeend',`<img alt="" src="${esc(S.art[k])}" onload="artOk(this)" onerror="this.remove()">`)}
     if(game(document.activeElement)===x)hero(x);
   }
 }
@@ -824,7 +1004,7 @@ async function pumpArt(){
 }
 // a cover that has not arrived after a few seconds counts as missing, so the next source gets a turn
 setInterval(()=>document.querySelectorAll('.art img').forEach(i=>{if(i.complete)return;i.dataset.w=(+i.dataset.w||0)+1;if(i.dataset.w>2&&/libretro/.test(i.src))artFail(i)}),2000);
-function artFail(img){const g=GAMES.find(x=>x.id===img.dataset.id);img.parentNode?.style.setProperty('--img','none');img.remove();if(g&&!/^\/file/.test(img.getAttribute('src'))){LRFAIL.add(artKey(g));findArt(g)}}
+function artFail(img){const g=GAMES.find(x=>x.id===img.dataset.id);img.parentNode?.style.setProperty('--img','none');img.remove();if(g&&!/^\/file/.test(img.getAttribute('src'))){LRFAIL.add(artKey(g));if(g.img===img.getAttribute('src'))g.img='';findArt(g)}}
 const plain=g=>g.sys==='pc'||!!g.store;   // started directly, with no emulator or save file to check
 const cats=g=>(gs(g.id).cats??(S.meta[artKey(g)]||{}).c??'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
 const hue=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
@@ -839,7 +1019,7 @@ function resolve(g){
     for(const x in (k.extras||{}))extras[x]=typeof k.extras[x]==='string'?k.extras[x].replace('{core}',(k.cores||{})[g.sys]||''):k.extras[x];
     return{exe:pick.exe,args:[k.action,k.data,Object.keys(extras).join(' ')].filter(Boolean).join(' '),cwd:'',name:pick.name,intent:{comp:pick.exe,action:k.action||'',category:k.category||'',data:k.data||'',clear:!!k.clear,extras,rom:g.path}};
   }
-  if(g.store)return{uri:g.path,home:g.home,exe:'',args:'',cwd:'',name:sysOf(g.sys).name};
+  if(g.store)return{uri:g.path,home:g.home,exe:'',args:g.args||'',cwd:'',name:sysOf(g.sys).name};
   if(g.sys==='pc')return{exe:g.path,args:'',cwd:dir(g.path),name:'Windows'};
   const o=gs(g.id), fits=S.emus.filter(e=>emuSys(e).includes(g.sys));
   const e=fits.find(e=>e.id===o.emu)||fits.find(e=>e.id===S.defaults[g.sys])||fits[0];
@@ -849,7 +1029,7 @@ function resolve(g){
 }
 async function launch(g){
   if(g.sys==='unsorted'){toast('Pick which system this one is for');return details(g)}
-  if(g.owned){api('open',{path:g.path});return toast('Opening Steam to install '+g.title)}
+  if(g.owned){api('open',{path:g.path});return toast('Opening '+sysOf(g.sys).name+' to install '+g.title)}
   const r=resolve(g);
   if(!r&&!INFO.android&&RAK.cores[g.sys])return offerRA(g);
   if(!r){toast('No emulator set up for '+sysOf(g.sys).name+' yet. Opening Settings.');return settings('emus')}
@@ -857,8 +1037,8 @@ async function launch(g){
     if(r.need&&!(await api('exists',{paths:[coreDll(r.need.ra,r.need.core)]})).r[0]){   // first game on this system: fetch its core
       toast('Getting the '+r.need.core+' core');await api('core',{kind:'core',name:r.need.core,dir:dir(r.need.ra.exe)});
     }
-    blip('launch');launchFx(g,r);await new Promise(d=>setTimeout(d,2100));   // let the disc or cartridge play before Cove gets out of the way
-    await api('launch',r.intent?{id:g.id,...r.intent}:r.uri?{id:g.id,uri:r.uri,dir:r.home,after:S.ui.after||'taskbar'}:{id:g.id,exe:r.exe,args:r.args,cwd:r.cwd,after:S.ui.after||'taskbar'});
+    blip('launch');rumble(160,.7);launchFx(g,r);await new Promise(d=>setTimeout(d,2100));   // let the disc or cartridge play before Cove gets out of the way
+    await api('launch',r.intent?{id:g.id,...r.intent}:r.uri?{id:g.id,uri:r.uri,args:r.args,dir:r.home,after:S.ui.after||'taskbar'}:{id:g.id,exe:r.exe,args:r.args,cwd:r.cwd,after:S.ui.after||'taskbar'});
     gs(g.id).last=Date.now();save();
     NOW={id:g.id,title:g.title,emu:r.name,t:Date.now()};nowUI();render();syncPresence();   // re-drawn so the running game moves to the front and takes the cursor
   }catch(e){toast('Could not launch: '+e.message)}
@@ -866,7 +1046,7 @@ async function launch(g){
 function nowUI(){
   const n=$('#now'); n.hidden=!NOW; document.title=NOW?'Cove — playing '+NOW.title:'Cove';
   if(!NOW)return; const m=Math.floor((Date.now()-NOW.t)/60000);
-  n.innerHTML=`<i></i>Now playing <b>${esc(NOW.title)}</b><span>${m<60?m+' min':Math.floor(m/60)+'h '+m%60+'m'}</span>`;
+  n.innerHTML=`<i></i><b>${esc(NOW.title)}</b><span>${m<60?m+' min':Math.floor(m/60)+'h '+m%60+'m'}</span>`;
 }
 setInterval(nowUI,20000);
 // Discord status: kept in step with what is happening, and re-sent every 30 seconds so it survives Discord restarting
@@ -886,7 +1066,7 @@ setInterval(syncPresence,30000);
 // one place that asks the helper what finished and what is still running
 async function poll(quiet){
   const r=await api('ping');
-  r.done.forEach(d=>{if(d.id)gs(d.id).time=(gs(d.id).time||0)+d.s}); if(r.done.length)save();
+  r.done.forEach(d=>{if(!d.id)return;gs(d.id).time=(gs(d.id).time||0)+d.s;if(d.s>=60){(S.log=S.log||[]).push([d.id,Date.now()-d.s*1000,d.s,S.user]);if(S.log.length>4000)S.log.splice(0,S.log.length-4000)}}); if(r.done.length)save();
   // the game counts as closed once the helper no longer lists it (older helper: once nothing is running)
   if(NOW&&Date.now()-NOW.t>6000&&(r.ids?!r.ids.includes(NOW.id):!r.running)){NOW=null;nowUI();if(!quiet)render(true);syncPresence()}
   return r;
@@ -900,19 +1080,19 @@ addEventListener('pagehide',()=>navigator.sendBeacon('/api/quit?t='+T));
 
 /* ---------- main view ---------- */
 const STYLES=[['frost','Frosted','Glass panels over soft light'],['art','Full art','The selected game fills the screen'],['flat','Flat','Solid colour, no glow']];
-const LAYOUTS=[['shelf','Shelf','One row of large covers'],['ds','Home Menu','3DS style: an icon grid you zoom in and out, with folders and empty slots'],['grid','Grid','Big covers with titles, grouped by system'],['list','List','Cover on the left, rows on the right']];
-const THEMES=[['frost','Frost','#CCFF00','#0b0d08'],['aurora','Aurora','#b9a2ff','#090818'],['joy','Joy','#ff4554','#0f0f13'],['midnight','Midnight','#ffd166','#050a1c'],['mint','Mint','#5eead4','#03110f'],['sunset','Sunset','#ffb347','#160910'],['mono','Mono','#ffffff','#111'],['neon','Arcade neon','#ff2bd6','#05010d'],['crt','CRT retro','#7cff6b','#060b06'],['dark','Console dark','#4da3ff','#0c0d10'],['basicb','Basic black','#19d3c5','#2d2d2d'],
-  ['daylight','Daylight','#2563eb','#dde6f6'],['channel','Channel','#00a3e0','#eef4f8'],['pocket','Pocket','#f26b1d','#f5ede2'],['sakura','Sakura','#e2457f','#fbeaf1'],['paper','Paper light','#d9480f','#f4f1ea'],['basicw','Basic white','#0ab9e6','#ebebeb']];
-const LIGHT=['daylight','channel','pocket','sakura','paper','basicw'];
+const LAYOUTS=[['stage','Stage','The game fills the screen, your library in rows below'],['shelf','Shelf','One row of large covers'],['ds','Home Menu','3DS style: an icon grid you zoom in and out, with folders and empty slots'],['grid','Grid','Big covers with titles, grouped by system'],['bento','Bento','A wall of mixed tile sizes, each one yours to set'],['list','List','Cover on the left, rows on the right']];
+const THEMES=[['frost','Frost','#CCFF00','#0b0d08'],['aurora','Aurora','#b9a2ff','#090818'],['joy','Joy','#ff4554','#0f0f13'],['midnight','Midnight','#ffd166','#050a1c'],['mint','Mint','#5eead4','#03110f'],['sunset','Sunset','#ffb347','#160910'],['mono','Mono','#ffffff','#111'],['neon','Arcade neon','#ff2bd6','#05010d'],['crt','CRT retro','#7cff6b','#060b06'],['dark','Console dark','#4da3ff','#0c0d10'],['obsidian','Obsidian','#e8e6e1','#000000'],['ember','Ember','#ff7a1a','#0d0604'],['tide','Tide','#36d6ff','#02131f'],['grape','Grape','#d9a7ff','#140822'],['basicb','Basic black','#19d3c5','#2d2d2d'],
+  ['daylight','Daylight','#2563eb','#dde6f6'],['glacier','Glacier','#0b7d6e','#e6eff0'],['channel','Channel','#00a3e0','#eef4f8'],['pocket','Pocket','#f26b1d','#f5ede2'],['sakura','Sakura','#e2457f','#fbeaf1'],['paper','Paper light','#d9480f','#f4f1ea'],['basicw','Basic white','#0ab9e6','#ebebeb']];
+const LIGHT=['daylight','glacier','channel','pocket','sakura','paper','basicw'];
 const sws=(cur,act)=>[['Dark',x=>!LIGHT.includes(x[0])],['Light',x=>LIGHT.includes(x[0])],['Custom',x=>x[0].startsWith('c:')]].map(([h,f])=>{const l=THEMES.concat((S.themes||[]).map(t=>['c:'+t.id,t.name,t.acc,t.bg])).filter(x=>!x[0].startsWith('c:')===(h!=='Custom')).filter(f);return l.length?`<h4>${h}</h4><div class="sws">${l.map(x=>`<button class="sw ${x[0]===cur?'on':''}" data-act="${act}" data-arg="${x[0]}" style="--a:${x[2]};--b:${x[3]}"><i></i><span>${x[1]}</span></button>`).join('')}</div>`:''}).join('');
 const seg=(list,cur,act)=>`<div class="seg">${list.map(x=>`<button class="${x[0]===cur?'on':''}" data-act="${act}" data-arg="${x[0]}">${x[1]}</button>`).join('')}</div>`;
-const LKEYS=['cap','walls','theme','style','view','size','sp','info','names','rows','corners','fit','accent','wall','group','sort','pack','motion','show'];
+const LKEYS=[...['rad','gap','fx','bgd','bgb','wash','live','uiz','tone','logos','font','head','dock','tabs','tabOrd','tabOff','rails','railOrd','noclock','noquick','nocount','nohints','nosearch','news','css'],'cap','walls','theme','style','view','size','sp','info','names','rows','corners','fit','accent','wall','group','sort','pack','motion','show'];
 function saveLayout(i){const L=S.layouts=S.layouts||[];L[i]={name:L[i]?.name||'Layout '+(i+1),ui:Object.fromEntries(LKEYS.filter(k=>S.ui[k]!==undefined).map(k=>[k,S.ui[k]])),order:S.order?[...S.order]:null,at:Date.now()};save()}
 function loadLayout(i){const l=(S.layouts||[])[i];if(!l)return;const rest=Object.fromEntries(Object.entries(S.ui).filter(([k])=>!LKEYS.includes(k)));S.ui={...structuredClone(DEF.ui),...rest,...l.ui};if(l.order)S.order=[...l.order];look();save();render()}
 const ICON={settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',layout:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   theme:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>',add:'<path d="M12 5v14M5 12h14"/>',user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',pad:'<path d="M7.5 8h9a4.5 4.5 0 0 1 4.5 4.5V15a2.4 2.4 0 0 1-4.5 1.2L15.6 15H8.4l-.9 1.2A2.4 2.4 0 0 1 3 15v-2.5A4.5 4.5 0 0 1 7.5 8z"/><path d="M8 10.6v2.4M6.8 11.8h2.4"/>',sort:'<path d="M7 5v14M4 16l3 3 3-3M14 7h6M14 12h4M14 17h2"/>',random:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r=".8" fill="currentColor"/><circle cx="15" cy="15" r=".8" fill="currentColor"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>'};
 $('#quick').innerHTML=[['settings','Settings'],['layout','Change layout'],['sort','Sort games'],['theme','Change theme'],['random','Surprise me'],['add','Add games'],['user','Players']].map(q=>`<button class="glass" data-q="${q[0]}" title="${q[1]}" tabindex="-1"><svg viewBox="0 0 24 24">${ICON[q[0]]}</svg></button>`).join('');
-const KIND={handheld:['gb','gbc','gba','nds','n3ds','psp','gamegear'],hybrid:['switch','switch2'],cart:['nes','snes','n64','genesis','mastersystem'],arcade:['arcade'],pc:['pc','steam','epic','gog'],all:['all'],fav:['fav'],recent:['recent'],unsorted:['unsorted']};
+const KIND={handheld:['gb','gbc','gba','nds','n3ds','psp','gamegear'],hybrid:['switch','switch2'],cart:['nes','snes','n64','genesis','mastersystem'],arcade:['arcade'],pc:['pc',...STORES],all:['all'],fav:['fav'],recent:['recent'],unsorted:['unsorted']};
 const FONTS={Roboto:'400;700;900',Inter:'400;700;900',Poppins:'400;700;900',Montserrat:'400;700;900',Nunito:'400;700;900','DM Sans':'400;700;900',Outfit:'400;700;900',Sora:'400;700;800',Manrope:'400;700;800','Space Grotesk':'400;700',Lexend:'400;700;900',Rubik:'400;700;900',Fredoka:'400;700','Baloo 2':'400;700;800',
   'Playfair Display':'400;700;900','Bebas Neue':'400','Archivo Black':'400',Orbitron:'400;700;900',Audiowide:'400',Righteous:'400',Bungee:'400','Press Start 2P':'400',VT323:'400',Silkscreen:'400;700','Pixelify Sans':'400;700','JetBrains Mono':'400;700;800'};
 // any Google Fonts family, loaded the first time a theme uses it
@@ -932,7 +1112,7 @@ const GLYPH={handheld:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><rect 
 const colOf=id=>(S.cols||[]).find(c=>'c:'+c.id===id);
 const colMatch=(c,g)=>{const r=c.rules||{}, o=gs(g.id);
   return (!r.sys?.length||r.sys.includes(g.sys))&&(!r.cat||cats(g).some(x=>x.toLowerCase().includes(r.cat.toLowerCase())))
-    &&(r.state!=='installed'||!g.owned)&&(r.state!=='unplayed'||!o.last)&&(r.state!=='played'||o.last)&&(r.state!=='pinned'||o.fav)
+    &&(r.state!=='installed'||!g.owned)&&(r.state!=='unplayed'||!o.last)&&(r.state!=='played'||o.last)&&(r.state!=='pinned'||o.fav)&&(!['backlog','playing','done','dropped'].includes(r.state)||o.st===r.state)
     &&(r.state!=='recent'||o.last>Date.now()-30*864e5)&&(!r.text||g.title.toLowerCase().includes(r.text.toLowerCase()))};
 function colEdit(c){
   const fresh=!c; if(fresh){c={id:uid(),name:'New collection',rules:{}};(S.cols=S.cols||[]).push(c)}
@@ -942,7 +1122,7 @@ function colEdit(c){
     <div class="row"><label>Systems</label><div class="chips">${systems().concat(UNSORTED).filter(x=>GAMES.some(g=>g.sys===x.id)).map(x=>`<label class="sm"><input type="checkbox" data-set="sys" data-arg="${x.id}" ${r.sys?.includes(x.id)?'checked':''}>${esc(x.label||x.name)}</label>`).join('')}</div></div>
     <div class="row"><label>Category has</label><input class="w" type="text" data-set="cat" value="${esc(r.cat||'')}" placeholder="e.g. RPG"></div>
     <div class="row"><label>Name has</label><input class="w" type="text" data-set="text" value="${esc(r.text||'')}" placeholder="e.g. Mario"></div>
-    <div class="row"><label>Only</label><select data-set="state">${[['','Any game'],['installed','Installed'],['unplayed','Never played'],['played','Played'],['recent','Played in the last 30 days'],['pinned','Favourites']].map(x=>opt(x[0],x[1],r.state||'')).join('')}</select></div>
+    <div class="row"><label>Only</label><select data-set="state">${[['','Any game'],['installed','Installed'],['unplayed','Never played'],['played','Played'],['recent','Played in the last 30 days'],['pinned','Favourites'],...STATES.slice(1)].map(x=>opt(x[0],x[1],r.state||'')).join('')}</select></div>
     <p class="dim" id="colN">${n()} games match</p>`,
     `<button class="btn bad" data-act="del">Delete collection</button><button class="btn pri" data-act="x">Done</button>`);
   if(fresh){$('#layer input').focus();$('#layer input').select()}
@@ -959,15 +1139,16 @@ const glyph=id=>id.startsWith('c:')?'<path d="M4 6h16M4 12h10M4 18h6"/><circle c
 // drop <system id>.png into Library\Art\systems (gba.png, switch2.png ...) and it replaces the name everywhere
 const groupBy=()=>S.ui.sort==='custom'||tab!=='all'||INF?'none':S.ui.group||'console';   // your own arrangement is never regrouped
 const ord=g=>{const i=(S.order||[]).indexOf(g.id);return i<0?1e9:i};
-const SORTS=[['custom','My order','Drag covers to arrange them'],['console','By console','Grouped by system, A to Z inside each'],['az','A to Z',''],['za','Z to A',''],['new','Newest first','By release year'],['old','Oldest first','By release year'],['recent','Recently played',''],['most','Most played','']];
+const SORTS=[['custom','My order','Drag covers to arrange them'],['console','By console','Grouped by system, A to Z inside each'],['az','A to Z',''],['za','Z to A',''],['new','Newest first','By release year'],['old','Oldest first','By release year'],['recent','Recently played',''],['most','Most played',''],['rate','Highest rated','']];
 const FLOOK={folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.8z"/>',heart:'<path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',bolt:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/>',stack:'<path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/>'};
 let INF=null;   // the folder that is open, if any
 const fById=id=>(S.folders||[]).find(f=>f.id===id);
 const mark=(id,label)=>ART['systems/'+id]?`<img class="lg" alt="${esc(label)}" src="/file?t=${T}&p=${encodeURIComponent(ART['systems/'+id])}">`:`<svg class="ic" viewBox="0 0 24 24">${glyph(id)}</svg><span>${esc(label)}</span>`;
 // little pictures of each layout for the layout menu
-const LAYPIC={shelf:'<rect x="1" y="6" width="7" height="10" rx="1.5" opacity=".5"/><rect x="10" y="3" width="12" height="16" rx="2"/><rect x="24" y="6" width="7" height="10" rx="1.5" opacity=".5"/>',
+const LAYPIC={stage:'<rect x="1" y="1" width="30" height="20" rx="2" opacity=".28"/><rect x="3" y="6" width="11" height="3" rx="1"/><rect x="3" y="13" width="5" height="6" rx="1"/><rect x="9.5" y="13" width="5" height="6" rx="1" opacity=".7"/><rect x="16" y="13" width="5" height="6" rx="1" opacity=".7"/><rect x="22.5" y="13" width="5" height="6" rx="1" opacity=".7"/>',
+  bento:'<rect x="1" y="1" width="14" height="13" rx="2"/><rect x="16.5" y="1" width="6.5" height="6" rx="1.3" opacity=".7"/><rect x="24.5" y="1" width="6.5" height="13" rx="1.3" opacity=".7"/><rect x="16.5" y="8.5" width="6.5" height="5.5" rx="1.3" opacity=".7"/><rect x="1" y="15.5" width="6.3" height="5.5" rx="1.3" opacity=".7"/><rect x="8.7" y="15.5" width="14.3" height="5.5" rx="1.3" opacity=".7"/><rect x="24.5" y="15.5" width="6.5" height="5.5" rx="1.3" opacity=".7"/>',
+  shelf:'<rect x="1" y="6" width="7" height="10" rx="1.5" opacity=".5"/><rect x="10" y="3" width="12" height="16" rx="2"/><rect x="24" y="6" width="7" height="10" rx="1.5" opacity=".5"/>',
   ds:'<rect x="1" y="1" width="30" height="7" rx="2"/>'+[0,1,2].map(r=>[0,1,2,3,4,5].map(c=>`<rect x="${1+c*5.1}" y="${10+r*4}" width="4" height="3.2" rx=".8" opacity=".6"/>`).join('')).join(''),
-  home:'<rect x="1" y="1" width="30" height="8" rx="2"/><rect x="1" y="11" width="6" height="4.5" rx="1"/><rect x="9" y="11" width="6" height="4.5" rx="1"/><rect x="17" y="11" width="6" height="4.5" rx="1"/><rect x="25" y="11" width="6" height="4.5" rx="1"/><rect x="1" y="16.5" width="6" height="4.5" rx="1"/><rect x="9" y="16.5" width="6" height="4.5" rx="1"/><rect x="17" y="16.5" width="6" height="4.5" rx="1"/><rect x="25" y="16.5" width="6" height="4.5" rx="1"/>',
   grid:'<rect x="1" y="1" width="8.5" height="9" rx="1.5"/><rect x="11.75" y="1" width="8.5" height="9" rx="1.5"/><rect x="22.5" y="1" width="8.5" height="9" rx="1.5"/><rect x="1" y="12" width="8.5" height="9" rx="1.5"/><rect x="11.75" y="12" width="8.5" height="9" rx="1.5"/><rect x="22.5" y="12" width="8.5" height="9" rx="1.5"/>',
   list:'<rect x="1" y="1" width="11" height="20" rx="2"/><rect x="14" y="1" width="17" height="5" rx="1.5"/><rect x="14" y="8.5" width="17" height="5" rx="1.5"/><rect x="14" y="16" width="17" height="5" rx="1.5"/>'};
 const ago=t=>{if(!t)return 'Never played';const d=Math.floor((Date.now()-t)/864e5);return 'Last played '+(d<1?'today':d<2?'yesterday':d+' days ago')};
@@ -976,7 +1157,7 @@ const artOk=i=>{const a=i.parentNode;if(!a)return;a.classList.add('has')};
 // width / height of the front of each console's retail case (North American releases). Keep cases, jewel cases and game-card cases are measured sizes;
 // the cardboard-box systems (SNES, N64, NES, Game Boy, Sega) are the commonly quoted sizes and have not been measured
 const AR={switch:.612,switch2:.612,wiiu:.711,wii:.711,gc:.711,n3ds:.904,nds:.904,gba:1,gbc:1,gb:1,n64:1.4,snes:1.4,nes:.719,
-  ps3:.787,ps2:.711,psx:1,psp:.589,xbox360:.711,xbox:.711,dreamcast:1,saturn:.67,genesis:.72,mastersystem:.714,gamegear:.72,arcade:.75,pc:.667,steam:.667,epic:.75,gog:.667};
+  ps3:.787,ps2:.711,psx:1,psp:.589,xbox360:.711,xbox:.711,dreamcast:1,saturn:.67,genesis:.72,mastersystem:.714,gamegear:.72,arcade:.75,pc:.667,steam:.667,epic:.75,gog:.667,xboxpc:.667,ea:.667,ubisoft:.667,battlenet:.667,riot:.667};
 // what each console's games came on, in real millimetres: disc diameter, or cartridge [width, height, shell colour, label box in % of the shell (left, top, width, height), corner rounding]
 const MEDIA={wiiu:120,wii:120,gc:80,ps3:120,ps2:120,psx:120,xbox:120,xbox360:120,dreamcast:120,saturn:120,pc:120,
   switch:[21.4,31,'#3a3a40',[9,7,82,74],'7%/5%'],switch2:[21.4,31,'#b3202a',[9,7,82,74],'7%/5%'],
@@ -992,7 +1173,7 @@ function media(g){
   const [w,h,col,l,rad]=m, big=Math.max(w,h), px=`calc(min(36vh,320px)*${(.62+.38*big/136)*w/big})`;   // small game cards are shown larger than life so the label can be read
   return `<div class="media"><div class="cart" style="--w:${px};--r:${w/h};--col:${col};--rad:${rad}"><b style="left:${l[0]}%;top:${l[1]}%;width:${l[2]}%;height:${l[3]}%;background-image:url('${esc(u)}')${g.sys==='psp'?';border-radius:50%':''}"></b></div></div>`;
 }
-const cover=g=>{const u=artUrl(g),h=hue(g.title);return `style="--ar:${AR[g.sys]||1};background:linear-gradient(140deg,hsl(${h} 70% 46%),hsl(${(h+60)%360} 65% 22%));--img:${u?`url('${esc(u)}')`:'none'}"><span class="ph">${esc(g.title[0].toUpperCase())}</span>${u?`<img loading="lazy" data-id="${esc(g.id)}" alt="" src="${esc(u)}" onload="artOk(this)" onerror="artFail(this)">`:''}`};
+const cover=(g,wide)=>{const u=wide||artUrl(g),h=hue(g.title);return `style="--ar:${AR[g.sys]||1};background:linear-gradient(140deg,hsl(${h} 70% 46%),hsl(${(h+60)%360} 65% 22%));--img:${u?`url('${esc(u)}')`:'none'}"><span class="ph">${esc(g.title[0].toUpperCase())}</span>${u?`<img loading="lazy" data-id="${esc(g.id)}" alt="" src="${esc(u)}" onload="artOk(this)" onerror="artFail(this)">`:''}`};
 function visible(){
   const q=$('#q').value.trim().toLowerCase();
   let l=GAMES.filter(g=>tab.startsWith('c:')?colOf(tab)&&colMatch(colOf(tab),g):tab==='all'||tab==='recent'?true:tab==='fav'?gs(g.id).fav:g.sys===tab);
@@ -1000,7 +1181,7 @@ function visible(){
   if(tab==='recent')l=l.filter(g=>gs(g.id).last).sort((a,b)=>gs(b.id).last-gs(a.id).last).slice(0,40);
   l=q?l.filter(g=>(g.title+' '+cats(g).join(' ')).toLowerCase().includes(q)):l;   // search matches categories too
   const so=S.ui.sort||'console', y=g=>+S.meta[artKey(g)]?.y||0, o=g=>gs(g.id);
-  if(tab!=='recent'&&so!=='console')l=[...l].sort({az:(a,b)=>a.title.localeCompare(b.title),za:(a,b)=>b.title.localeCompare(a.title),new:(a,b)=>y(b)-y(a),old:(a,b)=>(y(a)||9999)-(y(b)||9999),recent:(a,b)=>(o(b).last||0)-(o(a).last||0),most:(a,b)=>(o(b).time||0)-(o(a).time||0),custom:(a,b)=>ord(a)-ord(b)}[so]);
+  if(tab!=='recent'&&so!=='console')l=[...l].sort({az:(a,b)=>a.title.localeCompare(b.title),za:(a,b)=>b.title.localeCompare(a.title),new:(a,b)=>y(b)-y(a),old:(a,b)=>(y(a)||9999)-(y(b)||9999),recent:(a,b)=>(o(b).last||0)-(o(a).last||0),most:(a,b)=>(o(b).time||0)-(o(a).time||0),rate:(a,b)=>(o(b).rate||0)-(o(a).rate||0),custom:(a,b)=>ord(a)-ord(b)}[so]);
   const grp=groupBy();
   if(grp==='category'){const c=g=>cats(g)[0]||'\uffff';l=[...l].sort((a,b)=>c(a).localeCompare(c(b)))}   // stable: keeps the chosen order inside each category
   else if(grp==='console'&&so!=='console'){const ix=Object.fromEntries(systems().concat(UNSORTED).map((x,i)=>[x.id,i]));l=[...l].sort((a,b)=>ix[a.sys]-ix[b.sys])}
@@ -1018,13 +1199,15 @@ function visible(){
   return l;
 }
 // Home Menu pages: a page is as many whole columns as fit, the dots show which one you're on
-const pageW=()=>{if(S.ui.view!=='ds'||FULL)return 0;const m=$('main');if(!$('#grid .tile'))return 0;const w=parseFloat(getComputedStyle($('#grid')).gridAutoColumns)+14;return Math.max(1,Math.floor((m.clientWidth-30)/w))*w};
+const dsGap=()=>parseFloat(getComputedStyle($('#grid')).columnGap)||14;
+const pageW=()=>{if(S.ui.view!=='ds'||FULL)return 0;const m=$('main');if(!$('#grid .tile'))return 0;const w=parseFloat(getComputedStyle($('#grid')).gridAutoColumns)+dsGap();return Math.max(1,Math.floor((m.clientWidth-30)/w))*w};
+let RSZ;
 function dots(){
-  const m=$('main'), w=pageW(), G=$('#grid'), cw=parseFloat(getComputedStyle(G).gridAutoColumns)+14, per=w?Math.round(w/cw)*(S.ui.rows||3):0;
+  const m=$('main'), w=pageW(), G=$('#grid'), cw=parseFloat(getComputedStyle(G).gridAutoColumns)+dsGap(), per=w?Math.round(w/cw)*(S.ui.rows||3):0;
   const real=G.querySelectorAll('.tile:not(.slot)').length, n=w?Math.max(1,Math.ceil(real/per)):0, want=w?n*per-real:0, have=G.querySelectorAll('.tile.slot');
   if(have.length!==want){have.forEach(x=>x.remove());G.insertAdjacentHTML('beforeend','<div class="tile slot"><div class="art"></div></div>'.repeat(want))}   // like the 3DS, every page is a full board of slots
   G.style.minWidth=n>1?((n-1)*w+m.clientWidth)+'px':'';   // pad the last page so every page lines up
-  const pl=w?Math.max(22,(m.clientWidth-w+14)/2):0; G.style.paddingLeft=w?pl+'px':''; m.style.setProperty('--pl',pl+'px'); m.style.setProperty('--pw',w?w+'px':'100vw');   // each page sits centred, nothing of the next one shows
+  const pl=w?Math.max(22,(m.clientWidth-w+dsGap())/2):0; G.style.paddingLeft=w?pl+'px':''; m.style.setProperty('--pl',pl+'px'); m.style.setProperty('--pw',w?w+'px':'100vw');   // each page sits centred, nothing of the next one shows
   const end=m.scrollLeft>=m.scrollWidth-m.clientWidth-2, cur=w?(end?n-1:Math.round(m.scrollLeft/w)):0;
   $('#dots').innerHTML=n>1?Array.from({length:n},(_,i)=>`<i class="${i===cur?'on':''}" data-p="${i}"></i>`).join(''):'';
 }
@@ -1032,59 +1215,78 @@ $('main').addEventListener('scroll',()=>requestAnimationFrame(dots),{passive:tru
 $('main').addEventListener('scrollend',()=>{const m=$('main'),w=pageW();if(w&&!glides.has(m)&&m.scrollLeft%w&&m.scrollLeft<m.scrollWidth-m.clientWidth-2)glide(m,Math.round(m.scrollLeft/w)*w,0)});   // a trackpad swipe settles on a page
 $('main').addEventListener('wheel',e=>{const w=pageW();if(!w||e.ctrlKey||!e.deltaY)return;e.preventDefault();const m=$('main');if(m.dataset.flip)return;m.dataset.flip=1;setTimeout(()=>delete m.dataset.flip,350);glide(m,Math.max(0,(Math.round(m.scrollLeft/w)+Math.sign(e.deltaY))*w),0)},{passive:false});
 $('#dots').addEventListener('click',e=>{const p=e.target.dataset.p;if(p!=null){glide($('main'),p*pageW(),0);blip('move')}});
-addEventListener('resize',()=>requestAnimationFrame(dots));
+addEventListener('resize',()=>{clearTimeout(RSZ);RSZ=setTimeout(()=>{if(S){look();render(true)}},150)});
 function render(keep){
   const used=systems().concat(UNSORTED).filter(s=>GAMES.some(g=>g.sys===s.id));
-  const tabs=[['all','All'],['fav','Favourites'],['recent','Recent']].concat((S.cols||[]).map(c=>['c:'+c.id,c.name]),used.map(s=>[s.id,s.label||s.name]));
-  if(!tabs.some(t=>t[0]===tab))tab='all';
+  ALLTABS=tabList([['all',S.ui.view==='stage'?'Home':'All'],['fav','Favourites'],['recent','Recent']].concat((S.cols||[]).map(c=>['c:'+c.id,c.name]),used.map(s=>[s.id,s.label||s.name])));
+  if(!ALLTABS.some(t=>t[0]===tab))tab='all';
+  const tabs=ALLTABS.filter(t=>t[2]||t[0]===tab||t[0]==='all');
   $('#dock').innerHTML=tabs.map(t=>`<button class="${t[0]===tab?'on':''}" data-tab="${esc(t[0])}" title="${esc(t[1])}" tabindex="-1">${mark(t[0],t[1])}</button>`).join('');
   $('#dock .on')?.scrollIntoView({inline:'center',block:'nearest'});
-  const list=visible(), focusId=keep&&document.activeElement.dataset.id, heads=!INF&&tab==='all'&&!$('#q').value.trim()&&groupBy()!=='none'&&(groupBy()==='category'||used.length>1);
+  const list=visible(), focusId=keep&&document.activeElement.dataset.id, focusR=document.activeElement.closest?.('.rail')?.dataset.r, heads=!INF&&tab==='all'&&!$('#q').value.trim()&&groupBy()!=='none'&&(groupBy()==='category'||used.length>1);
   if(INF&&!fById(INF))INF=null;
   const inF=f=>GAMES.filter(g=>gs(g.id).dir===f.id), q0=$('#q').value.trim();
+  const foldT=f=>`<button class="tile fold" data-f="${f.id}" title="${esc(f.name)}" ${f.col?`style="--acc:${esc(f.col)};--tint:${[1,3,5].map(i=>parseInt(hex6(f.col).slice(i,i+2),16)).join(',')}"`:''}><span class="art" style="--ar:1">${inF(f).length?`<span class="mini">${[0,1,2,3].map(n=>{const g=inF(f)[n],u=g&&artUrl(g);return u?`<i style="background-image:url('${esc(u)}')"></i>`:g?`<i style="background:linear-gradient(140deg,hsl(${hue(g.title)} 70% 46%),hsl(${(hue(g.title)+60)%360} 65% 22%))"></i>`:'<i></i>'}).join('')}</span>`:`<svg class="ic big" viewBox="0 0 24 24">${FLOOK[f.look]||FLOOK.folder}</svg>`}</span><span class="name"><svg class="ic" viewBox="0 0 24 24">${FLOOK[f.look]||FLOOK.folder}</svg>${esc(f.name)}</span><span class="meta">${inF(f).length} game${inF(f).length===1?'':'s'}</span></button>`;
   const pre=INF?`<button class="tile fold" data-f="" title="Back"><span class="art" style="--ar:1"><svg class="ic bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span><span class="name">Back</span><span class="meta">${esc(fById(INF).name)}</span></button>`
-    :tab==='all'?(S.folders||[]).filter(f=>!q0||(f.name+' '+inF(f).map(g=>g.title).join(' ')).toLowerCase().includes(q0.toLowerCase())).map(f=>`<button class="tile fold" data-f="${f.id}" title="${esc(f.name)}" ${f.col?`style="--acc:${esc(f.col)};--tint:${[1,3,5].map(i=>parseInt(hex6(f.col).slice(i,i+2),16)).join(',')}"`:''}><span class="art" style="--ar:1">${inF(f).length?`<span class="mini">${[0,1,2,3].map(n=>{const g=inF(f)[n],u=g&&artUrl(g);return u?`<i style="background-image:url('${esc(u)}')"></i>`:g?`<i style="background:linear-gradient(140deg,hsl(${hue(g.title)} 70% 46%),hsl(${(hue(g.title)+60)%360} 65% 22%))"></i>`:'<i></i>'}).join('')}</span>`:`<svg class="ic big" viewBox="0 0 24 24">${FLOOK[f.look]||FLOOK.folder}</svg>`}</span><span class="name"><svg class="ic" viewBox="0 0 24 24">${FLOOK[f.look]||FLOOK.folder}</svg>${esc(f.name)}</span><span class="meta">${inF(f).length} game${inF(f).length===1?'':'s'}</span></button>`).join(''):'';
+    :tab==='all'?(isStage()&&!q0?[]:S.folders||[]).filter(f=>!q0||(f.name+' '+inF(f).map(g=>g.title).join(' ')).toLowerCase().includes(q0.toLowerCase())).map(foldT).join(''):'';
   const nG=list.filter(g=>!g.gap).length; $('#count').textContent=nG+(nG===1?' game':' games');
   let last='';
   $('#grid').classList.toggle('still',!!keep);
   const backT=FULL&&!INF?`<button class="tile fold" data-back="1" title="Back to the shelf"><span class="art" style="--ar:1"><svg class="ic bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span><span class="name">Back to shelf</span><span class="meta">${GAMES.length} games</span></button>`:'';
-  $('#grid').innerHTML=backT+pre+list.map((g,i)=>{
+  const bento=S.ui.view==='bento'&&!FULL, big=bento?list.find(g=>!g.gap):null, span=g=>gs(g.id).span||(g===big&&tab==='all'&&!q0?'b':gs(g.id).fav&&S.wide[artKey(g)]?'w':'t');
+  const tileT=(g,i)=>{
+    const s=sysOf(g.sys), o=gs(g.id), z=bento?span(g):'';
+    findArt(g);
+    return `<button class="tile ${NOW&&NOW.id===g.id?'playing':''} ${SEL.has(g.id)?'sel':''} ${z?'z-'+z:''}" data-id="${esc(g.id)}" title="${esc(g.title)}" style="--i:${Math.min(i,28)}">
+      <span class="art" ${cover(g,z&&z!=='t'&&S.wide[artKey(g)])}${o.fav?`<svg class="fav" viewBox="0 0 24 24">${FLOOK.star}</svg>`:''}${NOW&&NOW.id===g.id?'<span class="run">Running</span>':''}</span>${o.last||bento?'':'<span class="new"></span>'}
+      <span class="name">${esc(g.title)}</span><span class="meta">${esc(g.owned?'Not installed':s.label||s.name)}${played(o.time)?', '+played(o.time):''}</span></button>`};
+  if(bento)document.documentElement.style.setProperty('--bs',Math.max(2,Math.min(4,Math.floor($('main').clientWidth/(S.ui.size*.92+12))-1)));
+  if(isStage()){
+    const home=tab==='all'&&!INF&&!q0, R=home?rails():[];
+    document.body.classList.toggle('tall',!home);
+    if(home)$('#count').textContent=GAMES.length+(GAMES.length===1?' game':' games');
+    $('#grid').innerHTML=home?R.map(r=>railHtml(r,(r.folders?(S.folders||[]).map(foldT).join(''):r.list.map(tileT).join(''))+seeAll(r))).join('')
+      :railHtml({id:tab,name:INF?fById(INF).name:q0?'Results':(ALLTABS.find(t=>t[0]===tab)||['',''])[1],n:nG},pre+list.filter(g=>!g.gap).map(tileT).join(''),true);
+  }else $('#grid').innerHTML=backT+pre+list.map((g,i)=>{
     if(g.gap)return `<button class="tile gap" data-gap="${g.id}" tabindex="-1" title="Empty slot"><span class="art"></span><span class="name">&nbsp;</span></button>`;
     const s=sysOf(g.sys), o=gs(g.id), k=o.fav&&tab!=='fav'&&tab!=='recent'?'\u0001':groupBy()==='category'?(cats(g)[0]||'Other'):g.sys, head=heads&&k!==last?`<div class="sec">${k==='\u0001'?'Favourites':groupBy()==='category'?esc(k):esc(s.name)}</div>`:''; last=k;
-    findArt(g);
-    return `${head}<button class="tile ${NOW&&NOW.id===g.id?'playing':''} ${SEL.has(g.id)?'sel':''}" data-id="${esc(g.id)}" title="${esc(g.title)}" style="--i:${Math.min(i,28)}">
-      <span class="art" ${cover(g)}${o.fav?`<svg class="fav" viewBox="0 0 24 24">${FLOOK.star}</svg>`:''}${NOW&&NOW.id===g.id?'<span class="run">Running</span>':''}</span>${o.last?'':'<span class="new"></span>'}
-      <span class="name">${esc(g.title)}</span><span class="meta">${esc(s.label||s.name)}${played(o.time)?' &middot; '+played(o.time):''}</span></button>`}).join('');
+    return head+tileT(g,i)}).join('');
   if(MORE)$('#grid').insertAdjacentHTML('beforeend',`<button class="tile fold more" data-more="1" title="Full library"><span class="art" style="--ar:1"><svg class="ic big" viewBox="0 0 24 24">${ICON.layout}</svg><b class="mn">+${MORE}</b></span><span class="name">Full library</span><span class="meta">All ${GAMES.length} games</span></button>`);
   const chip=(g,note)=>{const u=artUrl(g);return `<button class="glass" data-n="${esc(g.id)}" tabindex="-1" title="${esc(g.title)}"><i style="${u?`background-image:url('${esc(u)}')`:`background:linear-gradient(140deg,hsl(${hue(g.title)} 70% 46%),hsl(${(hue(g.title)+60)%360} 65% 22%))`}"></i><b>${esc(g.title)}</b><small>${note}</small></button>`};
   const rec=GAMES.filter(g=>gs(g.id).last).sort((a,b)=>gs(b.id).last-gs(a.id).last).slice(0,4), fresh=GAMES.filter(g=>S.seen[g.id]>Date.now()-14*864e5&&!gs(g.id).last).sort((a,b)=>S.seen[b.id]-S.seen[a.id]).slice(0,4);
   $('#news').innerHTML=tab==='all'&&!INF&&!q0&&S.ui.news!==false?(rec.length?'<span>Jump back in</span>'+rec.map(g=>chip(g,ago(gs(g.id).last).replace('Last played ',''))).join(''):'')+(fresh.length?'<span>New</span>'+fresh.map(g=>chip(g,sysOf(g.sys).label||sysOf(g.sys).name)).join(''):''):'';
-  const em=$('#empty'); em.hidden=list.length>0||!!pre;
+  const em=$('#empty'); em.hidden=list.length>0||!!pre||isStage()&&!!$('.tile');
   if(!list.length)em.innerHTML=GAMES.length?'Nothing here yet.':'No games yet.<br>Point Cove at the folder where your games are and they show up here. Nothing gets moved.<br><br><button class="btn pri xl" data-act="addgames">Add a games folder</button>';
-  const t=focusId&&tiles().find(x=>x.dataset.id===focusId);
+  const t=focusId&&(focusR&&tiles().find(x=>x.dataset.id===focusId&&x.closest('.rail')?.dataset.r===focusR)||tiles().find(x=>x.dataset.id===focusId));
   if(document.activeElement!==$('#q'))(t||$('.tile'))?.focus({preventScroll:!!keep});   // typing in search keeps the cursor in the box
-  else hero(list[0]||null);
-  if(!list.length&&document.activeElement!==$('#q'))hero(null);
+  else hero(list.find(g=>!g.gap)||null);
+  if(!list.length&&!$('.tile')&&document.activeElement!==$('#q'))hero(null);
   requestAnimationFrame(dots);
 }
 const game=el=>GAMES.find(g=>g.id===el?.dataset?.id);
 const tiles=()=>[...document.querySelectorAll('.tile:not(.slot)')];
 const wallFor=()=>(S.ui.walls||{})[INF?'f:'+INF:tab]||S.ui.wall;   // each tab and folder can have its own background
+let HERO=null, LAZY;
+$('#hero').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});   // the buttons never take the cursor off the game
+$('#hero').addEventListener('click',e=>{const a=e.target.closest('[data-h]')?.dataset.h;if(!a||!HERO)return;a==='go'?start(HERO):a==='opts'?details(HERO):fav(HERO)});
 function hero(g){
   const h=$('#hero'); h.classList.toggle('none',!g);
-  if(!g){if(!wallFor())for(const b of [$('#bg'),$('#bgart')]){b.dataset.img='';b.classList.add('swap')}return}   // a folder or Back has no art of its own: fade the last game's out
+  if(!g){HERO=null;if(!wallFor())for(const b of [$('#bg'),$('#bgart')]){b.dataset.img='';b.classList.add('swap')}return}   // a folder or Back has no art of its own: fade the last game's out
   const o=gs(g.id), s=sysOf(g.sys), r=resolve(g), u=artUrl(g);
-  h.innerHTML=`<div class="cover" ${cover(g)}</div><div class="info">${ART['systems/'+g.sys]?`<img class="lg big" alt="" src="/file?t=${T}&p=${encodeURIComponent(ART['systems/'+g.sys])}">`:`<span class="chip" style="--h:${hue(g.sys)}">${esc(s.name)}</span>`}${S.meta[artKey(g)]?.y?` <span class="chip yr">${S.meta[artKey(g)].y}</span>`:''}${cats(g).slice(0,2).map(c=>` <span class="chip yr">${esc(c)}</span>`).join('')}<h1>${esc(g.title)}</h1>
-    <p>${esc([played(o.time)&&'Played '+played(o.time),ago(o.last),r?r.name:g.sys==='unsorted'?'Pick a system to play':'No emulator set up yet'].filter(Boolean).join('   ·   '))}</p>
-    ${S.meta[artKey(g)]?.d?`<p class="about">${esc(S.meta[artKey(g)].d)}</p>`:''}
-    <div class="cta"><span><b class="gl"><span class="gx">A</span><span class="gp"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="gn">B</span></b>Start</span><span><b class="gl"><span class="gx">Y</span><span class="gp"><svg viewBox="0 0 24 24"><path d="M12 5l8 14H4z"/></svg></span><span class="gn">X</span></b>Options</span>${o.fav?'<span class="pinned"><svg class="ic" viewBox="0 0 24 24">'+FLOOK.star+'</svg>Favourite</span>':''}</div></div>`;
+  const M=S.meta[artKey(g)]||{}, lg=S.ui.view==='stage'&&S.ui.logos!==false&&S.logo[artKey(g)], gl=(a,p,n)=>`<b class="gl"><span class="gx">${a}</span><span class="gp"><svg viewBox="0 0 24 24">${p}</svg></span><span class="gn">${n}</span></b>`;
+  HERO=g; clearTimeout(LAZY); LAZY=setTimeout(()=>{if(S.ui.view==='stage'&&S.ui.logos!==false)findLogo(g);if(S.ui.tone)tone(g)},380); if(S.ui.tone)applyTone(g);
+  h.innerHTML=`<div class="cover" ${cover(g)}</div><div class="info">${lg?`<img class="logo" alt="${esc(g.title)}" src="${esc(lg)}" onload="this.parentNode.classList.add('lgok')" onerror="this.remove()">`:''}<h1>${esc(g.title)}</h1>
+    <div class="ml">${ART['systems/'+g.sys]?`<img class="lg" alt="${esc(s.name)}" src="/file?t=${T}&p=${encodeURIComponent(ART['systems/'+g.sys])}">`:`<b>${svg(glyph(g.sys))}${esc(s.name)}</b>`}${M.y?`<span>${esc(M.y)}</span>`:''}${cats(g).slice(0,2).map(c=>`<span>${esc(c)}</span>`).join('')}${o.st?`<span>${stName(o.st)}</span>`:''}${starRow(o.rate)}</div>
+    <p style="margin-top:5px">${esc(played(o.time)?played(o.time)+' played. '+(o.last?ago(o.last):''):o.last?ago(o.last):g.owned?'In your library, not installed':'Never played')}${r||g.owned?'':esc(g.sys==='unsorted'?'. Pick a system to play':'. No emulator set up yet')}</p>
+    ${M.d?`<p class="about">${esc(M.d)}</p>`:''}
+    <div class="cta"><button class="go" tabindex="-1" data-h="go">${gl('A','<path d="M6 6l12 12M18 6L6 18"/>','B')}${svg(g.owned?PIC.get:PIC.play)}${g.owned?'Install':NOW&&NOW.id===g.id?'Return':'Play'}</button><button tabindex="-1" data-h="opts">${gl('Y','<path d="M12 5l8 14H4z"/>','X')}Options</button><button tabindex="-1" class="${o.fav?'on':''}" data-h="fav" title="Favourite">${gl('X','<path d="M6 6h12v12H6z"/>','Y')}${svg(FLOOK.star)}</button></div></div>`;
   h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
   if(window.CoveNative)try{CoveNative.call('second',JSON.stringify({title:g.title,sys:s.name,year:S.meta[artKey(g)]?.y||'',about:S.meta[artKey(g)]?.d||'',img:/^https:/.test(u)?u:u?'https://cove.local'+u:'',acc:getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()}))}catch{}
   const bg=$('#bg'), img=wallFor()?`url("/file?t=${T}&p=${encodeURIComponent(wallFor())}")`:u?`url("${u}")`:'';
   $('#hero').style.setProperty('--wide',S.wide[artKey(g)]?`url("${S.wide[artKey(g)]}")`:'none');
-  const wide=S.wide[artKey(g)], sharp=$('#bgart'), big=wallFor()?img:wide?`url("${wide}")`:img;
+  const wide=S.wide[artKey(g)], sharp=$('#bgart'), vid=/\.(mp4|webm)$/i.test(wallFor()||''), big=vid?'none':wallFor()?img:wide?`url("${wide}")`:img;
   if(bg.dataset.img!==img){bg.dataset.img=img;bg.classList.add('swap');setTimeout(()=>{if(bg.dataset.img!==img)return;bg.style.backgroundImage=img;bg.classList.remove('swap')},240)}
-  if(sharp.dataset.img!==big){sharp.dataset.img=big;sharp.classList.add('swap');setTimeout(()=>{if(sharp.dataset.img!==big)return;sharp.style.backgroundImage=big;sharp.classList.toggle('wide',!!(wide||wallFor()));sharp.classList.remove('swap')},240)}
+  if(sharp.dataset.img!==big){sharp.dataset.img=big;sharp.classList.add('swap');setTimeout(()=>{if(sharp.dataset.img!==big)return;sharp.style.backgroundImage=big;sharp.classList.toggle('wide',!vid&&!!(wide||wallFor()));sharp.classList.remove('swap')},240)}
 }
 // eased scrolling that can be redirected mid-flight (wheel, keys and controller all feed the same target)
 const glides=new Map();
@@ -1105,6 +1307,8 @@ function glide(el,x,y){
 }
 function goto(t){
   t.focus({preventScroll:true});
+  const R=t.closest('.rail:not(.wrap)');
+  if(R){const rr=t.parentNode, x=rr.scrollLeft+t.getBoundingClientRect().left-rr.getBoundingClientRect().left;glide(rr,x-Math.min(rr.clientWidth*.3,rr.clientWidth/2-t.offsetWidth/2),null);glide($('main'),null,R.offsetTop-$('#grid').offsetTop);R.dataset.at=[...rr.children].indexOf(t);return blip('move')}   // Stage: the row slides under the cursor
   const m=$('main'), a=m.getBoundingClientRect(), b=t.getBoundingClientRect();
   if(pageW()){const w=pageW();glide(m,Math.max(0,Math.floor((m.scrollLeft+b.left-a.left-(parseFloat($('#grid').style.paddingLeft)||22))/w))*w,0);return blip('move')}   // Home Menu: turn to the page the game is on
   glide(m,m.scrollLeft+b.left+b.width/2-a.left-a.width/2,m.scrollTop+b.top+b.height/2-a.top-a.height/2);
@@ -1135,6 +1339,13 @@ function move(dx,dy){
   }
   if(!t.length){if(dy>0){q[0].focus();blip('move')}return}
   if(!t.includes(cur))return goto(t[0]);
+  const R=cur.closest('.rail:not(.wrap)');
+  if(R){
+    if(dx){const n=dx>0?cur.nextElementSibling:cur.previousElementSibling;return n&&goto(n)}
+    const all=[...document.querySelectorAll('.rail')], nr=all[all.indexOf(R)+dy];   // each row remembers where you were on it
+    if(nr){const k=nr.querySelector('.rr').children;return goto(k[Math.min(k.length-1,+nr.dataset.at||0)])}
+    if(dy>0){LASTT=cur;q[0].focus();blip('move')} return;
+  }
   const n=nearest(t,cur,dx,dy,!!dx)||(dx?t[t.indexOf(cur)+dx]:null);   // end of a row carries on in reading order
   if(n)goto(n); else if(dy>0){LASTT=cur;q[0].focus();blip('move')} else if(dy<0&&nw[0]){LASTT=cur;nw[0].focus();blip('move')}
 }
@@ -1144,18 +1355,18 @@ function fav(g){if(!g)return;const o=gs(g.id);o.fav=!o.fav;save();render(true);h
 function menu(kind){
   const isT=kind==='theme', isS=kind==='sort', key=isT?'theme':isS?'sort':'view', cur=S.ui[key]||(isS?'console':'');
   const b=$(`#quick [data-q=${kind}]`).getBoundingClientRect();
-  $('#layer').innerHTML=`<div class="scrim pop"><div class="glass menu" style="left:${b.left}px;bottom:${innerHeight-b.top+12}px">${isT?`<h2>Theme</h2><div class="body">${sws(cur,'set')}</div><h2>Style</h2><div class="body">${seg(STYLES,S.ui.style||'frost','sty')}</div><h2>Sounds</h2><div class="body">${seg(PACKS,S.ui.pack||'soft','pack')}</div>`
+  $('#layer').innerHTML=`<div class="scrim pop"><div class="glass menu" style="left:${Math.min(b.left,innerWidth-420)}px;bottom:${b.top?innerHeight-b.top+12:80}px;max-height:${(b.top||innerHeight)-40}px;overflow:auto">${isT?`<h2>Theme</h2><div class="body">${sws(cur,'set')}</div><h2>Style</h2><div class="body">${seg(STYLES,S.ui.style||'frost','sty')}<button class="btn" data-act="cust" style="width:100%;margin-top:12px">Customize everything</button></div>`
     :`<h2>${isS?'Sort':'Layout'}</h2><div class="body list">${
     isS?SORTS.map(x=>`<button class="item ${x[0]===cur?'on':''}" data-act="set" data-arg="${x[0]}"><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')
        :LAYOUTS.map(x=>`<button class="item ${x[0]===cur?'on':''}" data-act="set" data-arg="${x[0]}"><svg class="lp" viewBox="0 0 32 22">${LAYPIC[x[0]]}</svg><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>${
     isS?`<h2>Group by</h2><div class="body">${seg([['console','Console'],['category','Category'],['none','Nothing']],S.ui.group||'console','group')}</div><h2>Show</h2><div class="body">${seg([['all','All games'],['installed','Installed only']],S.ui.show||'all','show')}</div>`:''}`}</div></div>`;
   ($('#layer .on')||focusables()[0])?.focus();
   onChange=()=>{};
-  onAct=(a,arg)=>{const k={sty:'style',pack:'pack',show:'show',group:'group'}[a]||key;S.ui[k]=arg;if(k==='theme')delete S.ui.accent;look();save();closeModal();blip('ok');render()};
+  onAct=(a,arg)=>{if(a==='cust')return settings('look');const k={sty:'style',pack:'pack',show:'show',group:'group'}[a]||key;S.ui[k]=arg;if(k==='theme')delete S.ui.accent;look();save();closeModal();blip('ok');render()};
   blip('tab');
 }
 function surprise(){
-  const l=(!INF&&tab==='all'&&!$('#q').value.trim()?GAMES:visible()).filter(g=>g&&g.id&&!g.owned), t0=tiles();   // only games you can start right now, not owned-but-not-installed if(l.length<2)return t0[0]&&goto(t0[0]);   // on the main screen, games tucked in folders are in the draw too
+  const l=(!INF&&tab==='all'&&!$('#q').value.trim()?GAMES:visible()).filter(g=>g&&g.id&&!g.owned), t0=tiles();; if(l.length<2)return t0[0]&&goto(t0[0]);   // only installed games; on the main screen, games tucked in folders are in the draw too
   const win=l[Math.floor(Math.random()*l.length)], n=36, at=n-5, strip=Array.from({length:n},(_,i)=>i===at?win:l[Math.floor(Math.random()*l.length)]);
   const d=document.createElement('div'); d.id='gacha';
   d.innerHTML=`<div class="reel"><div class="strip">${strip.map(g=>`<div class="cover" ${cover(g).replace('loading="lazy"','')}</div>`).join('')}</div><i></i></div><h2>&nbsp;</h2>`;
@@ -1204,27 +1415,27 @@ async function preview(g){
   const side=['.sav','.srm','.dsv'].map(x=>g.path.replace(/\.[^.\\/]+$/,x)), data=emu?await dataDir(emu):'';
   let ok=[]; try{ok=(await api('exists',{paths:[g.store?g.home:g.folder||g.path,r?r.exe:'',data].concat(side)})).r}catch{}
   const sav=side.find((p,i)=>ok[3+i]), line=(cls,t,sub)=>`<div class="chk"><i class="${cls}"></i><span>${t}${sub?`<small class="dim">${esc(sub)}</small>`:''}</span></div>`;
-  modal('',`${S.wide[artKey(g)]?`<div class="pvbg" style="background-image:url('${esc(S.wide[artKey(g)])}')"></div>`:''}<div class="pv"><div class="cover" ${cover(g)}</div><div style="min-width:0;flex:1">
-      <span class="chip" style="--h:${hue(g.sys)}">${esc(s.name)}</span>${S.meta[artKey(g)]?.y?` <span class="chip yr">${S.meta[artKey(g)].y}</span>`:''}${cats(g).slice(0,2).map(c=>` <span class="chip yr">${esc(c)}</span>`).join('')}<h1>${esc(g.title)}</h1>
-      ${S.meta[artKey(g)]?.d?`<p class="dim" style="margin:-8px 0 12px">${esc(S.meta[artKey(g)].d)}</p>`:''}
-      ${NOW&&NOW.id===g.id?line('warn','Already running','Starting it again opens a second copy'):''}
-      ${g.owned?line('warn','Not installed','Starting it opens Steam to install it'):g.store?line(ok[0]?'':'bad',ok[0]?'Installed, opens in '+esc(s.name):'Install folder not found',g.home):line(ok[0]?'':'bad',ok[0]?'Game file found':'Game file is missing',g.folder||g.path)}
-      ${plain(g)?'':r?line(ok[1]?'':'bad',ok[1]?'Opens in '+esc(r.name):esc(r.name)+' could not be found',r.exe):line('bad','No emulator set up for '+esc(s.name),'Add one in Settings')}
-      ${plain(g)?'':sav?line('','Save file found',file(sav)):data&&ok[2]?line('','Save data found',data):line('warn','No save data yet','A new save is created the first time you play')}
-      ${line(o.last?'':'warn',o.last?esc(ago(o.last)+(played(o.time)?' · played '+played(o.time):'')):'Never played')}
+  const M=S.meta[artKey(g)]||{}, W=S.wide[artKey(g)], log=(S.log||[]).filter(x=>x[0]===g.id&&(!x[3]||x[3]===S.user)), added=S.seen[g.id];
+  const checks=[NOW&&NOW.id===g.id?line('warn','Already running','Starting it again opens a second copy'):'',g.owned?line('warn','Not installed','Play opens '+esc(s.name)+' to install it'):g.store?(ok[0]||!g.home?'':line('bad','Install folder not found',g.home)):ok[0]?'':line('bad','Game file is missing',g.folder||g.path),
+    plain(g)||r&&ok[1]?'':r?line('bad',esc(r.name)+' could not be found',r.exe):line('bad','No emulator set up for '+esc(s.name),'Add one in Settings')].join('');
+  modal('',`<div class="gph" style="${W?`--w:url('${esc(W)}')`:''}">${W?'':`<div class="cover" ${cover(g)}</div>`}<div style="min-width:0"><h1>${esc(g.title)}</h1><div class="ml"><b>${svg(glyph(g.sys))}${esc(s.name)}</b>${M.y?`<span>${esc(M.y)}</span>`:''}${cats(g).slice(0,3).map(c=>`<span>${esc(c)}</span>`).join('')}</div></div></div>
+    <div class="gpb"><div>${checks}${M.d?`<p>${esc(M.d)}</p>`:''}
+      <div class="row"><label>Status</label><select data-set="st">${STATES.map(x=>opt(x[0],x[1],o.st||'')).join('')}</select><span class="rate">${[1,2,3,4,5].map(n=>`<button class="${n<=(o.rate||0)?'on':''}" data-act="rate" data-arg="${n}" title="${n} of 5"><svg viewBox="0 0 24 24">${FLOOK.star}</svg></button>`).join('')}</span></div>
       ${fits.length>1?`<div class="row"><label>Launch with</label><select data-set="emu">${opt('','System default',o.emu||'')}${fits.map(e=>opt(e.id,e.name,o.emu)).join('')}</select></div>`:''}
-    </div></div>`,
-    `<button class="btn" data-act="no">Back</button><button class="btn" data-act="opts">Options</button>${r?'<button class="btn pri xl" data-act="go">Play</button>':'<button class="btn pri" data-act="emus">Set up an emulator</button>'}`);
+      <textarea rows="3" data-set="note" placeholder="Notes: where you left off, a cheat, what to do next">${esc(o.note||'')}</textarea></div>
+      <dl><dt>Played</dt><dd>${played(o.time)||'Not yet'}</dd><dt>Last played</dt><dd>${o.last?esc(ago(o.last).replace('Last played ','')):'Never'}</dd>${log.length?`<dt>Sessions</dt><dd>${log.length}</dd><dt>Longest</dt><dd>${played(Math.max(...log.map(x=>x[2])))}</dd>`:''}${added?`<dt>Added</dt><dd>${esc(new Date(added).toLocaleDateString())}</dd>`:''}<dt>Opens in</dt><dd>${esc(r?r.name:'Nothing yet')}</dd>${plain(g)?'':`<dt>Save</dt><dd title="${esc(sav?file(sav):data&&ok[2]?data:'')}">${sav?'Found':data&&ok[2]?'Data folder found':'None yet'}</dd>`}</dl></div>`,
+    `<button class="btn" data-act="no">Back</button><button class="btn" data-act="opts">Options</button><button class="btn" data-act="fav">${o.fav?'Unfavourite':'Favourite'}</button>${r?`<button class="btn pri xl" data-act="go">${g.owned?'Install':'Play'}</button>`:'<button class="btn pri" data-act="emus">Set up an emulator</button>'}`);
+  $('#layer .modal').classList.add('gp');
   $('#layer h2').remove();
-  onChange=(k,v)=>{v?o[k]=v:delete o[k];save();preview(g)};
-  onAct=a=>{if(a==='go'){closeModal();launch(g)}else if(a==='opts')details(g);else if(a==='emus')settings('emus');else closeModal()};
+  onChange=(k,v)=>{v?o[k]=v:delete o[k];save();if(k!=='note')preview(g)};
+  onAct=(a,arg)=>{if(a==='rate'){o.rate=o.rate===+arg?0:+arg;if(!o.rate)delete o.rate;save();return preview(g)}if(a==='fav'){o.fav=!o.fav;if(!o.fav)delete o.fav;save();return preview(g)}if(a==='go'){closeModal();launch(g)}else if(a==='opts')details(g);else if(a==='emus')settings('emus');else closeModal()};
 }
 function launchFx(g,r){
   const d=document.createElement('div');d.id='fx';
   d.innerHTML=`<div>${media(g)}<h2>${esc(g.title)}</h2><p>Starting in ${esc(r.name)}${r.need?' &middot; F1 or Start + Select opens its menu':''}</p><div class="bar"><i></i></div></div>`;
   document.body.append(d);setTimeout(()=>d.classList.add('out'),2300);setTimeout(()=>d.remove(),2800);
 }
-$('#grid').addEventListener('click',e=>{if(dragged)return;const mb=e.target.closest('[data-more],[data-back]');if(mb){FULL=!!mb.dataset.more;look();render();blip(FULL?'open':'back');return}const gp=e.target.closest('.tile.gap');if(gp){if(EDIT){snap();S.order=S.order.filter(i=>i!==gp.dataset.gap);save();render(true)}return}const st=e.target.closest('.tile');if(st&&game(st)&&(EDIT||e.ctrlKey||e.shiftKey)){if(!EDIT)edit(true);return pickTile(st,e.shiftKey)}if(EDIT)return;const t=e.target.closest('.tile'),g=game(t);if(g)start(g);else if(t){INF=t.dataset.f||null;render();blip(INF?'open':'back')}});
+$('#grid').addEventListener('click',e=>{if(dragged||e.target.closest('.rn'))return;const tg=e.target.closest('[data-tabgo]');if(tg){tab=tg.dataset.tabgo;render();return blip('open')}const mb=e.target.closest('[data-more],[data-back]');if(mb){FULL=!!mb.dataset.more;look();render();blip(FULL?'open':'back');return}const gp=e.target.closest('.tile.gap');if(gp){if(EDIT){snap();S.order=S.order.filter(i=>i!==gp.dataset.gap);save();render(true)}return}const st=e.target.closest('.tile');if(st&&game(st)&&(EDIT||e.ctrlKey||e.shiftKey)){if(!EDIT)edit(true);return pickTile(st,e.shiftKey)}if(EDIT)return;const t=e.target.closest('.tile'),g=game(t);if(g)start(g);else if(t){INF=t.dataset.f||null;render();blip(INF?'open':'back')}});
 const opts=t=>{const g=game(t),f=fById(t?.dataset?.f);g?details(g):f&&folderEdit(f)};   // Options for whatever tile this is: a game or a folder
 $('#grid').addEventListener('contextmenu',e=>{const t=e.target.closest('.tile');if(!t)return;e.preventDefault();opts(t)});
 // folders: drop a game on another game to start one, drop it on a folder to add it, right-click (long-press on a touch screen) the background to make one, right-click a folder to change it
@@ -1247,8 +1458,8 @@ let drag=null, ghost=null, dragged=false, EDIT=false;
 let SEL=new Set(), LASTSEL=null;
 function edit(on){
   EDIT=on; document.body.classList.toggle('edit',on); if(!on)SEL.clear();
-  if(on&&S.ui.sort!=='custom'){const now=visible().map(g=>g.id);S.order=now.concat(GAMES.map(g=>g.id).filter(i=>!now.includes(i)));S.ui.sort='custom';save()}   // start from what is on screen
-  render(true); bulkBar(); if(on)toast('Drag to arrange. Click covers to select several');
+  if(on&&S.ui.sort!=='custom'&&!isStage()){const now=visible().map(g=>g.id);S.order=now.concat(GAMES.map(g=>g.id).filter(i=>!now.includes(i)));S.ui.sort='custom';save()}   // start from what is on screen
+  render(true); bulkBar(); if(on)!isStage()&&toast('Drag to arrange. Click covers to select several');
 }
 function pickTile(t,range){   // click: one game; Shift+click: everything between this and the last one picked
   const id=t.dataset.id, ids=tiles().map(x=>x.dataset.id).filter(Boolean);
@@ -1264,10 +1475,13 @@ function bulkBar(){
     <button class="btn" data-b="pin" ${dis}>${sel.length&&sel.every(g=>gs(g.id).fav)?'Unfavourite':'Favourite'}</button>
     <select data-b="dir" ${dis}><option value="">Move to folder...</option>${(S.folders||[]).map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')}<option value="+">New folder</option><option value="-">Out of folders</option></select>
     <input type="text" data-b="cats" placeholder="Set categories" ${dis}>
-    <select data-b="sys" ${dis}><option value="">Change system...</option>${systems().filter(x=>!['steam','epic','gog'].includes(x.id)).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select>
+    <select data-b="span" ${dis}><option value="">Bento size...</option>${SPANS.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>
+    <select data-b="st" ${dis}><option value="">Status...</option>${STATES.map(x=>`<option value="${x[0]||'-'}">${x[1]}</option>`).join('')}</select>
+    <select data-b="sys" ${dis}><option value="">Change system...</option>${systems().filter(x=>!STORES.includes(x.id)).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select>
     <button class="btn" data-b="art" ${dis}>Find artwork again</button>
     <button class="btn bad" data-b="hide" ${dis}>Hide</button>`;
 }
+const SPANS=[['t','Cover'],['s','Small'],['w','Wide'],['b','Large']];
 const each=f=>{for(const id of SEL)f(gs(id),GAMES.find(g=>g.id===id))};
 $('#bulk').addEventListener('click',async e=>{
   const a=e.target.closest('[data-b]')?.dataset.b; if(!a||e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
@@ -1285,6 +1499,8 @@ $('#bulk').addEventListener('click',async e=>{
 $('#bulk').addEventListener('change',e=>{
   const a=e.target.dataset.b, v=e.target.value.trim(); if(!v&&a!=='cats')return; snap();
   if(a==='dir'){const f=v==='+'?newFolder('Untitled folder'):null;each(o=>v==='-'?delete o.dir:o.dir=f?f.id:v);toast(v==='-'?'Taken out of folders':'Moved to '+(f||fById(v)).name)}
+  if(a==='span'){each(o=>o.span=v);toast('Tile size set')}
+  if(a==='st'){each(o=>v==='-'?delete o.st:o.st=v);toast('Status set')}
   if(a==='cats'){each(o=>o.cats=v);toast('Categories set')}
   if(a==='sys'){each((o,g)=>{if(g&&!g.store){o.sys=v;g.sys=v;delete o.emu}});toast('Moved to '+sysOf(v).name)}
   save(); blip('ok'); render(true); bulkBar();
@@ -1334,7 +1550,7 @@ function moveTo(g,o,after){   // puts game g just before or after game o, switch
   if(!!gs(g.id).fav!==!!gs(o.id).fav)gs(g.id).fav=gs(o.id).fav||undefined;   // dropped among the pinned games: it becomes pinned, and the other way round
   save();blip('ok');render(true);
 }
-$('#grid').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(t&&!e.button&&(game(t)||t.dataset.f||t.dataset.gap))drag={t,x:e.clientX,y:e.clientY}});
+$('#grid').addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(t&&!e.button&&!isStage()&&(game(t)||t.dataset.f||t.dataset.gap))drag={t,x:e.clientX,y:e.clientY}});
 addEventListener('pointermove',e=>{
   if(!drag)return;
   if(!ghost){
@@ -1375,7 +1591,7 @@ document.addEventListener('contextmenu',e=>{
   focusables()[0].focus(); onChange=()=>{}; onAct=a=>{if(a==='edit'){$('#layer').innerHTML='';return edit(!EDIT)}if(a==='col'){$('#layer').innerHTML='';return colEdit()}const f=newFolder('Untitled folder');save();folderEdit(f)};
 });
 let heroT;
-$('#grid').addEventListener('focusin',e=>{clearTimeout(heroT);heroT=setTimeout(()=>hero(game(e.target)),70)});   // settle before redrawing, so fast scrolling stays light
+$('#grid').addEventListener('focusin',e=>{clearTimeout(heroT);heroT=setTimeout(()=>hero(game(e.target)),70);if(S.ui.fx==='wide'&&/v-(shelf|stage)/.test(document.body.className)){document.querySelectorAll('.art .w').forEach(x=>x.remove());const g=game(e.target),w=g&&S.wide[artKey(g)];if(w)e.target.querySelector('.art')?.insertAdjacentHTML('beforeend',`<i class="w" style="background-image:url('${esc(w)}')"></i>`)}});   // settle before redrawing, so fast scrolling stays light
 $('#grid').addEventListener('mousemove',e=>{const t=e.target.closest('.tile');if(t&&t!==document.activeElement&&!$('#layer').children.length){t.focus({preventScroll:true});blip('move')}});
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.tab;INF=null;render();blip('tab')}});
 $('#quick').addEventListener('click',async e=>{
@@ -1394,11 +1610,14 @@ for(const el of [$('main'),$('#dock')])el.addEventListener('wheel',e=>{if(e.ctrl
 $('#now').addEventListener('click',()=>{const g=NOW&&GAMES.find(x=>x.id===NOW.id);if(g)running(g)});
 $('#q').addEventListener('input',()=>render());
 $('#me').addEventListener('click',users);
+$('#pal').addEventListener('click',()=>palette());
 $('#news').addEventListener('click',e=>{const g=GAMES.find(x=>x.id===e.target.closest('button')?.dataset.n);if(g)start(g)});
 $('#brand').addEventListener('click',()=>{INF=null;$('#q').value='';tab='all';render();blip('back')});
 document.addEventListener('keydown',e=>{
   if($('#dd')&&e.key==='Escape')return $('#dd').click();
-  if($('#layer').children.length){if(e.key==='Escape')closeModal();const a={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key],el=document.activeElement;if(a&&!(el.tagName==='SELECT'||(el.tagName==='INPUT'&&el.type!=='checkbox'))){e.preventDefault();navKey(a)}return}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(S.setup)palette();return}
+  if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='u'){e.preventDefault();S.ui.cssoff=!S.ui.cssoff;look();save();return toast(S.ui.cssoff?'Your own CSS is off':'Your own CSS is on')}
+  if($('#layer').children.length){if(e.key==='Escape')closeModal();const a={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key],el=document.activeElement;if(a&&!(el.tagName==='SELECT'||el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&el.type!=='checkbox'))){e.preventDefault();navKey(a)}return}
   const typing=document.activeElement===$('#q');
   if(e.key==='Escape'){if(EDIT)return edit(false);if(FULL&&!INF){FULL=false;look();return render()}$('#q').value='';$('#q').blur();INF=null;render();return}
   if(typing){if(e.key==='ArrowDown'||e.key==='Enter'){e.preventDefault();$('.tile')?.focus()}return}
@@ -1410,12 +1629,12 @@ document.addEventListener('keydown',e=>{
   else if(k==='='||k==='+')zoom(1); else if(k==='-')zoom(-1);
   else if(k==='q')cycle(-1); else if(k==='e')cycle(1);
   else if(k==='f')fav(g); else if(k==='o'||k==='delete')opts(document.activeElement); else if(k==='s')settings();
-  else if(k==='l')menu('layout'); else if(k==='t')menu('theme'); else if(k==='r')surprise();
+  else if(k==='z'&&g&&S.ui.view==='bento'){const o=gs(g.id),n=SPANS.map(x=>x[0]);o.span=n[(n.indexOf(o.span||'t')+1)%4];save();render(true);blip('tab')} else if(k==='l')menu('layout'); else if(k==='t')menu('theme'); else if(k==='r')surprise();
 });
 // controller: works everywhere, including settings and the folder browser
 // main: d-pad/stick move, A start, X favourite, Y options, LB/RB systems, Select layout, Start settings
 // panels: up/down move between controls, left/right change a dropdown or slider, A press, B back, LB/RB switch settings tab
-const focusables=()=>[...document.querySelectorAll('#layer button,#layer select,#layer input,#layer summary')].filter(e=>e.offsetParent);
+const focusables=()=>[...document.querySelectorAll('#layer button,#layer select,#layer input,#layer textarea,#layer summary')].filter(e=>e.offsetParent);
 // a fold-away section for the settings most people never need; it remembers being open while the panel redraws
 const OPEN=new Set(), adv=(id,title,html)=>`<details class="adv" data-d="${id}" ${OPEN.has(id)?'open':''}><summary tabindex="0">${title}</summary>${html}</details>`;
 $('#layer').addEventListener('toggle',e=>{const d=e.target.dataset?.d;if(d)OPEN[e.target.open?'add':'delete'](d)},true);
@@ -1428,7 +1647,7 @@ function mgo(dx,dy){
 function madjust(d){
   const e=document.activeElement, fire=()=>e.dispatchEvent(new Event('change',{bubbles:true}));
   if(e.tagName==='SELECT'){const n=e.selectedIndex+d;if(n>=0&&n<e.options.length){e.selectedIndex=n;fire();blip('tab')}}
-  else if(e.type==='range'){e.value=+e.value+d*10;fire()}
+  else if(e.type==='range'){e.value=+e.value+d*Math.max(+e.step||1,Math.round((e.max-e.min)/20));e.dispatchEvent(new Event('input',{bubbles:true}));fire()}
   else mgo(d,0);
 }
 function mtab(d){const b=[...document.querySelectorAll('#layer .tabs .btn')], i=b.findIndex(x=>x.classList.contains('on'));b[i+d]?.click()}
@@ -1460,7 +1679,7 @@ window.navKey=k=>{
   }else{
     const m={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]}[k]; if(m)move(...m);
     if(k==='a'&&EDIT&&g){pickTile(document.activeElement,false)} else if(k==='a'){if(g)start(g);else document.activeElement.closest?.('#quick button,#news button,.fold')?.click()} if(k==='x'&&g)fav(g); if(k==='bk'&&EDIT)edit(false); else if(k==='bk'&&FULL&&!INF){FULL=false;look();render();blip('back')} else if(k==='bk'&&INF){INF=null;render();blip('back')} if(k==='y')opts(document.activeElement);
-    if(k==='lb')cycle(-1); if(k==='rb')cycle(1); if(k==='start')settings(); if(k==='sel'||k==='lt')menu('layout'); if(k==='rt')menu('theme');
+    if(k==='lb')cycle(-1); if(k==='rb')cycle(1); if(k==='start')settings(); if(k==='sel'||k==='lt')menu('layout'); if(k==='rt')menu('theme'); if(k==='s3')palette();
   }
 };
 let padPrev={},padT=0,padRep=0;
@@ -1476,8 +1695,9 @@ addEventListener('gamepadconnected',e=>toast('Controller connected: '+e.gamepad.
       // pads the browser cannot map report the d-pad as a "hat" on the last axis: 8 directions from -1 (up) clockwise to 1
       const hat=!std&&ax.length>=10?Math.round((ax[9]+1)*3.5):-1, H=(...v)=>v.includes(hat);
       const big=Math.abs(ax[0])>=Math.abs(ax[1]), sx=big?ax[0]:0, sy=big?0:ax[1];   // a stick pushed diagonally means its stronger direction
-      const cur={l:(std&&b(14))||sx<-.5||H(5,6,7),r:(std&&b(15))||sx>.5||H(1,2,3),u:(std&&b(12))||sy<-.5||H(7,0,1),d:(std&&b(13))||sy>.5||H(3,4,5),
-        a:b(std?0:1),bk:b(std?1:2),x:b(std?2:0),y:b(3),lb:b(4),rb:b(5),lt:std&&b(6),rt:std&&b(7),sel:b(8),start:b(9)};
+      if(Object.values(p.buttons).some(z=>z.pressed)&&wake()){padPrev=Object.fromEntries('a bk x y lb rb lt rt sel start l r u d s3'.split(' ').map(z=>[z,true]));padT=now}
+      const sw=S?.ui.swap&&std, cur={l:(std&&b(14))||sx<-.5||H(5,6,7),r:(std&&b(15))||sx>.5||H(1,2,3),u:(std&&b(12))||sy<-.5||H(7,0,1),d:(std&&b(13))||sy>.5||H(3,4,5),
+        a:b(std?(sw?1:0):1),bk:b(std?(sw?0:1):2),x:b(std?(sw?3:2):0),y:b(sw?2:3),s3:std&&(b(10)||b(11)),lb:b(4),rb:b(5),lt:std&&b(6),rt:std&&b(7),sel:b(8),start:b(9)};
       for(const k in cur)st[k]=st[k]||cur[k];
     }
     const hit=k=>st[k]&&(!padPrev[k]||('lrud'.includes(k)&&now-padT>(padRep?110:380)));   // hold: a pause, then steady steps
@@ -1528,7 +1748,7 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 function look(){
   if(S.ui.view==='wheel')S.ui.view='shelf';   // the Wheel layout was removed
   const u=S.ui, d=document.documentElement;
-  d.dataset.theme=u.theme; d.style.setProperty('--tile',u.size+'px'); d.style.setProperty('--r',{soft:'26px',round:'40px',sharp:'8px'}[u.corners]||'26px');
+  d.dataset.theme=u.theme; const big=Math.max(1,Math.min(1.7,innerHeight/1010)); d.style.setProperty('--tile',u.size*big+'px'); d.style.setProperty('--r',radNow()+'px');d.style.setProperty('--ar1',Math.max(0,radNow()-4)+'px');if(!LAYOUTS.some(l=>l[0]===u.view))u.view='shelf';
   CV.forEach(v=>d.style.removeProperty(v));
   u.accent?d.style.setProperty('--acc',u.accent):d.style.removeProperty('--acc');
   const ct=ctheme(), set=(k,v)=>d.style.setProperty(k,v);
@@ -1540,15 +1760,14 @@ function look(){
     if(light){set('--edge','.9');set('--shine','1');set('--shade','rgba(40,60,110,.18)');set('--field','rgba(255,255,255,.7)')}
     set('--font',`"${ct.font}","Segoe UI",system-ui,sans-serif`);set('--head',`"${ct.head||ct.font}","Segoe UI",system-ui,sans-serif`);loadFont(ct.font);loadFont(ct.head);
   }
-  const m=/^#([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(getComputedStyle(d).getPropertyValue('--acc').trim());
-  if(m){
-    const h=m[1].length===3?[...m[1]].map(x=>x+x).join(''):m[1];
-    const [r,g,b]=[0,2,4].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}), L=.2126*r+.7152*g+.0722*b;
-    d.style.setProperty('--on',(L+.05)/.05>=1.05/(L+.05)?'#0a0a0a':'#fff');
-  }
-  document.body.className='v-'+(FULL?'grid':u.view)+' m-'+u.motion+' s-'+(u.style||'frost')+(INFO&&INFO.android?' android':'')+(u.fit==='contain'?' fit-whole':u.fit==='cover'?'':' fit-box')+(ct&&ct.glow===false?' no-glow':'')+(u.sp&&u.sp!=='normal'?' sp-'+u.sp:'')+(u.info===false?' no-info':'')+(u.names===false?' no-names':'');
+  if(u.font){set('--font',`"${u.font}","Segoe UI",system-ui,sans-serif`);loadFont(u.font)} if(u.head||u.font){set('--head',`"${u.head||u.font}","Segoe UI",system-ui,sans-serif`);loadFont(u.head)}
+  set('--gap',gapNow()+'px');set('--ui',(u.uiz||100)/100*big);set('--bgb',(u.bgb||0)+'px');set('--bgd',(u.bgd||0)/100);set('--wk',(u.wash??100)/100);
+  setAcc(''); if(u.tone&&HERO)applyTone(HERO);
+  let us=$('#ucss'); if(!us){us=document.createElement('style');us.id='ucss';document.head.append(us)} us.textContent=u.css&&!u.cssoff?u.css:'';
+  document.body.className='v-'+(FULL?'grid':u.view)+' m-'+u.motion+' s-'+(u.style||'frost')+(INFO&&INFO.android?' android':'')+(u.fit==='contain'?' fit-whole':u.fit==='cover'?'':' fit-box')+(ct&&ct.glow===false?' no-glow':'')+(u.gap!=null||u.sp?' gap-set':'')+(u.info===false&&!['stage','bento'].includes(u.view)?' no-info':'')+(u.names===false?' no-names':u.names?' names':'')+(u.fit==='cover'?' fit-sq':'')+' fx-'+(u.fx||'glow')+' dk-'+(u.dock||'top')+' tb-'+(u.tabs||'both')+['clock','search','quick','count','hints'].map(k=>u['no'+k]?' no-'+k:'').join('')+(EDIT?' edit':'')+(lum(getComputedStyle(d).getPropertyValue('--bg'))>.55?' light':'');
+  placeDock();live();wallVideo();
   d.style.setProperty('--rows',u.rows||(u.view==='ds'?3:2));
-  $('#bg').style.backgroundImage=wallFor()?`url("/file?t=${T}&p=${encodeURIComponent(wallFor())}")`:'';
+  $('#bg').style.backgroundImage=wallFor()&&!/\.(mp4|webm)$/i.test(wallFor())?`url("/file?t=${T}&p=${encodeURIComponent(wallFor())}")`:'';
 }
 // button hints appear only once a controller is connected, labelled the way that controller is
 setInterval(()=>{const p=[...navigator.getGamepads()].find(p=>p&&p.connected);document.body.classList.toggle('pad',!!p);document.body.dataset.pad=!p?'':/054c|playstation|dualsense|dualshock|wireless controller/i.test(p.id)?'ps':/057e|nintendo|pro controller|joy-con/i.test(p.id)?'nin':'xbox'},1000);
@@ -1558,9 +1777,176 @@ function stat(){
   const n=window.CoveNative?0:[...navigator.getGamepads()].filter(p=>p&&p.connected).length;
   $('#stat').innerHTML=(n?`<svg class="ic" viewBox="0 0 24 24">${ICON.pad}</svg>${n>1?n:''}`:'')+(BAT?`<span class="bat" title="${Math.round(BAT.level*100)}%"><i style="width:${Math.round(BAT.level*100)}%"></i></span>${Math.round(BAT.level*100)}%`:'');
 }
-const tick=()=>{$('#time').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});stat()}; tick(); setInterval(tick,5000);
+const tick=()=>{$('#time').textContent=clock();stat()}; tick(); setInterval(tick,5000);
 for(const ev of ['gamepadconnected','gamepaddisconnected'])addEventListener(ev,stat);
 if(window.CoveNative)navigator.getBattery?.().then(b=>{BAT=b;b.onlevelchange=stat;stat()}).catch(()=>{});   // handhelds only: a desktop has nothing useful to show
+
+/* ---------- 2027: Stage rows, tabs you arrange, quick search, stats, idle screen ---------- */
+const svg=(d,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24">${d}</svg>`;
+const PIC={search:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>',play:'<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',more:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',up:'<path d="M6 15l6-6 6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',
+  stats:'<path d="M5 20V11M12 20V4M19 20v-6"/>',get:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',full:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',folder:FLOOK.folder,store:'<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',art:'<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="M5 18l5-5 3 3 3-3 4 4"/>',
+  chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',save:'<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',chat:'<path d="M4 5h16v11H10l-4 4v-4H4z"/>',share:'<circle cx="6" cy="12" r="2.4"/><circle cx="17" cy="6" r="2.4"/><circle cx="17" cy="18" r="2.4"/><path d="M8.2 11l6.6-3.8M8.2 13l6.6 3.8"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/>',look:ICON.theme,edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>'};
+const starRow=n=>n?`<span class="stars" title="${n} of 5">${[1,2,3,4,5].map(i=>`<svg class="${i<=n?'on':''}" viewBox="0 0 24 24">${FLOOK.star}</svg>`).join('')}</span>`:'';
+const STATES=[['','No status'],['backlog','Want to play'],['playing','Playing'],['done','Finished'],['dropped','Stopped']], stName=k=>(STATES.find(x=>x[0]===k)||['',''])[1];
+// the rows on Stage: which ones show and in what order is yours (Customize > Rows)
+const RAILS=[['continue','Jump back in'],['playing','Playing now'],['fav','Favourites'],['folders','Folders'],['new','New in your library'],['cols','Your collections'],['pick','Picked for tonight'],['backlog','Want to play'],['unplayed','Never started'],['most','Most played'],['sys','One row per system'],['cats','One row per category'],['all','Everything, A to Z']];
+const RDEF=['continue','playing','fav','folders','new','cols','pick','sys'];
+const railOrder=()=>{const o=(S.ui.railOrd||[]).filter(id=>RAILS.some(r=>r[0]===id));return o.concat(RAILS.map(r=>r[0]).filter(id=>!o.includes(id)))};
+const railOn=id=>S.ui.rails?S.ui.rails.includes(id):RDEF.includes(id);
+function rails(){
+  const L=GAMES.filter(g=>S.ui.show!=='installed'||!g.owned), here=L.filter(g=>!g.owned), o=g=>gs(g.id), by=(l,f)=>[...l].sort((a,b)=>f(b)-f(a)), az=l=>[...l].sort((a,b)=>a.title.localeCompare(b.title)), out=[], put=(id,name,list,tabId)=>{if(list.length)out.push({id,name,n:list.length,tab:tabId,list:list.slice(0,30)})};
+  for(const id of railOrder()){
+    if(!railOn(id))continue; const name=RAILS.find(r=>r[0]===id)[1];
+    if(id==='continue'){const l=by(L.filter(g=>o(g).last),g=>o(g).last).slice(0,16);if(NOW){const i=l.findIndex(g=>g.id===NOW.id);if(i>0)l.unshift(l.splice(i,1)[0])}put(id,name,l,'recent')}
+    if(id==='fav')put(id,name,az(L.filter(g=>o(g).fav)),'fav');
+    if(id==='playing'||id==='backlog')put(id,name,L.filter(g=>o(g).st===id));
+    if(id==='folders'&&S.folders?.length)out.push({id,name,n:S.folders.length,folders:1,list:[]});
+    if(id==='new')put(id,name,by(L.filter(g=>S.seen[g.id]>Date.now()-30*864e5),g=>S.seen[g.id]));
+    if(id==='cols')(S.cols||[]).forEach(c=>put('c:'+c.id,c.name,L.filter(g=>colMatch(c,g)),'c:'+c.id));
+    if(id==='pick'){const d=new Date().toDateString(), rnd=g=>hue(d+g.id)*997%360;put(id,name,by(here.filter(g=>!o(g).last||o(g).last<Date.now()-30*864e5),rnd).slice(0,10))}   // a different ten every day, from games you have not touched in a month
+    if(id==='unplayed')put(id,name,here.filter(g=>!o(g).last));
+    if(id==='most')put(id,name,by(L.filter(g=>o(g).time>60),g=>o(g).time));
+    if(id==='sys')systems().concat(UNSORTED).forEach(s=>put(s.id,s.name,L.filter(g=>g.sys===s.id),s.id));
+    if(id==='cats'){const m={};L.forEach(g=>cats(g).slice(0,1).forEach(c=>(m[c]=m[c]||[]).push(g)));Object.keys(m).sort((a,b)=>m[b].length-m[a].length).slice(0,10).forEach(c=>put('k:'+c,c,m[c]))}
+    if(id==='all')put(id,name,az(L));
+  }
+  return out;
+}
+const isStage=()=>S.ui.view==='stage'&&!FULL;
+const railHtml=(r,body,wrap)=>`<section class="rail ${wrap?'wrap':''}" data-r="${esc(r.id)}"><h3 class="rh">${esc(r.name)}${r.n>0?`<small class="dim">${r.n}</small>`:''}</h3><button class="rn pv" tabindex="-1" title="Back">${svg(PIC.left)}</button><div class="rr">${body}</div><button class="rn nx" tabindex="-1" title="More">${svg(PIC.right)}</button></section>`;
+const seeAll=r=>r.tab&&r.n>r.list.length?`<button class="tile fold" data-tabgo="${esc(r.tab)}" title="See all"><span class="art" style="--ar:1">${svg(ICON.layout,'ic big')}</span><span class="name">See all ${r.n}</span></button>`:'';
+$('#grid').addEventListener('click',e=>{const n=e.target.closest('.rn');if(n){const r=n.parentNode.querySelector('.rr');glide(r,(glides.get(r)?.x??r.scrollLeft)+(n.classList.contains('nx')?1:-1)*r.clientWidth*.8)}});
+// tabs along the top: order, hidden ones, and where the bar sits
+const tabList=all=>{const o=S.ui.tabOrd||[], off=new Set(S.ui.tabOff||[]);return [...all].sort((a,b)=>{const i=o.indexOf(a[0]),j=o.indexOf(b[0]);return (i<0?1e4+all.indexOf(a):i)-(j<0?1e4+all.indexOf(b):j)}).map(t=>[...t,!off.has(t[0])])};
+let ALLTABS=[];
+function placeDock(){const at=S.ui.dock||'top', d=$('#dock'), to=at==='left'?$('#side'):at==='bottom'?$('#foot'):null;if(to){if(d.parentNode!==to)to.append(d)}else if(d.parentNode!==$('header'))$('header').insertBefore(d,$('.right'))}
+
+/* the game's logo and its main colour, looked up only for games you actually stop on */
+async function findLogo(g){
+  const k=artKey(g); if(k in S.logo||INFO.android)return; const m=/\/apps\/(\d+)\//.exec(S.wide[k]||'');
+  if(m){S.logo[k]=`https://cdn.cloudflare.steamstatic.com/steam/apps/${m[1]}/logo.png`}
+  else if(K().sgdb&&!S.scrape.off.sgdb)try{
+    const h={headers:{Authorization:'Bearer '+K().sgdb}}, s=await viaHelper('https://www.steamgriddb.com/api/v2/search/autocomplete/'+encodeURIComponent(lookFor(g)),h), hit=(s.data||[])[0];
+    const w=(nrm(lookFor(g)).match(/[a-z0-9]{3,}/g)||[]), ok=hit&&(!w.length||w.some(x=>nrm(hit.name).includes(x))), l=ok?await viaHelper('https://www.steamgriddb.com/api/v2/logos/game/'+hit.id+'?types=static',h):{};
+    S.logo[k]=l.data?.[0]?.url||0;
+  }catch{return} else return;
+  save(); if(S.logo[k]&&HERO===g)hero(g);
+}
+const TONING=new Set();
+function tone(g){   // accent from the cover: the most colourful part of it, lightened or darkened until it reads on the background
+  const k=artKey(g), u=artUrl(g); if(!u||k in S.tone||TONING.has(k))return; TONING.add(k);
+  const im=new Image(); if(/^https:/.test(u))im.crossOrigin='anonymous';
+  im.onload=()=>{try{
+    const c=document.createElement('canvas'); c.width=c.height=28; const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0,28,28); const d=x.getImageData(0,0,28,28).data, bins=Array.from({length:24},()=>[0,0,0,0]);
+    for(let i=0;i<d.length;i+=4){const [r,g,b]=[d[i]/255,d[i+1]/255,d[i+2]/255],mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,s=mx-mn;if(s<.18||l<.12||l>.93)continue;const h=(mx===r?(g-b)/s+6:mx===g?(b-r)/s+2:(r-g)/s+4)%6,q=bins[Math.floor(h*4)%24];q[0]+=s;q[1]+=h*60*s;q[2]+=s*s;q[3]+=l*s}
+    const b=bins.reduce((a,z)=>z[0]>a[0]?z:a); S.tone[k]=b[0]>6?[Math.round(b[1]/b[0]),Math.round(Math.min(95,45+b[2]/b[0]*70))]:0; save(); if(HERO===g)applyTone(g);
+  }catch{}};
+  im.src=u+(/^https:/.test(u)?(u.includes('?')?'&':'?')+'c=1':'');   // its own cache entry: a copy loaded without permission to read pixels cannot be read later
+}
+function hslHex(h,s,l){s/=100;l/=100;const f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
+function applyTone(g){
+  if(!S.ui.tone)return; const t=g&&S.tone[artKey(g)], light=lum(getComputedStyle(document.documentElement).getPropertyValue('--bg'))>.5;
+  setAcc(t?hslHex(t[0],t[1],light?38:66):'');
+}
+function setAcc(c){const d=document.documentElement;c=c||S.ui.accent||(ctheme()?.acc??'');c?d.style.setProperty('--acc',c):d.style.removeProperty('--acc');d.style.setProperty('--on',onCol(getComputedStyle(d).getPropertyValue('--acc')))}
+const onCol=c=>{const h=hex6(c),[r,g,b]=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}),L=.2126*r+.7152*g+.0722*b;return (L+.05)/.05>=1.05/(L+.05)?'#0a0a0a':'#fff'};
+
+/* quick search: every game, page, setting and command in one box. Ctrl+K, the magnifier, or press the left stick */
+function palette(q=''){
+  const go=(n,sub,ic,run,img)=>({n,sub,ic,run,img}), jump=(t,sec)=>()=>{if(sec){OPEN.clear();OPEN.add(sec)}settings(t)};
+  const cmds=[go('Surprise me','Pick a random installed game',ICON.random||PIC.play,surprise),go('Your play','Hours, streaks and most played',PIC.stats,stats),go('Edit and select games','',PIC.edit,()=>edit(!EDIT)),go('New folder','',PIC.folder,()=>{const f=newFolder('Untitled folder');save();folderEdit(f)}),go('New smart collection','A tab that fills itself',PIC.more,()=>colEdit()),
+    go('Add from the Start menu','Any app or game on this PC',ICON.add,startMenu),go('Rescan library','',PIC.get,async()=>{await scan();render();toast(GAMES.length+' games found')}),go('Full screen','',PIC.full,fullscreen),go('Check for updates','',PIC.get,()=>checkUpdate(true)),
+    ...LOOKSEC.map(x=>go(x[1],'Customize',PIC.look,jump('look',x[0]))),...SETTABS().map(x=>go(x[1]+' settings','',x[2],jump(x[0]))),
+    ...LAYOUTS.map(x=>go(x[1]+' layout',x[2],ICON.layout,()=>{S.ui.view=x[0];FULL=false;look();save();render()})),...THEMES.map(x=>go(x[1]+' theme','',PIC.look,()=>{S.ui.theme=x[0];delete S.ui.accent;look();save();render(true)})),
+    ...ALLTABS.map(t=>go(t[1],'Open this tab',glyph(t[0]),()=>{tab=t[0];INF=null;render()})),...S.emus.map(e=>go('Open '+e.name,'Emulator',PIC.chip,()=>api('launch',{id:'',exe:e.exe,args:'',cwd:dir(e.exe),after:'stay'})))];
+  let hits=[];
+  const find=v=>{
+    const w=nrm(v).trim().split(/\s+/).filter(Boolean), sc=n=>{const x=nrm(n);if(!w.every(y=>x.includes(y)))return 0;return x.startsWith(w[0])?3:new RegExp('\\b'+w[0].replace(/[^a-z0-9]/g,'.')).test(x)?2:1};
+    const G=w.length?GAMES.map(g=>[sc(g.title),g]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]||(gs(b[1].id).last||0)-(gs(a[1].id).last||0)).slice(0,8).map(x=>x[1]):GAMES.filter(g=>gs(g.id).last).sort((a,b)=>gs(b.id).last-gs(a.id).last).slice(0,4);
+    const C=w.length?cmds.map(c=>[sc(c.n+' '+c.sub),c]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,7).map(x=>x[1]):cmds.slice(0,6);
+    return G.map(g=>go(g.title,sysOf(g.sys).name+(g.owned?', not installed':''),'',()=>start(g),artUrl(g))).concat(C);
+  };
+  const list=()=>{hits=find($('#pq').value);$('#pl').innerHTML=hits.map((h,i)=>`<button class="item ${i?'':'hot'}" data-act="run" data-arg="${i}"><i ${h.img?`style="background-image:url('${esc(h.img)}')"`:''}>${h.img?'':svg(h.ic||PIC.play)}</i><b>${esc(h.n)}</b><small>${esc(h.sub)}</small></button>`).join('')||'<small style="padding:10px 14px">Nothing by that name.</small>'};
+  modal('',`<input type="text" id="pq" placeholder="Search games, settings and commands" autocomplete="off" spellcheck="false" value="${esc(q)}"><div class="osk">${[...'1234567890qwertyuiopasdfghjkl\u0001zxcvbnm\u0002'].map(c=>c==='\u0001'?`<button data-act="k" data-arg="back" title="Delete">${svg(PIC.left)}</button>`:c==='\u0002'?'<button data-act="k" data-arg=" " style="grid-column:span 3">space</button>':`<button data-act="k" data-arg="${c}">${c}</button>`).join('')}</div><div class="list" id="pl"></div>`,'');
+  $('#layer .modal').classList.add('pal'); list(); const inp=$('#pq'); document.body.classList.contains('pad')&&!q?$('.osk button')?.focus():inp.focus(); inp.setSelectionRange(q.length,q.length);
+  inp.oninput=list; inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#pl .item')?.click()}if(e.key==='ArrowDown'){e.preventDefault();e.stopPropagation();($('#pl .item:nth-child(2)')||$('#pl .item'))?.focus()}};
+  onChange=()=>{}; onAct=(a,arg)=>{if(a==='k'){inp.value=arg==='back'?inp.value.slice(0,-1):inp.value+arg;blip('move');return list()}const h=hits[+arg];$('#layer').innerHTML='';render(true);h.run()};
+}
+const fullscreen=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+async function startMenu(){
+  if(INFO.android)return; const roots=[J(INFO.appdata,'Microsoft','Windows','Start Menu','Programs'),J(INFO.prog||'C:\\ProgramData','Microsoft','Windows','Start Menu','Programs')], all=[];
+  for(const p of roots)try{const r=await api('ls',{path:p,depth:3,exts:['.lnk','.url']});r.items.forEach(i=>{if(!/uninstall|readme|help|website|documentation|release notes/i.test(i.p))all.push([stem(i.p),J(r.root,i.p)])})}catch{}
+  all.sort((a,b)=>a[0].localeCompare(b[0])); let q='', done=new Set();
+  const rows=()=>all.map((x,i)=>[x,i]).filter(([x])=>x[0].toLowerCase().includes(q)).slice(0,120).map(([x,i])=>`<button class="item" data-act="add" data-arg="${i}"><b>${esc(x[0])}</b><small>${done.has(i)?'Added':'Add'}</small></button>`).join('')||'<small>Nothing by that name.</small>';
+  modal('Add from the Start menu',`<p class="dim" style="margin-top:0">Anything installed on this PC can sit next to your games: other launchers, tools, or games Cove did not find.</p><input type="text" id="smq" style="width:100%" placeholder="Filter"><div class="list" id="sml">${rows()}</div>`,'<button class="btn pri" data-act="x">Done</button>');
+  $('#smq').oninput=e=>{q=e.target.value.toLowerCase();$('#sml').innerHTML=rows()}; onChange=()=>{};
+  onAct=async(a,arg)=>{if(a!=='add')return closeModal();await api('drop',{lib:S.library,from:all[arg][1]});done.add(+arg);$('#sml').innerHTML=rows();await scan();toast('Added '+all[arg][0])};
+}
+
+/* your play: sessions are logged from 1.5 on; totals include everything Cove, Steam and Epic counted before */
+function stats(){
+  const log=(S.log||[]).filter(x=>!x[3]||x[3]===S.user), day=t=>new Date(t).toDateString(), per={}; log.forEach(x=>per[day(x[1])]=(per[day(x[1])]||0)+x[2]);
+  const tot=GAMES.concat(HIDDEN).reduce((a,g)=>a+(gs(g.id).time||0),0), wk=log.filter(x=>x[1]>Date.now()-7*864e5).reduce((a,x)=>a+x[2],0), top=[...GAMES].filter(g=>gs(g.id).time>60).sort((a,b)=>gs(b.id).time-gs(a.id).time).slice(0,8);
+  let streak=0; for(let t=Date.now();per[day(t)]||(!streak&&t===Date.now()&&per[day(t-864e5)]);t-=864e5)if(per[day(t)])streak++;
+  const start=new Date(); start.setDate(start.getDate()-start.getDay()-25*7); const cells=[]; for(let i=0;i<182;i++){const d=new Date(start);d.setDate(d.getDate()+i);if(d>Date.now())break;const s=per[d.toDateString()]||0;cells.push(`<i title="${esc(d.toLocaleDateString())}: ${played(s)||'nothing played'}" ${s?`style="background:color-mix(in srgb,var(--acc) ${Math.min(100,28+s/90)}%,transparent)"`:''}></i>`)}
+  const bySys={}; GAMES.forEach(g=>{const t=gs(g.id).time;if(t)bySys[g.sys]=(bySys[g.sys]||0)+t}); const sys=Object.entries(bySys).sort((a,b)=>b[1]-a[1]).slice(0,6), bars=(l,mx)=>`<div class="bars">${l.map(([n,t])=>`<b>${esc(n)}</b><i style="width:${Math.max(1,t/mx*100)}%"></i><span>${played(t)}</span>`).join('')}</div>`;
+  modal('Your play',`<div class="big3"><div><b>${Math.round(tot/3600).toLocaleString()}</b>hours in total</div><div><b>${played(wk)||'0 min'}</b>in the last 7 days</div><div><b>${streak}</b>day${streak===1?'':'s'} in a row</div><div><b>${GAMES.filter(g=>gs(g.id).last).length}</b>of ${GAMES.length} games started</div></div>
+    <h3>The last six months</h3><div class="heat">${cells.join('')}</div>${log.length?'':'<small style="display:block;margin-top:8px">Cove started keeping a day-by-day record with this version, so this fills in as you play.</small>'}
+    ${top.length?`<h3>Most played</h3>${bars(top.map(g=>[g.title,gs(g.id).time]),gs(top[0].id).time)}`:''}${sys.length>1?`<h3>By system</h3>${bars(sys.map(([k,t])=>[sysOf(k)?.name||k,t]),sys[0][1])}`:''}`,'<button class="btn pri" data-act="x">Done</button>');
+  onChange=()=>{}; onAct=()=>closeModal();
+}
+
+/* moving backgrounds: drawn at a low frame rate in the accent colour */
+const LIVE=[['','Off'],['waves','Waves'],['stars','Stars'],['dust','Dust'],['grid','Horizon']]; let liveT=0;
+function live(){
+  cancelAnimationFrame(liveT); let c=$('#live'); const k=S.ui.live; if(!k){c?.remove();return}
+  if(!c){c=document.createElement('canvas');c.id='live';$('#wash').after(c)}
+  const x=c.getContext('2d'), P=Array.from({length:k==='stars'?170:46},()=>[Math.random(),Math.random(),Math.random()]); let last=0;
+  const draw=t=>{
+    liveT=requestAnimationFrame(draw); if(t-last<33||document.hidden||!document.hasFocus()&&last)return; last=t; const still=S.ui.motion!=='full', s=still?20:t/1000;
+    if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight} const W=c.width,H=c.height; x.clearRect(0,0,W,H); x.fillStyle=x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--acc');
+    if(k==='waves')for(let n=0;n<5;n++){x.globalAlpha=.09;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W+24;i+=24)x.lineTo(i,H*(.66+n*.05)+Math.sin(i/(210+n*46)+s*(.24+n*.05)+n)*H*.055+Math.sin(i/90+s*.4+n*2)*6);x.lineTo(W+24,H);x.fill()}
+    if(k==='stars')for(const p of P){const z=.2+p[2];x.globalAlpha=.25+.55*Math.abs(Math.sin(s*z*.5+p[0]*9));x.fillRect((p[0]*W+s*z*5)%W,p[1]*H,1+z*1.5,1+z*1.5)}
+    if(k==='dust')for(const p of P){x.globalAlpha=.05+p[2]*.13;x.beginPath();x.arc((p[0]*W+Math.sin(s*.2+p[1]*9)*50+W)%W,((p[1]*H-s*(6+p[2]*14))%H+H)%H,4+p[2]*22,0,7);x.fill()}
+    if(k==='grid'){const y=H*.62;x.globalAlpha=.3;x.lineWidth=1;x.beginPath();for(let i=-16;i<=16;i++){x.moveTo(W/2+i*W*.035,y);x.lineTo(W/2+i*W*.26,H)}for(let i=0;i<13;i++){const q=((i+s*.5)%13)/13,yy=y+(H-y)*q*q;x.moveTo(0,yy);x.lineTo(W,yy)}x.stroke()}
+    x.globalAlpha=1; if(still)cancelAnimationFrame(liveT);
+  }; liveT=requestAnimationFrame(draw);
+}
+let VID='';
+async function wallVideo(){   // a video wallpaper, muted and looping
+  const p=wallFor()||'', on=/\.(mp4|webm)$/i.test(p); if(VID===(on?p:''))return; VID=on?p:''; $('#bgv')?.remove(); if(!on)return;
+  try{const b=await (await fetch('/file?t='+T+'&p='+encodeURIComponent(p))).blob();if(VID!==p)return;const v=document.createElement('video');v.id='bgv';v.muted=v.loop=v.autoplay=true;v.src=URL.createObjectURL(b);$('#shade').before(v)}catch{}
+}
+/* idle screen: your games' artwork and a clock after a few minutes, any input brings Cove back */
+let AWAY=Date.now(), ambT;
+const wake=()=>{AWAY=Date.now();const a=$('#amb');if(a){a.remove();clearInterval(ambT);return true}return false};
+for(const ev of ['pointerdown','keydown','wheel'])addEventListener(ev,e=>{if(wake()&&ev==='keydown'){e.stopPropagation();e.preventDefault()}},{capture:true,passive:ev==='wheel'});
+let mx=0; addEventListener('pointermove',e=>{if(Math.abs(e.screenX-mx)>6){mx=e.screenX;wake()}},{passive:true});
+function ambient(){
+  const l=GAMES.filter(g=>S.wide[artKey(g)]); if(!l.length||$('#amb'))return;
+  document.body.insertAdjacentHTML('beforeend','<div id="amb"><i></i><i></i><div><b></b><span></span></div></div>'); let n=0;
+  const step=()=>{const a=$('#amb');if(!a)return;const g=l[Math.floor(Math.random()*l.length)],[x,y]=n++%2?a.querySelectorAll('i'):[...a.querySelectorAll('i')].reverse();x.style.backgroundImage=`url("${S.wide[artKey(g)]}")`;x.classList.add('on');y.classList.remove('on');a.querySelector('b').textContent=clock();a.querySelector('span').textContent=g.title}; step(); ambT=setInterval(step,14000);
+}
+function clock(){return new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',...(typeof S==='undefined'||S?.ui?.h24==null?{}:{hour12:!S.ui.h24})})}
+setInterval(()=>{
+  if(!S)return; const m=+(S.ui.idle??10); if(m&&S.setup&&!NOW&&document.hasFocus()&&!$('#layer').children.length&&Date.now()-AWAY>m*6e4)ambient();
+  dayNight();
+},15000);
+function dayNight(){const d=S.ui.dn;if(!d?.on)return;const h=new Date().getHours(),want=h>=(+d.from||7)&&h<(+d.to||19)?d.day:d.night;if(want&&S.ui.theme!==want){S.ui.theme=want;delete S.ui.accent;look();save()}}
+const rumble=(ms=90,k=.5)=>{if(S.ui.rumble===false)return;for(const p of navigator.getGamepads())p?.connected&&p.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:k,weakMagnitude:k}).catch(()=>{})};
+
+/* a look as one line of text: copy it to a friend, paste theirs. Only known settings are read back, never paths, keys or CSS */
+const LOOKTYPES={theme:/^[a-z]{2,12}$/,style:/^(frost|art|flat)$/,view:/^[a-z]{2,8}$/,corners:/^(soft|round|sharp)$/,fit:/^(box|cover|contain)$/,accent:/^(#[0-9a-f]{6})?$/i,motion:/^(full|calm|off)$/,pack:/^[a-z]{2,8}$/,fx:/^[a-z]{2,8}$/,dock:/^[a-z]{2,8}$/,tabs:/^[a-z]{2,8}$/,live:/^[a-z]{0,8}$/,font:/^[\w ]{0,40}$/,head:/^[\w ]{0,40}$/,group:/^[a-z]{2,10}$/,
+  size:'n',rad:'n',gap:'n',rows:'n',cap:'n',bgd:'n',bgb:'n',wash:'n',uiz:'n',info:'b',names:'b',tone:'b',logos:'b',news:'b',noclock:'b',noquick:'b',nocount:'b',nohints:'b',nosearch:'b',rails:'l',railOrd:'l'};
+const lookOk=(k,v)=>{const t=LOOKTYPES[k];return t==='n'?typeof v==='number'&&isFinite(v):t==='b'?typeof v==='boolean':t==='l'?Array.isArray(v)&&v.length<40&&v.every(x=>/^[a-z]{2,12}$/.test(x)):t?t.test(String(v)):false};
+const cleanTheme=t=>t&&typeof t==='object'?{id:/^\w{3,16}$/.test(t.id)?t.id:uid(),name:String(t.name||'Shared theme').slice(0,40),...Object.fromEntries(['acc','bg','fg','o1','o2','o3'].map(k=>[k,hex6(t[k])])),glass:Math.max(0,Math.min(100,+t.glass||0)),glow:t.glow!==false,font:/^[\w ]{1,40}$/.test(t.font||'')?t.font:'Roboto',head:/^[\w ]{1,40}$/.test(t.head||'')?t.head:'',pack:/^[a-z]{0,8}$/.test(t.pack||'')?t.pack||'':''}:null;
+const cleanUi=o=>Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>lookOk(k,v)));
+function lookCode(){const ui=cleanUi(S.ui);if(ctheme())delete ui.theme;return 'COVE-'+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ui,ct:ctheme()||undefined})))).replace(/=+$/,'')}
+function useCode(t){
+  const m=/COVE-([A-Za-z0-9+/]+)/.exec(t||''); if(!m)throw Error('That is not a Cove look code');
+  const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0)))), ct=cleanTheme(o.ct), keep=Object.fromEntries(Object.entries(S.ui).filter(([k])=>!(k in LOOKTYPES)));
+  S.ui={...structuredClone(DEF.ui),...keep,...cleanUi(o.ui)}; if(ct){S.themes=(S.themes||[]).filter(x=>x.id!==ct.id).concat(ct);S.ui.theme='c:'+ct.id} look(); save(); render();
+}
 
 /* ---------- modals ---------- */
 let onAct=()=>{}, onChange=()=>{}, escHook=null;
@@ -1585,6 +1971,7 @@ function closeModal(){
   $('#layer').innerHTML='';render(true);blip('back');
 }
 $('#layer').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)Promise.resolve(onAct(b.dataset.act,b.dataset.arg,b)).catch(err=>{toast(err.message);blip('error')});else if(e.target.classList.contains('scrim'))closeModal()});
+$('#layer').addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.nextElementSibling?.tagName==='OUTPUT')t.nextElementSibling.textContent=t.value+(t.dataset.unit||'');if((t.type==='range'||t.type==='color')&&t.dataset.set&&t.dataset.set!=='vol')Promise.resolve(onChange(t.dataset.set,t.value,t.dataset.arg)).catch(()=>{})});   // sliders and colours act while you move them
 $('#layer').addEventListener('change',e=>{if(e.target.dataset.set)Promise.resolve(onChange(e.target.dataset.set,e.target.type==='checkbox'?e.target.checked:e.target.value,e.target.dataset.arg)).catch(err=>toast(err.message))});
 // Drop a game's .exe or a shortcut (.lnk, .url) onto the window: it becomes a shortcut in Cove's PC folder
 addEventListener('dragover',e=>{if(!e.dataTransfer.types.includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';document.body.classList.add('filedrop')});
@@ -1614,7 +2001,7 @@ const addRoot=p=>{if(!romRoots().some(r=>r.toLowerCase()===p.toLowerCase()))S.ro
 
 /* built-in file browser: works with a controller, unlike the Windows dialogs */
 function pick(kind){return new Promise(res=>{
-  const exts=kind==='exe'?['.exe']:kind==='zip'?['.zip']:kind==='image'?['.png','.jpg','.jpeg','.webp','.gif']:[];
+  const exts=kind==='exe'?['.exe']:kind==='zip'?['.zip']:kind==='image'?['.png','.jpg','.jpeg','.webp','.gif']:kind==='wall'?['.png','.jpg','.jpeg','.webp','.gif','.mp4','.webm']:[];
   const prev={html:$('#layer').innerHTML,onAct,onChange};
   const done=v=>{escHook=null;$('#layer').innerHTML=prev.html;onAct=prev.onAct;onChange=prev.onChange;res(v)};
   const join=(a,b)=>a?a.replace(/[\\/]+$/,'')+INFO.sep+b:b;
@@ -1642,12 +2029,13 @@ function pick(kind){return new Promise(res=>{
 function details(g){
   const o=gs(g.id), fits=S.emus.filter(e=>emuSys(e).includes(g.sys)), r=resolve(g), mins=Math.round((o.time||0)/60), target=g.folder||g.path;
   modal(esc(g.title),`
-    <small>played ${mins<60?mins+' min':(mins/60).toFixed(1)+' h'}</small>
-    <div class="row"><label>System</label><select data-set="sys">${g.sys==='unsorted'?opt('unsorted','Choose a system...','unsorted'):''}${systems().map(s=>opt(s.id,s.name,g.sys)).join('')}</select></div>
+        ${g.store?'':`<div class="row"><label>System</label><select data-set="sys">${g.sys==='unsorted'?opt('unsorted','Choose a system...','unsorted'):''}${systems().map(s=>opt(s.id,s.name,g.sys)).join('')}</select></div>`}
     ${plain(g)||g.sys==='unsorted'?'':`<div class="row"><label>Launch with</label><select data-set="emu">${opt('','System default',o.emu||'')}${fits.map(e=>opt(e.id,e.name,o.emu)).join('')}</select></div>
     <div class="row"><label>Extra arguments</label><input class="w" type="text" data-set="args" value="${esc(o.args)}" placeholder="added after the emulator's own arguments"></div>
     <div class="row"><label>Runs as</label><code>${r?esc('"'+r.exe+'" '+r.args):'no emulator set up for this system yet'}</code></div>`}
     <div class="row"><label>Display name</label><input class="w" type="text" data-set="title" value="${esc(g.title)}"></div>
+    ${S.ui.view==='bento'?`<div class="row"><label>Tile size</label><select data-set="span">${opt('','Automatic',o.span||'')}${SPANS.map(x=>opt(x[0],x[1],o.span||'')).join('')}</select></div>`:''}
+    <div class="row"><label>Status</label><select data-set="st">${STATES.map(x=>opt(x[0],x[1],o.st||'')).join('')}</select></div>
     <div class="row"><label>Categories</label><input class="w" type="text" data-set="cats" value="${esc(o.cats??cats(g).join(', '))}" placeholder="e.g. RPG, Racing, Party"></div>
     <div class="row"><label>Folder</label><select data-set="dir">${opt('','None',o.dir||'')}${(S.folders||[]).map(f=>opt(f.id,f.name,o.dir)).join('')}</select><input class="w" type="text" data-set="newdir" placeholder="or type a new folder name"></div>
     <code>${esc(target)}</code>`,
@@ -1804,21 +2192,102 @@ async function dataDir(e){
   return c.find((p,i)=>ok[i])||'';
 }
 
+// Customize: each section opens on its own, and the page shows behind it while you change things
+const LOOKSEC=[['theme','Theme'],['layout','Layout'],['rows','Rows on Stage'],['covers','Covers and selection'],['bg','Background'],['type','Colour and type'],['bars','Tabs and bars'],['ct','Make your own theme'],['slots','Saved looks'],['time','Day and night, idle screen'],['sound','Sound, motion and vibration'],['css','Your own CSS']];
+const SETTABS=()=>[['lib','Library',PIC.folder],['stores','Stores',PIC.store],['art','Artwork',PIC.art],['emus','Emulators',PIC.chip],['look','Customize',PIC.look],['play','Playing',PIC.play],['saves','Saves',PIC.save],['discord','Discord',PIC.chat],['share','Share and back up',PIC.share],['about','About',PIC.info]].filter(x=>!INFO.android||!['saves','discord','share','stores'].includes(x[0]));
+const FX=[['glow','Glow'],['line','Outline'],['shine','Shine'],['lift','Lift'],['wide','Open wide']];
+const range=(k,lab,min,max,val,unit='',step=1)=>`<div class="row"><label>${lab}</label><input type="range" min="${min}" max="${max}" step="${step}" data-set="${k}" data-unit="${unit}" value="${val}"><output>${val}${unit}</output></div>`;
+const tog=(k,lab,on,sub='')=>`<div class="row"><label>${lab}</label><input type="checkbox" data-set="${k}" ${on?'checked':''}>${sub?`<small>${sub}</small>`:''}</div>`;
+const order=(list,act)=>list.map(([id,n,on,lock],i)=>`<div class="ordr"><input type="checkbox" data-set="${act}" data-arg="${esc(id)}" ${on?'checked':''} ${lock?'disabled':''}><b>${esc(n)}</b><button class="btn" data-act="${act}up" data-arg="${esc(id)}" title="Move up" ${i?'':'disabled'}>${svg(PIC.up)}</button><button class="btn" data-act="${act}dn" data-arg="${esc(id)}" title="Move down" ${i<list.length-1?'':'disabled'}>${svg(PIC.down)}</button></div>`).join('');
+const radNow=()=>S.ui.rad??{soft:26,round:40,sharp:8}[S.ui.corners]??26, gapNow=()=>S.ui.gap??({compact:10,roomy:44}[S.ui.sp]||{shelf:26,stage:18,bento:12,ds:14,list:8}[S.ui.view]||22);
+const allThemes=()=>THEMES.concat((S.themes||[]).map(t=>['c:'+t.id,t.name]));
+function lookPage(){
+  const u=S.ui, v=u.view, w=wallFor(), fonts=[...new Set(Object.keys(FONTS).concat(u.font||[],u.head||[]))], cur=allThemes().find(x=>x[0]===u.theme), cv=getComputedStyle(document.documentElement).getPropertyValue('--acc'), dn=u.dn||{};
+  const sec=(id,sub,html)=>`<details class="adv" name="lk" data-d="${id}" ${OPEN.has(id)?'open':''}><summary tabindex="0">${LOOKSEC.find(x=>x[0]===id)[1]}<small class="dim">${sub}</small></summary>${html}</details>`;
+  return `<div class="row" style="margin-top:0"><button class="btn" data-act="tab" data-arg="lib">All settings</button><button class="btn" data-act="mix">Mix me a look</button><button class="btn" data-act="unmix" ${MIXED?'':'disabled'}>Undo</button></div>
+  ${sec('theme',cur?esc(cur[1]):'',`${sws(u.theme,'theme')}<h3>Style</h3>${seg(STYLES,u.style||'frost','style')}`)}
+  ${sec('layout',LAYOUTS.find(x=>x[0]===v)[1],`<div class="lays">${LAYOUTS.map(x=>`<button class="${x[0]===v?'on':''}" data-act="view" data-arg="${x[0]}" title="${x[2]}"><svg class="lp" viewBox="0 0 32 22">${LAYPIC[x[0]]}</svg>${x[1]}</button>`).join('')}</div><p class="dim" style="margin:10px 0 0">${LAYOUTS.find(x=>x[0]===v)[2]}.</p>
+    ${v==='ds'?`<div class="row"><label>Rows</label>${seg([1,2,3,4,5,6].map(n=>[''+n,n]),String(u.rows||3),'rows')}</div>`:''}
+    ${v==='shelf'?`<div class="row"><label>Shelf length</label>${seg([['12','12'],['24','24'],['48','48'],['0','All']],String(u.cap??24),'cap')}</div>`:''}
+    ${v==='stage'?tog('logos','Game logos as titles',u.logos!==false):''}
+    ${v==='bento'?'<p class="dim">Right-click a game to set its tile size, or press Z on it to step through them. Drag tiles to move them.</p>':''}
+    ${v==='stage'||v==='bento'?'':tog('info','Details of the selected game',u.info!==false)}
+    ${S.order?.length?`<div class="row"><button class="btn" data-act="reorder">Reset game order</button><small>Takes out empty slots and your own arrangement</small></div>`:''}`)}
+  ${sec('rows',railOrder().filter(railOn).length+' showing',`<small>Switch rows on or off and put them in the order you want.</small>${order(railOrder().map(id=>[id,RAILS.find(r=>r[0]===id)[1],railOn(id)]),'rail')}`)}
+  ${sec('covers',u.size+' px',`${range('size','Size',90,340,u.size,' px',5)}${range('rad','Roundness',0,60,radNow(),' px')}${range('gap','Spacing',0,60,gapNow(),' px')}
+    <div class="row"><label>Shape</label><select data-set="fit">${opt('box','Each console\'s own box',u.fit||'box')}${opt('cover','All square, filled',u.fit||'box')}${opt('contain','Whole cover, blurred edge',u.fit||'box')}</select></div>
+    ${tog('names','Titles',u.names??!['stage','ds'].includes(v))}
+    <h3>Selected game</h3>${seg(FX,u.fx||'glow','fx')}<p class="dim" style="margin:8px 0 0">${u.fx==='wide'?'The selected cover opens into its wide artwork, on Shelf and Stage.':''}</p>
+    <div class="row"><button class="btn" data-act="laydef">Reset covers</button></div>`)}
+  ${sec('bg',w?'Your picture':u.live?LIVE.find(x=>x[0]===u.live)[1]:'Game artwork',`<div class="row"><label>Wallpaper</label><button class="btn" data-act="wall">Choose image or video</button>${u.wall?'<button class="btn" data-act="nowall">Use game artwork</button>':''}</div>${u.wall?`<code>${esc(u.wall)}</code>`:''}
+    ${range('bgd','Darken',0,90,u.bgd||0,'%')}${range('bgb','Blur',0,60,u.bgb||0,' px')}${v==='stage'?range('wash','Shadow behind text',0,130,u.wash??100,'%'):''}
+    <h3>Moving background</h3>${seg(LIVE,u.live||'','live')}
+    <p class="dim">Right-click any tab, or open a folder's options, to give that page its own background.</p>`)}
+  ${sec('type',u.tone?'From the game':u.accent||'Theme colour',`${tog('tone','Take the colour from the selected game',!!u.tone,'The highlight colour follows each cover')}
+    <div class="row"><label>Accent colour</label><input type="color" data-set="accent" value="${hex6(u.accent||cv)}">${u.accent?'<button class="btn" data-act="noaccent">Use theme colour</button>':''}</div>
+    <div class="row"><label>Font</label><select data-set="font">${opt('','The theme\'s own',u.font||'')}${fonts.map(f=>opt(f,f,u.font||'')).join('')}</select><input class="w" type="text" data-set="fontx" placeholder="or any Google Fonts name"></div>
+    <div class="row"><label>Title font</label><select data-set="head">${opt('','Same as the font',u.head||'')}${fonts.map(f=>opt(f,f,u.head||'')).join('')}</select></div>
+    ${range('uiz','Text and button size',80,140,u.uiz||100,'%',5)}`)}
+  ${sec('bars',{top:'Tabs on top',left:'Tabs on the side',bottom:'Tabs at the bottom',hide:'Tabs hidden'}[u.dock||'top'],`<div class="row"><label>Tabs</label>${seg([['top','Top'],['left','Side'],['bottom','Bottom'],['hide','Hidden']],u.dock||'top','dock')}</div>
+    <div class="row"><label>Show as</label>${seg([['both','Both'],['text','Name'],['icon','Icon']],u.tabs||'both','tabs')}</div>
+    <details class="adv" data-d="tabl" ${OPEN.has('tabl')?'open':''} style="background:none;margin:0"><summary style="padding-left:0">Choose and arrange tabs</summary>${order(ALLTABS.map(t=>[t[0],t[1],t[2],t[0]==='all']),'tabx')}</details>
+    ${tog('b.clock','Clock',!u.noclock)}${tog('h24','24-hour clock',u.h24)}${tog('b.search','Search',!u.nosearch)}${tog('news','Jump back in strip',u.news!==false)}${tog('b.quick','Buttons at the bottom',!u.noquick)}${tog('b.count','Game count and version',!u.nocount)}${tog('b.hints','Controller hints',!u.nohints)}`)}
+  ${sec('ct',ctheme()?esc(ctheme().name):'',customTheme(ctheme()))}
+  ${sec('slots',(S.layouts||[]).filter(Boolean).length+' saved',`<small>A slot keeps everything on this page plus your arrangement of games.</small>
+    <div class="slots">${[...Array(12)].map((_,i)=>{const l=(S.layouts||[])[i];return `<div class="slot ${l?'':'empty'}">${l?`<input type="text" data-set="lname" data-arg="${i}" value="${esc(l.name)}">`:'<b>Empty</b>'}${l?`<small>${esc((allThemes().find(x=>x[0]===l.ui.theme)||[0,'Custom theme'])[1])}, ${esc((LAYOUTS.find(x=>x[0]===l.ui.view)||[0,''])[1])}</small>`:''}<span>${l?`<button class="btn" data-act="lload" data-arg="${i}">Use</button>`:''}<button class="btn" data-act="lsave" data-arg="${i}">${l?'Replace':'Save here'}</button>${l?`<button class="btn bad" data-act="ldel" data-arg="${i}">Clear</button>`:''}</span></div>`}).join('')}</div>
+    ${tog('shuffle','Shuffle',u.shuffle,'Open with a random saved look each time')}
+    <h3>Share this look</h3><div class="row"><button class="btn" data-act="copylook">Copy look code</button><input class="w" type="text" id="lcode" placeholder="Paste a friend's code"><button class="btn" data-act="uselook">Use it</button></div><small>One line of text with the colours, layout and settings. No pictures, folders or keys are in it.</small>`)}
+  ${sec('time',(dn.on?'Day and night on':''),`${tog('dn.on','Change theme with the time of day',dn.on)}
+    ${dn.on?`<div class="row"><label>By day</label><select data-set="dn.day">${opt('','Choose a theme',dn.day||'')}${allThemes().map(x=>opt(x[0],x[1],dn.day||'')).join('')}</select></div><div class="row"><label>By night</label><select data-set="dn.night">${opt('','Choose a theme',dn.night||'')}${allThemes().map(x=>opt(x[0],x[1],dn.night||'')).join('')}</select></div>${range('dn.from','Day starts',0,23,dn.from??7,':00')}${range('dn.to','Night starts',0,23,dn.to??19,':00')}`:''}
+    <div class="row"><label>Idle screen</label><select data-set="idle">${[['0','Never'],['2','After 2 minutes'],['5','After 5 minutes'],['10','After 10 minutes'],['20','After 20 minutes']].map(x=>opt(x[0],x[1],String(u.idle??10))).join('')}</select><button class="btn" data-act="amb">Show it now</button></div><small>Your games' artwork and a clock. Any key, button or mouse move brings Cove back.</small>`)}
+  ${sec('sound',(PACKS.find(x=>x[0]===(u.pack||'soft'))||['',''])[1],`${tog('sound','Menu sounds',u.sound)}${range('vol','Volume',0,100,u.vol??70,'%')}<div class="row"><label>Sound set</label>${seg(PACKS,u.pack||'soft','pack')}</div><div class="row"><button class="btn" data-act="sfx">Play them</button></div>
+    <div class="row"><label>Motion</label>${seg([['full','Full'],['calm','Calm'],['off','Off']],u.motion,'motion')}</div>${tog('rumble','Controller vibration',u.rumble!==false,'A short buzz when a game starts')}`)}
+  ${sec('css',u.css?(u.cssoff?'Off':'On'):'',`<small>For anything the settings above do not cover. It changes how Cove looks on this PC only, and is never included when you share a look. If something breaks, Ctrl+Shift+U switches it off.</small>
+    <textarea class="code" rows="9" data-set="css" spellcheck="false" style="margin-top:10px;width:calc(100% - 28px)" placeholder=".tile .name { font-style: italic }">${esc(u.css||'')}</textarea>${u.css?tog('cssx','Use it',!u.cssoff):''}`)}`;
+}
+const customTheme=ct=>`<div class="row"><button class="btn ${ct?'':'pri'}" data-act="newtheme">New theme</button><small>Starts as a copy of the one you are on.</small></div>
+  ${ct?`<div class="row"><label>Name</label><input class="w" type="text" data-set="c.name" value="${esc(ct.name)}"></div>
+  ${[['acc','Accent'],['bg','Background'],['fg','Text'],['o1','Glow 1'],['o2','Glow 2'],['o3','Glow 3']].map(([k,n])=>`<div class="row"><label>${n}</label><input type="color" data-set="c.${k}" value="${hex6(ct[k])}"></div>`).join('')}
+  <small>A light background makes the whole theme light.</small>
+  ${range('c.glass','Glass',0,100,ct.glass??40,'%')}${tog('c.glow','Background glow',ct.glow!==false)}
+  <div class="row"><label>Font</label><select data-set="c.font">${[...new Set(Object.keys(FONTS).concat(ct.font))].map(f=>opt(f,f,ct.font)).join('')}</select></div>
+  <div class="row"><label>Title font</label><select data-set="c.head">${opt('','Same as the font',ct.head||'')}${[...new Set(Object.keys(FONTS).concat(ct.head||[]))].map(f=>opt(f,f,ct.head||'')).join('')}</select></div>
+  <div class="row"><label>Colours from</label><select data-set="c.from">${opt('','Pick a theme to copy','')}${THEMES.map(x=>opt(x[0],x[1],'')).join('')}</select></div>
+  <div class="row"><label>Sounds</label><select data-set="c.pack">${opt('','Same as Settings',ct.pack||'')}${PACKS.map(x=>opt(x[0],x[1],ct.pack||'')).join('')}</select></div>
+  <div class="row"><button class="btn bad" data-act="deltheme">Delete this theme</button></div>`:''}`;
+let MIXED=null;
+function mixLook(){   // a random but sensible combination: theme, layout, shape, effect and background are drawn separately
+  const p=a=>a[Math.floor(Math.random()*a.length)]; MIXED=MIXED||JSON.stringify(S.ui);
+  Object.assign(S.ui,{theme:p(THEMES)[0],view:p(['stage','stage','shelf','ds','grid','bento','list']),style:p(['frost','art','art','flat']),rad:p([0,8,14,20,28,44]),fx:p(FX)[0],live:p(['','','','waves','stars','dust','grid']),dock:p(['top','top','left','bottom']),tabs:p(['both','both','text','icon']),tone:Math.random()<.4,size:p([130,150,170,190])});
+  delete S.ui.accent; delete S.ui.gap; FULL=false; look(); save(); render(true);
+}
+
 /* settings */
 async function settings(t='lib'){
-  const tabsHtml='<div class="tabs">'+[['lib','Library'],['emus','Emulators'],['saves','Saves'],['discord','Discord'],['look','Look'],['share','Share'],['about','About']].filter(x=>!INFO.android||!['saves','discord','share'].includes(x[0])).map(x=>`<button class="btn ${x[0]===t?'on':''}" data-act="tab" data-arg="${x[0]}">${x[1]}</button>`).join('')+'</div>';
+  const tabsHtml='<div class="tabs">'+SETTABS().map(x=>`<button class="btn ${x[0]===t?'on':''}" data-act="tab" data-arg="${x[0]}">${svg(x[2])}${x[1]}</button>`).join('')+'</div>';
   let body='';
   if(t==='lib')body=`
     <h3>Game folders</h3><small>Cove reads games right where they are, in any layout. File types that only one system uses sort themselves; the rest show under Unsorted until you pick a system.</small>
     ${romRoots().map((r,i)=>`<div class="row"><code>${esc(r)}</code>${i?`<button class="btn" data-act="delroot" data-arg="${i-1}">Remove</button>`:'<small>(Cove\'s own folder)</small>'}</div>`).join('')}
     <div class="row"><button class="btn pri" data-act="addroot">Add a games folder</button><button class="btn" data-act="rescan">Rescan</button></div>
     ${HIDDEN.length?`<h3>Hidden games</h3>${HIDDEN.map(g=>`<div class="row"><button class="btn" data-act="unhide" data-arg="${esc(g.id)}">Show again</button><small>${esc(g.title)}</small></div>`).join('')}`:''}
+    ${adv('tidy','Advanced: tidy up files and custom systems',`<h3>Tidy up (optional)</h3><small>Moves loose files into one folder per system inside Cove's library, taking matching save files along. Use it for an Inbox of new downloads; you never have to.</small>
+    <div class="row"><button class="btn" data-act="inbox">Organize Inbox</button><button class="btn" data-act="orgother">Organize another folder</button><button class="btn" data-act="open" data-arg="${esc(S.library)}">Open library folder</button></div>
+    <h3>Custom systems</h3><small>For anything not built in. Folder id is a folder name Cove should recognise; extensions are separated by spaces.</small>
+    ${S.systems.map((s,i)=>`<div class="row"><code>${esc(s.id)} &middot; ${esc(s.name)} &middot; ${esc(s.exts.join(' '))}</code><button class="btn" data-act="delsys" data-arg="${i}">Remove</button></div>`).join('')}
+    <div class="row"><input type="text" id="nsid" placeholder="folder id"><input type="text" id="nsname" placeholder="Name"><input type="text" id="nsext" placeholder=".ext .ext2"><button class="btn" data-act="addsys">Add system</button></div>`)}`;
+  if(t==='stores')body=`<p class="dim" style="margin-top:0">Games from other launchers appear on their own tabs and start through that launcher. Cove only reads the lists those launchers keep on this PC.</p>
+    <div class="row"><label>Read other launchers</label><input type="checkbox" data-set="stores" ${S.stores===false?'':'checked'}></div>
+    ${S.stores===false?'':STORES.map(id=>{const c=COUNT[id];return `<div class="row"><label>${sysOf(id).name}</label><input type="checkbox" data-set="store1" data-arg="${id}" ${(S.storesOff||{})[id]?'':'checked'}><small>${c?`${c[0]} installed${c[1]?`, ${c[1]} more in your library`:''}`:'Nothing found on this PC'}</small></div>`}).join('')}
+    <div class="row"><label>Games you own but have not installed</label><input type="checkbox" data-set="showall" ${S.ui.show==='installed'?'':'checked'}><small>Play opens the launcher to install them</small></div>
+    <div class="row"><button class="btn pri" data-act="rescan">Look again</button><button class="btn" data-act="smenu">Add from the Start menu</button></div>
+    ${S.stores===false?'':`<h3>Steam</h3>
+    <div class="row"><label>Steam key</label><input class="w" type="password" data-set="steamweb" value="${esc(S.scrape.keys.steamweb||'')}" placeholder="optional"><button class="btn" data-act="keysite" data-arg="https://steamcommunity.com/dev/apikey">Get a key</button></div><small>Steam only keeps a list of installed games on this PC. A free Web API key lets Cove list the rest. For the domain it asks for, type localhost. Epic needs no key.</small>
+    ${STEAM&&STEAM.accts.length>1?`<div class="row"><label>Steam account</label><select data-set="steamid">${STEAM.accts.map(a=>opt(a.id,a.name||a.id,STEAM.sid)).join('')}</select><small>More than one account has signed in here. Pick yours.</small></div>`:''}
+    ${STEAM?`<small class="dim" style="display:block;margin-top:6px">${STEAM.libs.length?'Reading '+STEAM.libs.map(esc).join(', '):'Steam was not found'}. ${S.scrape.keys.steamweb?(STEAM.sid?esc(STEAM.owned||''):'Could not tell which Steam account is signed in.'):''}</small>`:''}`}
+    <p class="dim">Something missing? Drag its .exe or desktop shortcut onto Cove, or add it from the Start menu.</p>`;
+  if(t==='art')body=`
     <h3>Artwork</h3><small>Cove finds a cover, a wide background, a description and the year for each game in the background. Found for <b>${GAMES.filter(g=>S.meta[artKey(g)]).length}</b> of ${GAMES.length} games${artQ.length?', '+artQ.length+' still in the queue':''}. Fix a wrong match from the game's Options.</small>
-    <h3>Other launchers</h3>
-    <div class="row"><input type="checkbox" data-set="stores" ${S.stores===false?'':'checked'}><b>Steam, Epic and GOG games</b><small>Installed games show up on their own tabs and start through their launcher. For anything else (Battle.net, EA, Ubisoft, itch), put its desktop shortcuts in one of your game folders and they appear under PC.</small></div>
-    ${S.stores===false?'':`<div class="row"><label>Steam key</label><input class="w" type="password" data-set="steamweb" value="${esc(S.scrape.keys.steamweb||'')}" placeholder="optional: also list games you own but have not installed"><button class="btn" data-act="keysite" data-arg="https://steamcommunity.com/dev/apikey">Get a key</button></div><small>Steam only keeps a list of installed games on your PC. A free Steam Web API key lets Cove list the rest of your library. For the domain it asks for, anything works, for example localhost.</small>
-    ${STEAM&&STEAM.accts.length>1?`<div class="row"><label>Steam account</label><select data-set="steamid">${STEAM.accts.map(a=>opt(a.id,a.name||a.id,STEAM.sid)).join('')}</select><small>More than one account has signed in to Steam on this PC. Pick yours.</small></div>`:''}
-    ${STEAM?`<small class="dim" style="display:block;margin-top:6px">Found ${STEAM.n} installed Steam game${STEAM.n===1?'':'s'} in ${STEAM.libs.length?STEAM.libs.map(esc).join(', '):'no Steam library (Steam was not found)'}. ${S.scrape.keys.steamweb?(STEAM.sid?esc(STEAM.owned||''):'Could not tell which Steam account is signed in.'):''}</small>`:''}`}
     <div class="row"><input type="checkbox" data-set="src" data-arg="libretro" ${S.scrape.off.libretro?'':'checked'}><b>Box art scans</b><small>Real box scans for cartridge and disc systems.</small></div>
     <div class="row"><label>Pictures from</label><select data-set="only">${opt('','Best available',S.scrape.only||'')}${Object.keys(SRC).filter(id=>SRC[id].ready()).map(id=>opt(id,'Only '+SRC[id].name,S.scrape.only||'')).join('')}</select><small>Choose one, then "Scrape everything again". Matches you fixed by hand are kept.</small></div>
     <div class="row"><button class="btn pri" data-act="scrape">Scrape missing now</button><button class="btn" data-act="rescrape">Scrape everything again</button></div>
@@ -1829,12 +2298,7 @@ async function settings(t='lib'){
       ${(x.fields||[]).map(f=>`<div class="row"><label>${f[1]}</label><input class="w" type="text" data-set="key" data-arg="${f[0]}" value="${esc(K()[f[0]])}"></div>`).join('')}</div>`}).join('')}
     <div class="card"><b>ES-DE artwork</b><small style="display:block">If you already scrape with ES-DE (or Skyscraper set to write ES-DE media), point Cove at the ES-DE folder and it uses those covers first, with no lookups. It reads <code>downloaded_media</code>, including <code>physicalmedia</code>: real disc and cartridge scans, shown on the launch screen.</small>
       <div class="row"><code>${esc(S.esde||'not set')}</code><button class="btn" data-act="esde">Choose folder</button>${S.esde?'<button class="btn" data-act="noesde">Stop using it</button>':''}</div></div>
-`)}
-    ${adv('tidy','Advanced: tidy up files and custom systems',`<h3>Tidy up (optional)</h3><small>Moves loose files into one folder per system inside Cove's library, taking matching save files along. Use it for an Inbox of new downloads; you never have to.</small>
-    <div class="row"><button class="btn" data-act="inbox">Organize Inbox</button><button class="btn" data-act="orgother">Organize another folder</button><button class="btn" data-act="open" data-arg="${esc(S.library)}">Open library folder</button></div>
-    <h3>Custom systems</h3><small>For anything not built in. Folder id is a folder name Cove should recognise; extensions are separated by spaces.</small>
-    ${S.systems.map((s,i)=>`<div class="row"><code>${esc(s.id)} &middot; ${esc(s.name)} &middot; ${esc(s.exts.join(' '))}</code><button class="btn" data-act="delsys" data-arg="${i}">Remove</button></div>`).join('')}
-    <div class="row"><input type="text" id="nsid" placeholder="folder id"><input type="text" id="nsname" placeholder="Name"><input type="text" id="nsext" placeholder=".ext .ext2"><button class="btn" data-act="addsys">Add system</button></div>`)}`;
+`)}`;
   if(t==='emus'){
     const sysWith=systems().filter(s=>S.emus.some(e=>emuSys(e).includes(s.id)));
     body=`<div class="row"><button class="btn pri" data-act="scanemu">Scan a folder for emulators</button><button class="btn" data-act="addemu">Add an .exe by hand</button></div>
@@ -1873,57 +2337,18 @@ async function settings(t='lib'){
     <div class="card"><b>Discord overlay in games</b>
       <p class="dim">The overlay is drawn by Discord itself, per program, so it is switched on in Discord rather than here. With a game running: Discord Settings &rsaquo; Registered Games &rsaquo; "Add it" and pick the emulator, then turn its overlay on there and under Game Overlay.</p></div>
     <small>Some emulators post their own Discord status too. If you see two cards, turn the emulator's one off in its settings.</small>`}
-  if(t==='look'){const u=S.ui;body=`
-    <h3>Theme</h3>${sws(u.theme,'theme')}
-    <h3>Style</h3>${seg(STYLES,u.style||'frost','style')}
-    <h3>Layout</h3><div class="row">${LAYOUTS.map(x=>`<button class="btn ${x[0]===u.view?'pri':''}" data-act="view" data-arg="${x[0]}">${x[1]}</button>`).join('')}</div>
-    <small>Fine-tune any layout under Covers below.</small>
-    ${u.view==='ds'?`<div class="row"><label>Rows</label>${seg([['1','1'],['2','2'],['3','3'],['4','4'],['5','5'],['6','6']],String(u.rows||3),'rows')}</div>`:''}
-    ${S.order?.length?`<div class="row"><button class="btn" data-act="reorder">Reset game order</button><small>Takes out every empty slot and your own arrangement</small></div>`:''}
-    ${u.view==='shelf'?`<div class="row"><label>Shelf length</label>${seg([['12','12'],['24','24'],['48','48'],['0','All']],String(u.cap??24),'cap')}<small>After that many games, a Full library tile opens everything as a grid</small></div>`:''}
-    ${adv('covers','Covers',`
-    <div class="row"><label>Shape</label><select data-set="fit">${opt('box','Console box shapes, filled',u.fit||'box')}${opt('cover','All square, filled',u.fit||'box')}${opt('contain','Whole cover with a blurred edge',u.fit||'box')}</select></div>
-    <div class="row"><label>Icon size</label><input type="range" min="110" max="240" data-set="size" value="${u.size}"></div>
-    <div class="row"><label>Corners</label><select data-set="corners">${opt('soft','Soft',u.corners)}${opt('round','Extra round',u.corners)}${opt('sharp','Sharp',u.corners)}</select></div>
-    <div class="row"><label>Spacing</label>${seg([['compact','Compact'],['normal','Normal'],['roomy','Roomy']],u.sp||'normal','sp')}</div>
-    <div class="row"><label>Titles under covers</label><input type="checkbox" data-set="names" ${u.names===false?'':'checked'}></div>
-    <div class="row"><label>Game info</label><input type="checkbox" data-set="info" ${u.info===false?'':'checked'}><small>The title, details and art for the selected game</small></div>
-    <div class="row"><button class="btn" data-act="laydef">Reset covers</button></div>
-    `)}
-    ${adv('colours','Colour and background',`
-    <div class="row"><label>Accent colour</label><input type="color" data-set="accent" value="${esc(u.accent||'#ccff00')}"><button class="btn" data-act="noaccent">Use theme colour</button></div>
-    <div class="row"><label>Wallpaper</label><code>${esc(u.wall||'follows the selected game')}</code><button class="btn" data-act="wall">Choose image</button><button class="btn" data-act="nowall">Clear</button></div>
-    <small>Right-click any tab along the top (or a folder) to give that page its own background.</small>
-    `)}
-    ${adv('ct','Custom themes',`
-    <div class="row"><button class="btn" data-act="newtheme">New custom theme</button><small>Starts as a copy of the theme you are on, then change anything below.</small></div>
-    ${(ct=>ct?`<h3>Custom theme</h3>
-    <div class="row"><label>Name</label><input class="w" type="text" data-set="c.name" value="${esc(ct.name)}"></div>
-    <div class="row"><label>Colours</label>${[['acc','Accent'],['bg','Background'],['fg','Text'],['o1','Glow 1'],['o2','Glow 2'],['o3','Glow 3']].map(([k,n])=>`<label class="sm">${n}<input type="color" data-set="c.${k}" value="${hex6(ct[k])}"></label>`).join('')}</div>
-    <small>A light background makes the whole theme light: panels, text and glass follow it.</small>
-    <div class="row"><label>Glass</label><input type="range" min="0" max="100" data-set="c.glass" value="${ct.glass??40}"><label class="sm"><input type="checkbox" data-set="c.glow" ${ct.glow===false?'':'checked'}>Background glow</label></div>
-    <div class="row"><label>Font</label><select data-set="c.font">${[...new Set(Object.keys(FONTS).concat(ct.font))].map(f=>opt(f,f,ct.font)).join('')}</select><input class="w" type="text" data-set="c.fontx" placeholder="or type any Google Fonts name"></div>
-    <div class="row"><label>Colours from</label><select data-set="c.from">${opt('','Pick a theme to copy...','')}${THEMES.map(x=>opt(x[0],x[1],'')).join('')}</select><small>Copies that theme's colours into this one; change any of them after</small></div>
-    <div class="row"><label>Sounds</label><select data-set="c.pack">${opt('','Same as Settings',ct.pack||'')}${PACKS.map(x=>opt(x[0],x[1],ct.pack||'')).join('')}</select></div>
-    <div class="row"><label>Title font</label><select data-set="c.head">${opt('','Same as the font',ct.head||'')}${[...new Set(Object.keys(FONTS).concat(ct.head||[]))].map(f=>opt(f,f,ct.head||'')).join('')}</select></div>
-    <div class="row"><button class="btn bad" data-act="deltheme">Delete this theme</button></div>`:'')(ctheme())}
-    `)}
-    ${adv('slots','Saved layouts',`
-    <small>Each slot keeps a whole look: theme, style, layout and its settings, cover size and your arrangement. Save what you have now into a slot, and load it back any time.</small>
-    <div class="slots">${[...Array(8)].map((_,i)=>{const l=(S.layouts||[])[i];return `<div class="slot ${l?'':'empty'}"><b>${l?esc(l.name):'Empty'}</b>${l?`<small>${esc((THEMES.find(x=>x[0]===l.ui.theme)||[0,'Custom theme'])[1])} · ${esc((LAYOUTS.find(x=>x[0]===l.ui.view)||[0,''])[1])}</small>`:''}<span>${l?`<button class="btn" data-act="lload" data-arg="${i}">Load</button>`:''}<button class="btn" data-act="lsave" data-arg="${i}">${l?'Replace':'Save here'}</button>${l?`<button class="btn bad" data-act="ldel" data-arg="${i}">Clear</button>`:''}</span></div>`}).join('')}</div>
-    <div class="row"><label>Shuffle</label><input type="checkbox" data-set="shuffle" ${u.shuffle?'checked':''}><small>Each time Cove opens, pick one of your saved layouts at random</small></div>
-    `)}
-    ${adv('sound','Sound and motion',`
-    <div class="row"><label>Sound set</label>${seg(PACKS,u.pack||'soft','pack')}</div>
-    <div class="row"><label>Sounds</label><input type="checkbox" data-set="sound" ${u.sound?'checked':''}><input type="range" min="0" max="100" data-set="vol" value="${u.vol??70}"><button class="btn" data-act="sfx">Play them</button></div>
-    <div class="row"><label>Motion</label><select data-set="motion">${opt('full','Full',u.motion)}${opt('calm','Calm',u.motion)}${opt('off','Off',u.motion)}</select></div>
-    `)}
-    ${adv('start','Starting games',`
+  if(t==='look')body=lookPage();
+  if(t==='play'){const u=S.ui;body=`
+    <h3>Starting a game</h3>
     <div class="row"><label>When a game starts</label><select data-set="after">${opt('taskbar','Minimise Cove to the taskbar',u.after||'taskbar')}${opt('tray','Hide Cove in the system tray',u.after||'taskbar')}${opt('stay','Leave Cove open behind the game',u.after||'taskbar')}</select></div>
+    ${tog('confirm','Show the game\'s page first',u.confirm!==false,'Off: Play starts it straight away')}
+    <h3>Opening Cove</h3>
     <div class="row"><label>When Cove opens</label><select data-set="bootlast">${opt('','Show the library',u.bootlast?'1':'')}${opt('1','Start the last game I played',u.bootlast?'1':'')}</select><small>You get 3 seconds to stay in Cove instead</small></div>
-    <div class="row"><label>Preview card</label><input type="checkbox" data-set="confirm" ${u.confirm!==false?'checked':''}><small>Show the game, emulator and save check before starting</small></div>
-    <div class="row"><label>Recent strip</label><input type="checkbox" data-set="news" ${u.news!==false?'checked':''}><small>Last played and newly added games above the home screen</small></div>
-    `)}`}
+    ${tog('full','Fill the screen',u.full,'Goes full screen at your first key press or click')}
+    <h3>Controller</h3>
+    ${tog('swap','Swap A with B, and X with Y',u.swap,'For Nintendo-style pads')}
+    <small>Move with the d-pad or left stick. LB and RB change tab. Press a stick in to search, with letters on screen. Start opens settings.</small>
+    <h3>Your play</h3><div class="row"><button class="btn" data-act="stats">See your hours</button><button class="btn" data-act="clrlog">Clear the day-by-day record</button></div>`}
   if(t==='share')body=`
     <div class="card"><b>Desktop shortcut</b><p class="dim">Puts a Cove shortcut on this PC's desktop.</p><button class="btn pri" data-act="applnk">Create desktop shortcut</button></div>
     <div class="card"><b>Send to a friend</b><p class="dim">Makes Cove-share.zip with the launcher, your theme and your custom systems. No games, saves or folder paths are included. They unzip it, double-click Cove.vbs, and get the same setup walkthrough.</p><button class="btn pri" data-act="pack">Export share pack</button></div>
@@ -1933,25 +2358,38 @@ async function settings(t='lib'){
     <div class="card" style="text-align:center;padding:28px"><img src="/cove.ico" alt="" style="width:84px;height:84px;border-radius:22px;box-shadow:0 12px 30px var(--shade)">
       <h2 style="padding:14px 0 2px">Cove</h2>
       <p style="margin:0;font:600 13px var(--mono);letter-spacing:.08em">${INFO.version?'VERSION '+esc(INFO.version):'Close Cove and reopen it to see the version'}</p>
-      <p class="dim">One launcher for every emulator.</p>
+      <p class="dim">One launcher for everything you play.</p>
       <button class="btn pri xl" data-act="upd">Check for updates</button></div>
     <div class="card"><b>How updates work</b><p class="dim">Each time Cove opens it compares this version with the newest one at ${esc(INFO.repo?'github.com/'+INFO.repo:'its update address')}. If there is a newer one it shows what changed and asks before installing. Your games, settings and saves are never touched, and the version you had is kept in the data folder. You can also check any time with the button above.</p></div>
     <div class="row"><button class="btn" data-act="applnk">Add Cove to the desktop</button><button class="btn" data-act="site">Open the Cove page</button><button class="btn" data-act="open" data-arg="${esc(INFO.app)}">Open Cove's folder</button></div>
     <small>CALINADO &copy; ${new Date().getFullYear()} &middot; <a href="https://calinado.com" target="_blank" rel="noopener" style="color:var(--acc)">calinado.com</a></small>`;
   modal('Settings',body,'<button class="btn pri" data-act="x">Done</button>',tabsHtml);
+  $('#layer .modal h2').textContent=t==='look'?'Customize':'Settings';
   $('#layer .scrim')?.classList.toggle('peek',t==='look');   // on Look, the panel moves aside so every change shows on the library behind it
-  const E=id=>S.emus.find(e=>e.id===id), again=()=>settings(t);
+  const E=id=>S.emus.find(e=>e.id===id), again=()=>settings(t), swapAt=(all,id,d)=>{const i=all.indexOf(id),j=i+d;if(j>=0&&j<all.length)[all[i],all[j]]=[all[j],all[i]];return all};
   if(t==='emus')coreMarks();
   if(t==='share')$('#impf').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!o.cove)throw 0;
-    S.ui={...structuredClone(DEF.ui),...o.ui};S.themes=[...(S.themes||[]),...(o.themes||[]).filter(t=>!(S.themes||[]).some(x=>x.id===t.id))];
-    S.layouts=o.layouts||S.layouts;S.cols=[...(S.cols||[]),...(o.cols||[]).filter(c=>!(S.cols||[]).some(x=>x.id===c.id))];save();look();render();toast('Setup imported');again()}catch{toast('That file is not a Cove setup')}};
+    S.ui={...structuredClone(DEF.ui),...S.ui,...cleanUi(o.ui),theme:/^(c:\w+|[a-z]+)$/.test(o.ui?.theme)?o.ui.theme:'frost'};S.themes=[...(S.themes||[]),...(o.themes||[]).map(cleanTheme).filter(t=>t&&!(S.themes||[]).some(x=>x.id===t.id))];
+    S.layouts=Array.isArray(o.layouts)?o.layouts.slice(0,12).map(l=>l&&{name:String(l.name||'Look').slice(0,40),ui:{...cleanUi(l.ui),theme:/^(c:\w+|[a-z]+)$/.test(l.ui?.theme)?l.ui.theme:'frost'},order:Array.isArray(l.order)?l.order.map(String):null}):S.layouts;S.cols=[...(S.cols||[]),...(o.cols||[]).filter(c=>!(S.cols||[]).some(x=>x.id===c.id))];save();look();render();toast('Setup imported');again()}catch{toast('That file is not a Cove setup')}};
   onChange=(k,v,arg)=>{
     if(k.startsWith('c.')){const ct=ctheme();if(!ct)return;k=k.slice(2);
       if(k==='fontx'){if(!v.trim())return;k='font';v=v.trim()}
       if(k==='from'){if(!v)return;const d=document.documentElement,keep=d.dataset.theme,saved=CV.map(x=>[x,d.style.getPropertyValue(x)]);CV.forEach(x=>d.style.removeProperty(x));d.dataset.theme=v;const c=getComputedStyle(d),g=x=>hex6(c.getPropertyValue(x));
         Object.assign(ct,{acc:g('--acc'),bg:g('--bg'),fg:g('--fg'),o1:g('--o1'),o2:g('--o2'),o3:g('--o3')});d.dataset.theme=keep;saved.forEach(([x,y])=>y&&d.style.setProperty(x,y));look();save();return again()}
       ct[k]=k==='glass'?+v:v;look();save();return k==='font'&&!FONTS[v]?again():undefined}
-    if(t==='look'){S.ui[k]=k==='size'||k==='vol'?+v:v;look();save();if(k==='vol'||k==='sound')blip('ok');if(k==='news')render(true);return}
+    if(t==='look'||t==='play'){
+      const n=['size','vol','rad','gap','bgd','bgb','wash','uiz'].includes(k);
+      if(k==='rail'){const on=new Set(railOrder().filter(railOn));v?on.add(arg):on.delete(arg);S.ui.rails=[...on];save();return render(true)}
+      if(k==='tabx'){const off=new Set(S.ui.tabOff||[]);v?off.delete(arg):off.add(arg);S.ui.tabOff=[...off];save();return render(true)}
+      if(k==='lname'){S.layouts[arg].name=v.trim()||'Look '+(+arg+1);return save()}
+      if(k.startsWith('dn.')){const d=S.ui.dn=S.ui.dn||{from:7,to:19,day:'daylight',night:S.ui.theme};d[k.slice(3)]=/from|to/.test(k)?+v:v;save();dayNight();return k==='dn.on'?again():undefined}
+      if(k.startsWith('b.')){S.ui['no'+k.slice(2)]=!v;look();save();return}
+      if(k==='cssx'){S.ui.cssoff=!v;look();return save()}
+      if(k==='fontx'){if(!v.trim())return;k='font';v=v.trim()}
+      S.ui[k]=n?+v:v; if(k==='accent')S.ui.tone=false; if(k==='rad')delete S.ui.corners; if(k==='gap')delete S.ui.sp;
+      look();save();if(k==='sound')blip('ok');if(k==='h24')tick();if(['news','logos','names'].includes(k))render(true);if(['tone','css','font'].includes(k))return again();return}
+    if(k==='store1'){S.storesOff=S.storesOff||{};v?delete S.storesOff[arg]:S.storesOff[arg]=1;save();return scan().then(()=>render(true))}
+    if(k==='showall'){S.ui.show=v?'all':'installed';save();return render(true)}
     if(t==='discord'){S.discord[k]=typeof v==='string'?v.trim():v;save();return syncPresence().then(again)}
     if(k==='def'){S.defaults[arg]=v;save();return}
     if(k==='only'){S.scrape.only=v;save();return}
@@ -2017,29 +2455,48 @@ async function settings(t='lib'){
       try{await api('discord',{clientId:did(),activity:{type:0,details:'In the library',state:'Choosing a game',timestamps:{start:BOOT},assets:{large_image:'cove',large_text:'Cove'}}});DERR=''}catch(e){DERR=e.message;d.on=true;save();return again()}   // stays on, showing why, and keeps retrying
       d.on=true;save();blip('ok');toast('Connected. Check your Discord profile');return again()}
     if(a==='sfx'){['move','tab','ok','back','open','launch'].forEach((k,i)=>setTimeout(()=>blip(k),i*650));return}
-    if(a==='sp'||a==='rows'||a==='cap'){S.ui[a]=a==='sp'?arg:+arg;render();look();save();return again()}
+    if(a==='rows'||a==='cap'){S.ui[a]=+arg;look();render(true);save();return again()}
+    if(['fx','live','dock','tabs','motion'].includes(a)){S.ui[a]=arg;look();render(true);save();blip('tab');return again()}
+    if(a==='railup'||a==='raildn'){S.ui.railOrd=swapAt(railOrder(),arg,a==='railup'?-1:1);save();render(true);return again()}
+    if(a==='tabxup'||a==='tabxdn'){S.ui.tabOrd=swapAt(ALLTABS.map(x=>x[0]),arg,a==='tabxup'?-1:1);save();render(true);return again()}
+    if(a==='mix'){mixLook();blip('ok');return again()}
+    if(a==='unmix'){S.ui=JSON.parse(MIXED);MIXED=null;look();save();render(true);return again()}
+    if(a==='amb'){$('#layer').innerHTML='';AWAY=Date.now();mx=NaN;return ambient()}
+    if(a==='copylook'){await navigator.clipboard.writeText(lookCode());return toast('Look code copied. Paste it anywhere')}
+    if(a==='uselook'){MIXED=JSON.stringify(S.ui);useCode($('#lcode').value);toast('Look applied. Undo is at the top');return again()}
+    if(a==='smenu')return startMenu();
+    if(a==='stats')return stats();
+    if(a==='clrlog'){S.log=[];save();return toast('Cleared. Total hours are kept')}
     if(a==='reorder'){snap();S.order=null;S.ui.sort='console';save();render(true);toast('Order reset. Ctrl+Z brings it back');return again()}
-    if(a==='laydef'){['fit','size','corners','sp','info','names','rows'].forEach(k=>k in DEF.ui?S.ui[k]=structuredClone(DEF.ui[k]):delete S.ui[k]);render(true);look();save();return again()}
+    if(a==='laydef'){['fit','size','corners','sp','info','names','rows','rad','gap','fx'].forEach(k=>k in DEF.ui?S.ui[k]=structuredClone(DEF.ui[k]):delete S.ui[k]);render(true);look();save();return again()}
     if(a==='lsave'){saveLayout(+arg);blip('ok');toast('Saved to slot '+(+arg+1));return again()}
     if(a==='lload'){loadLayout(+arg);blip('ok');return again()}
     if(a==='ldel'){S.layouts[+arg]=null;save();return again()}
-    if(a==='exp'){const o={cove:1,ui:{...S.ui,wall:'',walls:{}},themes:S.themes||[],layouts:S.layouts||[],cols:S.cols||[]};const u=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='cove-setup.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);return toast('Saved cove-setup.json to your Downloads')}
+    if(a==='exp'){const o={cove:1,ui:{...S.ui,wall:'',walls:{},css:''},themes:S.themes||[],layouts:S.layouts||[],cols:S.cols||[]};const u=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='cove-setup.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);return toast('Saved cove-setup.json to your Downloads')}
     if(a==='newtheme'){OPEN.add('ct');newTheme();blip('ok');return again()}
     if(a==='deltheme'){S.themes=S.themes.filter(x=>x!==ctheme());S.ui.theme='frost';look();save();return again()}
     if(a==='noaccent'){S.ui.accent='';look();save();return again()}
     if(a==='theme'||a==='view'||a==='style'||a==='pack'){S.ui[a]=arg;if(a==='theme')delete S.ui.accent;   // a new theme brings its own accent
       look();save();blip('tab');return again()}
     if(a==='reart'){for(const k in S.art)if(!S.art[k]){delete S.art[k];delete S.meta[k]}LRFAIL.clear();save();closeModal();return toast('Looking for covers')}
-    if(a==='wall'){const p=await pick('image');if(p){S.ui.wall=p;look();save();again()}return}
+    if(a==='wall'){const p=await pick('wall');if(p){S.ui.wall=p;look();save();again()}return}
     if(a==='nowall'){S.ui.wall='';look();save();return again()}
     if(a==='upd')return checkUpdate(true);
     if(a==='site'){if(INFO.repo)openLink('https://github.com/'+INFO.repo);return}
     if(a==='applnk'){await api('shortcut',{name:'Cove'});return toast('Cove is on your desktop')}
-    if(a==='pack'){const r=await api('pack',{preset:JSON.stringify({ui:{...S.ui,wall:'',walls:{}},systems:S.systems,discord:{...S.discord,on:false}})});toast('Saved '+r.path);return api('open',{path:dir(r.path)})}
+    if(a==='pack'){const r=await api('pack',{preset:JSON.stringify({ui:{...S.ui,wall:'',walls:{},css:''},systems:S.systems,discord:{...S.discord,on:false}})});toast('Saved '+r.path);return api('open',{path:dir(r.path)})}
     if(a==='rewiz'){S.setup=false;return wizard(0)}
   };
 }
 
+// shown once to people coming from an older version: their look is kept in a slot before anything changes
+function welcome15(){
+  const L=S.layouts=S.layouts||[]; let i=[...Array(12).keys()].find(n=>!L[n]); if(i===undefined)i=11; saveLayout(i); L[i].name='Before 1.5'; save();
+  modal('Cove has a new look',`<p>Stage puts the game you are on across the whole screen, with your library in rows underneath. Everything about it can be changed in Customize, and your current look is already saved as "Before 1.5".</p>
+    <div class="lays">${['stage','bento',S.ui.view].filter((x,n,a)=>a.indexOf(x)===n).map(id=>{const x=LAYOUTS.find(l=>l[0]===id);return `<button data-act="v" data-arg="${id}"><svg class="lp" viewBox="0 0 32 22">${LAYPIC[id]}</svg>${id===S.ui.view?'Keep '+x[1]:x[1]}</button>`}).join('')}</div>
+    <p class="dim">New: Epic games are back, with the rest of your Epic library. Ctrl+K searches everything. Xbox app, EA, Ubisoft, Battle.net and Riot games are found too.</p>`,'<button class="btn" data-act="x">Keep what I have</button><button class="btn pri xl" data-act="v" data-arg="stage">Try Stage</button>');
+  onChange=()=>{}; onAct=(a,arg)=>{if(a==='v'&&arg!==S.ui.view){S.ui.view=arg;if(arg==='stage')S.ui.tone=true;look();save()}$('#layer').innerHTML='';render();blip('ok')};
+}
 /* first-run walkthrough: three steps, nothing gets moved */
 async function wizard(step){
   if(INFO.android&&!INFO.storage){
@@ -2101,7 +2558,7 @@ async function checkUpdate(manual){
   S={...structuredClone(DEF),...raw,ui:{...DEF.ui,...raw.ui},discord:{...DEF.discord,...raw.discord},scrape:{...structuredClone(DEF.scrape),...raw.scrape}};
   if(!S.scrape.order.includes('steam'))S.scrape.order.splice(Math.max(0,S.scrape.order.indexOf('wiki')),0,'steam');
   if(S.artV!==2){S.artV=2;for(const k in S.art)if(!S.art[k])delete S.art[k]}   // retry covers recorded as missing by older versions
-  if(S.ui.v2!==2){S.ui.v2=2;S.ui.view='shelf'}   // one-time switch to the current default layout
+  if(S.ui.v2!==2){S.ui.v2=2;if(raw.setup)S.ui.view='shelf'}   // one-time switch to the current default layout
   for(const u of [S.ui,...(S.layouts||[]).map(l=>l?.ui)])if(u?.view==='home')u.view='ds';   // the old Home layout is now the Home Menu
   if(!LAYOUTS.some(l=>l[0]===S.ui.view))S.ui.view='shelf';
   if(!S.users?.length){S.users=[{id:'p1',name:'Player 1',col:'#19d3c5'}];S.user='p1'}
@@ -2110,9 +2567,11 @@ async function checkUpdate(manual){
   if(S.ui.shuffle){const L=(S.layouts||[]).map((l,i)=>l?i:-1).filter(i=>i>=0);if(L.length)loadLayout(L[Math.floor(Math.random()*L.length)])}   // like the 3DS's theme shuffle
   look();
   if((INFO.v||1)<VER)setTimeout(()=>toast('Update ready: close Cove, wait 10 seconds, then reopen it'),1500);
-  if(!S.setup)return wizard(0);
+  if(!S.setup){if(S.ui.tone===undefined)S.ui.tone=true;return wizard(0)}
   await scan();render();
-  const lastG=S.ui.bootlast&&!NOW&&GAMES.filter(g=>gs(g.id).last&&!g.owned).sort((a,b)=>gs(b.id).last-gs(a.id).last)[0];
+  const fresh15=raw.setup&&!S.n15; S.n15=1; if(!raw.setup&&S.ui.tone===undefined)S.ui.tone=true; if(fresh15)welcome15(); dayNight();
+  if(S.ui.full){const go=()=>{removeEventListener('pointerdown',go);removeEventListener('keydown',go);if(!document.fullscreenElement)fullscreen()};addEventListener('pointerdown',go);addEventListener('keydown',go)}
+  const lastG=!fresh15&&S.ui.bootlast&&!NOW&&GAMES.filter(g=>gs(g.id).last&&!g.owned).sort((a,b)=>gs(b.id).last-gs(a.id).last)[0];
   if(lastG){   // like a handheld that goes straight back into your game; any key, button or click stays in Cove
     let go=true; const stop=()=>{if(go){go=false;$('#bootgo')?.remove();toast('Staying in Cove')}};
     document.body.insertAdjacentHTML('beforeend',`<div id="bootgo" class="glass">Starting <b>${esc(lastG.title)}</b>… press any key or button to stay in Cove</div>`);

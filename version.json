@@ -1,5 +1,5 @@
 {
-  "version": "1.4.8",
+  "version": "1.5.0",
   "repo": "calinado/cove",
-  "notes": "Home Menu now looks like the 3DS: every page is a full board of slots, with empty places shown faintly. Grid is now a wall of big covers with titles, scrolling down. The random game button only picks games that are installed."
+  "notes": "Epic games are back: Cove reads the new Epic launcher, including games you own but have not installed, their artwork and your play time. New Stage layout fills the screen with the game you are on, with your library in rows below. New Bento layout with tile sizes you choose. Ctrl+K searches games, settings and commands. Customize is rebuilt: sliders for size, corners and spacing, tabs on any side, colours that follow the game, moving and video backgrounds, any font, day and night themes, 12 saved looks, shareable look codes and your own CSS. Also finds Xbox app, EA, Ubisoft, Battle.net and Riot games. Your current look is saved before anything changes."
 }

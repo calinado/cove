@@ -164,10 +164,10 @@ $done = New-Object System.Collections.ArrayList      # finished sessions waiting
 $lastSeen = Get-Date
 $quitAt = $null
 
-function Send($res, [int]$code, [byte[]]$bytes, $type) {
+function Send($res, [int]$code, [byte[]]$bytes, $type, $cache = 'no-store') {
   $res.StatusCode = $code
   $res.ContentType = $type
-  $res.Headers['Cache-Control'] = 'no-store'
+  $res.Headers['Cache-Control'] = $cache
   $res.Headers['X-Content-Type-Options'] = 'nosniff'; $res.Headers['X-Frame-Options'] = 'DENY'; $res.Headers['Referrer-Policy'] = 'no-referrer'   # no other site can frame Cove and click it for you
   $res.ContentLength64 = $bytes.Length
   $res.OutputStream.Write($bytes, 0, $bytes.Length)
@@ -206,6 +206,85 @@ function Walk($dir, [int]$depth, $exts, $out, [int]$rootLen) {
     Walk $d.FullName ($depth - 1) $exts $out $rootLen
   }
 }
+function Read-Shared($p) {   # a launcher may have its own files open: read them without locking it out
+  if (-not (Test-Path -LiteralPath $p)) { return '' }
+  try {
+    $fs = [IO.File]::Open($p, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]'ReadWrite, Delete')
+    try { return (New-Object IO.StreamReader($fs, $Utf8)).ReadToEnd() } finally { $fs.Dispose() }
+  } catch { return '' }
+}
+# Epic keeps its games in one of three places, depending on the launcher's age. This only hands the files to the page, which works out the games.
+function Epic-Files {
+  $new = Join-Path $env:LOCALAPPDATA 'com.epicgames.eglv2'; $old = Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data'
+  $e = @{ log = (Read-Shared (Join-Path $new 'installations.jsonl')); catalog = (Read-Shared (Join-Path $new 'cache\prod\catalog-cache.json')); oldcat = (Read-Shared (Join-Path $old 'Catalog\catcache.bin')) }
+  $items = @(); $egi = @(); $libs = @(); $time = @()
+  foreach ($d in @((Join-Path $new 'import-scan\v1-items'), (Join-Path $old 'Manifests'))) { foreach ($f in @(Get-ChildItem -LiteralPath $d -Filter '*.item' -ErrorAction SilentlyContinue)) { $items += [string](Read-Shared $f.FullName) } }
+  foreach ($f in @(Get-ChildItem -LiteralPath (Join-Path $env:ProgramData 'Epic\EpicOnlineServicesShared\InstallHelper\InstalledItems') -Filter '*.egi' -ErrorAction SilentlyContinue)) { $egi += [string](Read-Shared $f.FullName) }
+  foreach ($a in @(Get-ChildItem -LiteralPath (Join-Path $new 'cache\prod\account') -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1)) {
+    $libs += [string]((Read-Shared (Join-Path $a.FullName 'library-cache.json')) -replace '"(stateToken|data)"\s*:\s*"[^"]*"', '"$1":""')   # the ownership seal is Epic's business, not the page's
+    $time += [string](Read-Shared (Join-Path $a.FullName 'playtime-cache.json'))
+  }
+  $e.items = @($items); $e.egi = @($egi); $e.library = @($libs); $e.playtime = @($time)
+  $e.here = [bool]((Test-Path -LiteralPath $new) -or (Test-Path -LiteralPath $old))
+  return $e
+}
+function Reg-Kids($path) { return @(Get-ChildItem $path -ErrorAction SilentlyContinue | ForEach-Object { Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue }) }
+function Other-Stores($out, $log) {   # each launcher on its own, so one odd entry never hides the rest
+  try {
+    foreach ($k in @(Get-ChildItem 'HKLM:\SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs' -ErrorAction SilentlyContinue)) {
+      $d = [string](Get-ItemProperty $k.PSPath).InstallDir; if (-not $d) { continue }
+      $d = [IO.Path]::GetFullPath($d).TrimEnd('\'); if ($d -match '\\steamapps\\' -or -not (Test-Path -LiteralPath $d)) { continue }
+      [void]$out.Add(@{ store = 'ubisoft'; id = $k.PSChildName; name = (Split-Path $d -Leaf); uri = 'uplay://launch/' + $k.PSChildName + '/0'; dir = $d })
+    }
+  } catch { [void]$log.Add('Ubisoft: ' + $_.Exception.Message) }
+  try {
+    $ea = @{}
+    foreach ($g in @(Reg-Kids 'HKLM:\SOFTWARE\WOW6432Node\EA Games') + @(Reg-Kids 'HKLM:\SOFTWARE\EA Games')) {
+      $d = ([string]$g.'Install Dir').TrimEnd('\'); if (-not $d -or $ea[$d] -or $d -match '\\steamapps\\') { continue }
+      $id = [regex]::Match((Read-Shared (Join-Path $d '__Installer\installerdata.xml')), '(?i)<contentID>\s*([^<\s]+)').Groups[1].Value
+      if (-not $id) { continue }
+      $ea[$d] = 1; $n = [string]$g.DisplayName; if (-not $n) { $n = Split-Path $d -Leaf }
+      [void]$out.Add(@{ store = 'ea'; id = $id; name = $n; uri = 'origin2://game/launch?offerIds=' + $id; dir = $d })
+    }
+  } catch { [void]$log.Add('EA: ' + $_.Exception.Message) }
+  try {
+    $un = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'
+    $bn = [string](Get-ItemProperty ($un + '\Battle.net') -ErrorAction SilentlyContinue).InstallLocation
+    $codes = @{ prometheus = 'Pro'; fenris = 'Fen'; diablo3 = 'D3'; hero = 'Hero'; heroes = 'Hero'; hs_beta = 'WTCG'; s1 = 'S1'; s2 = 'S2'; w3 = 'W3'; w1r = 'W1R'; w2r = 'W2R'; wow = 'WoW'; wow_classic = 'WoWC'; wow_classic_era = 'WoWC'; osi = 'OSI'; anbs = 'ANBS'; auks = 'AUKS'; odin = 'ODIN'; lazarus = 'LAZR'; zeus = 'ZEUS'; fore = 'FORE'; viper = 'VIPR'; rtro = 'RTRO'; wlby = 'WLBY' }
+    if ($bn) {
+      foreach ($g in @(Reg-Kids $un)) {
+        $u = [regex]::Match([string]$g.UninstallString, '--uid=([\w]+)').Groups[1].Value
+        if (-not $u -or -not $codes[$u]) { continue }
+        [void]$out.Add(@{ store = 'battlenet'; id = $u; name = [string]$g.DisplayName; uri = (Join-Path $bn 'Battle.net.exe'); args = '--exec="launch ' + $codes[$u] + '"'; dir = [string]$g.InstallLocation })
+      }
+    }
+  } catch { [void]$log.Add('Battle.net: ' + $_.Exception.Message) }
+  try {
+    $rd = Join-Path $env:ProgramData 'Riot Games'
+    $rc = [regex]::Match((Read-Shared (Join-Path $rd 'RiotClientInstalls.json')), '"rc_(?:default|live)"\s*:\s*"([^"]+)"').Groups[1].Value -replace '\\\\', '\' -replace '/', '\'
+    $names = @{ valorant = 'VALORANT'; league_of_legends = 'League of Legends'; bacon = 'Legends of Runeterra'; lion = '2XKO' }
+    if ($rc) {
+      foreach ($m in @(Get-ChildItem -LiteralPath (Join-Path $rd 'Metadata') -Directory -ErrorAction SilentlyContinue)) {
+        $p = $m.Name.Split('.'); if ($p.Count -lt 2 -or $p[1] -ne 'live' -or -not $names[$p[0]]) { continue }
+        $y = Read-Shared (Join-Path $m.FullName ($m.Name + '.product_settings.yaml'))
+        $d = [regex]::Match($y, 'product_install_full_path:\s*"([^"]+)"').Groups[1].Value -replace '/', '\'
+        if (-not $d -or -not (Test-Path -LiteralPath $d)) { continue }
+        [void]$out.Add(@{ store = 'riot'; id = $p[0]; name = $names[$p[0]]; uri = $rc; args = '--launch-product=' + $p[0] + ' --launch-patchline=live'; dir = $d })
+      }
+    }
+  } catch { [void]$log.Add('Riot: ' + $_.Exception.Message) }
+  try {
+    foreach ($dr in @([IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady })) {
+      $f = Join-Path $dr.RootDirectory.FullName '.GamingRoot'; if (-not (Test-Path -LiteralPath $f)) { continue }
+      $b = [IO.File]::ReadAllBytes($f); if ($b.Length -lt 10) { continue }
+      $root = Join-Path $dr.RootDirectory.FullName ([Text.Encoding]::Unicode.GetString($b, 8, $b.Length - 8).Split([char]0)[0])
+      foreach ($g in @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue)) {
+        $x = Read-Shared (Join-Path $g.FullName 'Content\MicrosoftGame.config')
+        if ($x) { [void]$out.Add(@{ store = 'xboxpc'; id = ''; name = $g.Name; xml = $x; dir = (Join-Path $g.FullName 'Content') }) }   # the page works out the app's address from this file
+      }
+    }
+  } catch { [void]$log.Add('Xbox: ' + $_.Exception.Message) }
+}
 function Pick($kind) {
   if ($env:COVE_PICK) { return $env:COVE_PICK }   # test hook
   Add-Type -AssemblyName System.Windows.Forms
@@ -220,6 +299,7 @@ function Pick($kind) {
     } else {
       $d = New-Object System.Windows.Forms.OpenFileDialog
       if ($kind -eq 'exe') { $d.Filter = 'Programs (*.exe)|*.exe|All files|*.*' }
+      if ($kind -eq 'wall') { $d.Filter = 'Images and videos|*.png;*.jpg;*.jpeg;*.webp;*.gif;*.mp4;*.webm' }
       if ($kind -eq 'image') { $d.Filter = 'Images|*.png;*.jpg;*.jpeg;*.webp;*.gif' }
       if ($d.ShowDialog($owner) -eq 'OK') { return $d.FileName }
     }
@@ -250,7 +330,7 @@ function Fix-Links {   # older shortcuts started PowerShell or Cove.bat, which f
     Set-ItemProperty -LiteralPath "$k\shell\open\command" -Name '(default)' -Value $cmd
   }
 }
-$linksFixed = $false
+$linksFixed = $false; $kept = $false
 function Tag-Cove {   # gives Cove's window its own taskbar identity; repeated because Edge can put its own back
   if (-not $HasWin) { return }
   try {
@@ -328,11 +408,11 @@ function Handle($ctx) {
   if ($path -eq '/cove.ico') { Send $res 200 ([IO.File]::ReadAllBytes((Join-Path $App 'cove.ico'))) 'image/x-icon'; return }
   if ($req.Headers['X-Token'] -ne $Token -and $req.QueryString['t'] -ne $Token) { Json $res @{ error = 'bad token' } 403; return }
 
-  if ($path -eq '/file') {   # images only: custom artwork and wallpapers
+  if ($path -eq '/file') {   # pictures and video wallpapers only
     $p = $req.QueryString['p']
-    $types = @{ '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.webp' = 'image/webp'; '.gif' = 'image/gif' }
+    $types = @{ '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.webp' = 'image/webp'; '.gif' = 'image/gif'; '.mp4' = 'video/mp4'; '.webm' = 'video/webm' }
     $t = $types[[IO.Path]::GetExtension($p).ToLower()]
-    if ($t -and (Test-Path -LiteralPath $p -PathType Leaf)) { Send $res 200 ([IO.File]::ReadAllBytes($p)) $t } else { Json $res @{ error = 'not found' } 404 }
+    if ($t -and (Test-Path -LiteralPath $p -PathType Leaf) -and (Get-Item -LiteralPath $p).Length -lt 314572800) { Send $res 200 ([IO.File]::ReadAllBytes($p)) $t 'private, max-age=600' } else { Json $res @{ error = 'not found' } 404 }
     return
   }
 
@@ -341,6 +421,8 @@ function Handle($ctx) {
   if ($path -eq '/api/state') {
     if ($req.HttpMethod -eq 'POST') {
       [void](New-Item -ItemType Directory -Force -Path $Data)
+      if (-not $body.TrimStart().StartsWith('{')) { throw 'Those settings look incomplete, so they were not saved' }
+      if (-not $script:kept -and (Test-Path -LiteralPath $statePath)) { $script:kept = $true; Copy-Item -LiteralPath $statePath -Destination (Join-Path $Data 'state.previous.json') -Force }   # what you had when Cove opened
       [IO.File]::WriteAllText("$statePath.tmp", $body, $Utf8)
       Move-Item -LiteralPath "$statePath.tmp" -Destination $statePath -Force
       Json $res @{ ok = $true }
@@ -349,6 +431,8 @@ function Handle($ctx) {
       if (-not (Test-Path -LiteralPath $f)) { $f = Join-Path $Data 'preset.json' }
       $txt = '{}'
       if (Test-Path -LiteralPath $f) { $txt = [IO.File]::ReadAllText($f, $Utf8) }
+      $prev = Join-Path $Data 'state.previous.json'
+      if (-not $txt.Trim([char]0, ' ', "`r", "`n").EndsWith('}') -and (Test-Path -LiteralPath $prev)) { $txt = [IO.File]::ReadAllText($prev, $Utf8) }   # cut off by a crash or power loss: use the last good copy
       Send $res 200 $Utf8.GetBytes($txt) 'application/json'
     }
     return
@@ -367,7 +451,7 @@ function Handle($ctx) {
       $ra = Join-Path $Data 'retroarch-cove.cfg'
       # rewritten each start so every copy gets the current lines: sound on, not muted, through the driver that follows Windows' default speakers
       [void](New-Item -ItemType Directory -Force -Path $Data); [IO.File]::WriteAllText($ra, "input_menu_toggle_gamepad_combo = `"4`"`r`naudio_enable = `"true`"`r`naudio_mute_enable = `"false`"`r`naudio_driver = `"xaudio`"`r`naudio_device = `"`"`r`n")
-      Json $res @{ v = 13; version = [string]$ver.version; repo = [string]$ver.repo; sep = [string][IO.Path]::DirectorySeparatorChar; app = $App; appdata = $env:APPDATA; local = $env:LOCALAPPDATA
+      Json $res @{ v = 14; prog = $env:ProgramData; version = [string]$ver.version; repo = [string]$ver.repo; sep = [string][IO.Path]::DirectorySeparatorChar; app = $App; appdata = $env:APPDATA; local = $env:LOCALAPPDATA
         docs = [Environment]::GetFolderPath('MyDocuments'); desktop = [Environment]::GetFolderPath('Desktop') }
     }
     '/api/ping' { Sweep; Tag-Cove; $d = @($done); $done.Clear(); Json $res @{ done = $d; running = $running.Count; ids = @($running | ForEach-Object { $_.id }) } }
@@ -392,6 +476,11 @@ function Handle($ctx) {
     }
     '/api/drop' {   # a game dropped onto the window becomes a shortcut in Cove's PC folder
       $pc = Join-Path ([string]$j.lib) 'ROMs\PC'; [void](New-Item -ItemType Directory -Force -Path $pc)
+      if ($j.from) {   # picked from the Start menu list: only shortcuts, and only from there
+        $src = [IO.Path]::GetFullPath([string]$j.from); $okd = @([Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('CommonPrograms')) | Where-Object { $_ -and $src.StartsWith($_.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase) }
+        if (-not $okd -or @('.lnk', '.url') -notcontains [IO.Path]::GetExtension($src).ToLowerInvariant()) { throw 'not a Start menu shortcut' }
+        $to = Join-Path $pc ([IO.Path]::GetFileName($src)); Copy-Item -LiteralPath $src -Destination $to -Force; Json $res @{ path = $to }; break
+      }
       if ($j.exe) {
         $exe = [string]$j.exe
         if ([IO.Path]::GetExtension($exe) -ne '.exe' -or -not (Test-Path -LiteralPath $exe)) { throw 'not a program' }
@@ -465,6 +554,7 @@ function Handle($ctx) {
       if ($j.uri) {
         $a = @{ FilePath = [string]$j.uri }
         if ($j.uri -notmatch '^[a-z][\w.+-]+:') { $a.WorkingDirectory = Split-Path ([string]$j.uri) }   # a plain program path, as GOG gives
+        if ($j.args) { $a.ArgumentList = [string]$j.args }
         Start-Process @a
         [void]$running.Add(@{ id = $j.id; p = $null; dir = [string]$j.dir; t = Get-Date })
         Hide-Cove ([string]$j.after)
@@ -498,16 +588,14 @@ function Handle($ctx) {
           }
         }
       } catch { $log += 'Steam scan stopped: ' + $_.Exception.Message }
-      foreach ($m in @(Get-ChildItem -LiteralPath (Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data\Manifests') -Filter '*.item' -ErrorAction SilentlyContinue)) {
-        try { $e = [IO.File]::ReadAllText($m.FullName) | ConvertFrom-Json } catch { continue }
-        if ($e.AppCategories -and -not ($e.AppCategories -contains 'games')) { continue }   # skips Unreal Engine and other tools
-        [void]$out.Add(@{ store = 'epic'; id = $e.AppName; name = $e.DisplayName; uri = 'com.epicgames.launcher://apps/' + $e.CatalogNamespace + '%3A' + $e.CatalogItemId + '%3A' + $e.AppName + '?action=launch&silent=true'; dir = [string]$e.InstallLocation })
-      }
       foreach ($k in @(Get-ChildItem 'HKLM:\SOFTWARE\WOW6432Node\GOG.com\Games' -ErrorAction SilentlyContinue)) {
         $g = Get-ItemProperty $k.PSPath
         if (-not $g.exe -or $g.dependsOn) { continue }   # dependsOn marks add-ons
         [void]$out.Add(@{ store = 'gog'; id = [string]$g.gameID; name = $g.gameName; uri = $g.exe; dir = [string]$g.path })
       }
+      $more = New-Object System.Collections.ArrayList; Other-Stores $out $more; $log += @($more)
+      $epic = @{}; try { $epic = Epic-Files } catch { $log += 'Epic files not read: ' + $_.Exception.Message }
+      $log += 'Epic: new launcher list ' + ([string]$epic.log).Length + ' bytes, ' + @($epic.items).Count + ' older manifests, ' + @($epic.egi).Count + ' shared installs, library ' + ([string]@($epic.library)[0]).Length + ' bytes'
       $sid = ''
       try { $lu = [IO.File]::ReadAllText((Join-Path $sp 'config\loginusers.vdf')); $m = [regex]::Match($lu, '(?i)"(\d{17})"\s*\{[^}]*"MostRecent"\s+"1"'); if (-not $m.Success) { $m = [regex]::Match($lu, '"(\d{17})"') }; if ($m.Success) { $sid = $m.Groups[1].Value } } catch {}   # the signed-in Steam account, for listing games not installed
       $want = [string]$j.sid; if ($want -notmatch '^\d{17}$') { $want = $sid }
@@ -523,7 +611,7 @@ function Handle($ctx) {
       } catch { $log += 'Steam play times not read: ' + $_.Exception.Message }
       $accts = @(); try { foreach ($u in [regex]::Matches($lu, '"(\d{17})"\s*\{([^}]*)\}')) { $accts += @{ id = $u.Groups[1].Value; name = [regex]::Match($u.Groups[2].Value, '(?i)"PersonaName"\s+"([^"]*)"').Groups[1].Value } } } catch {}
       try { [IO.File]::WriteAllLines((Join-Path $Data 'stores-scan.txt'), [string[]](@('Steam: ' + $sp, 'vdf: ' + $vdf + ' found=' + (Test-Path -LiteralPath ([string]$vdf))) + $log + @('Account: ' + $sid, 'Games:') + @($out | ForEach-Object { '  [' + $_.store + '] ' + $_.id + ' ' + $_.name }))) } catch {}   # what the last scan found, for troubleshooting
-      Json $res @{ games = @($out); steamid = $sid; accounts = @($accts); libs = @($libs | ForEach-Object { [string]$_ }) }
+      Json $res @{ games = @($out); epic = $epic; steamid = $sid; accounts = @($accts); libs = @($libs | ForEach-Object { [string]$_ }) }
     }
     '/api/discord' {
       Discord-Set ([string]$j.clientId) $j.activity
@@ -547,6 +635,7 @@ function Handle($ctx) {
       [void](New-Item -ItemType Directory -Force -Path $bak)
       foreach ($f in $AppFiles) { if (Test-Path -LiteralPath (Join-Path $App $f)) { Copy-Item -LiteralPath (Join-Path $App $f) -Destination $bak -Force } }
       foreach ($f in $AppFiles) { Copy-Item -LiteralPath (Join-Path $tmp $f) -Destination $App -Force }
+      foreach ($b in @(Get-ChildItem -LiteralPath $Data -Directory -Filter 'backup-*' | Sort-Object LastWriteTime -Descending | Select-Object -Skip 5)) { try { Remove-Item -LiteralPath $b.FullName -Recurse -Force } catch {} }   # Cove's own old versions: the five newest are plenty
       Json $res @{ ok = $true; version = [string]$new.version }
       $script:restart = $true
     }

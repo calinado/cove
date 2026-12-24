@@ -1,5 +1,5 @@
-COVE - one launcher for every emulator
-======================================
+COVE - one launcher for everything you play
+===========================================
 
 START
   Double-click Cove.vbs. The first run walks you through setup and can put a
@@ -27,11 +27,12 @@ CONTROLS
   Arrows / D-pad   move          Enter / A      launch
   Q, E / LB, RB    switch tab    F / X          favourite
   O / Y            game options  S / Start      settings
-  /                search        Esc / B        back
+  /                filter        Esc / B        back
+  Ctrl+K / stick press           search everything
   In panels: up/down move between controls, left/right change a dropdown or
   slider, A presses, B goes back, LB/RB switch settings tabs. Folder and file
-  choosers are built in, so a controller works there too. Typing a name or
-  search still needs a keyboard.
+  choosers are built in, so a controller works there too. Search shows letters
+  on screen when a controller is connected.
 
 SHARE WITH FRIENDS
   Settings > Share > Export share pack makes Cove-share.zip with your theme and
