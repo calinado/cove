@@ -30,7 +30,7 @@
 [data-theme=neon] #hero h1{color:#fff;text-shadow:0 0 8px #fff,0 0 22px var(--acc),0 0 46px var(--acc);text-transform:uppercase;letter-spacing:.04em}
 [data-theme=crt]{--acc:#7cff6b;--on:#031003;--bg:#060b06;--fg:#c9ffc2;--dim:rgba(160,255,150,.62);--tint:124,255,107;--ga:.06;--gb:.03;--edge:.45;--shine:0;--shade:rgba(0,0,0,.6);--field:rgba(0,0,0,.5);--font:"VT323",Consolas,monospace;--mono:"VT323",Consolas,monospace}
 [data-theme=crt] body{--r:6px;font-size:18px;text-shadow:0 0 6px color-mix(in srgb,var(--acc) 55%,transparent)}
-[data-theme=crt] body::after{content:"";position:fixed;inset:0;z-index:80;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6))}
+[data-theme=crt] body::after{content:"";position:fixed;inset:0;z-index:80;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 68%,rgba(0,0,0,.34))}
 [data-theme=crt] #orbs{display:none}
 [data-theme=crt] .tile .name,[data-theme=crt] #dock button,[data-theme=crt] .btn{font-size:17px}
 [data-theme=crt] #hero h1{text-transform:uppercase}
@@ -225,7 +225,7 @@ details.adv>summary:focus{outline:2px solid var(--acc);outline-offset:2px}
 
 /* layout: Home (hero + two rows of icons that scroll sideways) */
 .v-ds .stage{gap:22px;padding-bottom:10px}
-.v-ds #hero{height:min(34vh,320px);padding:22px 28px;background:linear-gradient(90deg,var(--bg) 22%,color-mix(in srgb,var(--bg) 55%,transparent) 55%,transparent),var(--wide,none) center/cover,rgba(var(--tint),.05);background-origin:border-box;border:1px solid rgba(var(--tint),.12)}
+.v-ds #hero{height:min(34vh,calc(320px*max(1,var(--ui,1))));padding:22px 28px;background:linear-gradient(90deg,var(--bg) 22%,color-mix(in srgb,var(--bg) 55%,transparent) 55%,transparent),var(--wide,none) center/cover,rgba(var(--tint),.05);background-origin:border-box;border:1px solid rgba(var(--tint),.12)}
 .v-ds #hero .cover{height:100%;width:auto;aspect-ratio:var(--ar,1)}
 .v-ds main{container-type:size;flex:1;overflow-x:auto;overflow-y:hidden;display:flex;align-items:center;scrollbar-width:none;padding:0;--e:calc(var(--pl,22px) + var(--pw,100vw) - 6px);mask:linear-gradient(90deg,transparent calc(var(--pl,22px) - 8px),#000 calc(var(--pl,22px) - 8px) var(--e),transparent var(--e))}   /* hide the edge of the next and last pages */
 .v-ds .tile.gap{visibility:visible;pointer-events:auto;background:none;box-shadow:none;border:1px solid rgba(var(--tint),.07)}.v-ds .tile.gap .art{background:none;box-shadow:none}   /* empty slots stay visible, like the 3DS grid */
@@ -245,7 +245,7 @@ body.filedrop::after{content:"Drop games here";position:fixed;inset:14px;z-index
 .v-shelf #hero::before,.v-shelf #hero .cover{display:none}
 .v-shelf #grid{display:flex;gap:26px;padding:18px 16px;align-items:center}
 .v-shelf .tile{flex:0 0 var(--sh)}
-.v-shelf main{container-type:size;padding-block:0}.v-shelf{--sh:min(calc(var(--tile)*1.75),calc(100cqh - 100px))}   /* shelf covers shrink on short windows, so the selected one and its ring still fit */
+.v-shelf main{container-type:size;padding-block:0}.v-shelf{--sh:min(calc(var(--tile)*1.75),calc((100cqh - 100px)*.92))}   /* shelf covers shrink on short windows, so the selected one and its ring still fit */
 .v-shelf .tile:not(:focus){opacity:.72;transform:scale(.94)}
 /* layout: List (cover on the left, rows on the right) */
 .v-list .stage{flex-direction:row;gap:24px;padding-bottom:8px}
@@ -452,8 +452,8 @@ body.dk-left{padding-left:206px}.dk-left #side{position:fixed;left:0;top:0;botto
 #foot{flex:1;min-width:0;display:flex;justify-content:center}.dk-bottom :is(#count,#ver,#hints){display:none}.dk-hide #dock{display:none}
 /* selection effects */
 body.fx-line:not(.v-list) .tile:focus .art{box-shadow:none;outline-width:2px}
-body.fx-lift:not(.v-list) .tile:focus .art{outline-color:transparent;box-shadow:0 26px 50px rgba(0,0,0,.6)}body.fx-lift .tile:focus{transform:translateY(-10px) scale(1.1)}
-body.fx-shine:not(.v-list) .tile:focus .art{outline-color:var(--fg);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+body.fx-lift:not(.v-list) .tile:focus .art{outline:2px solid color-mix(in srgb,var(--fg) 80%,transparent);outline-offset:0;box-shadow:0 18px 34px rgba(0,0,0,.5)}body.fx-lift.v-stage .tile:focus{transform:translateY(-4px) scale(1.05)!important}body.fx-lift:not(.v-list):not(.v-bento):not(.v-grid) .tile:focus{transform:translateY(-10px) scale(1.1)}body.fx-lift:is(.v-bento,.v-grid) .tile:focus{transform:translateY(-6px) scale(1.03)}
+body.fx-shine:not(.v-list) .tile:focus .art{outline-color:var(--fg);box-shadow:0 8px 20px rgba(0,0,0,.4)}
 .fx-shine .tile:focus .art::after{background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%) 0 0/300% 100%;animation:shine 1.1s .1s ease-out both}@keyframes shine{from{background-position:100% 0}to{background-position:-60% 0}}
 .art .w{position:absolute;inset:0;background:center/cover;animation:fade .3s both}
 :is(.fx-wide.v-shelf,.fx-wide.v-stage) .art{transition:aspect-ratio .34s cubic-bezier(.3,.9,.3,1)}:is(.fx-wide.v-shelf,.fx-wide.v-stage) .tile:focus:has(.w) .art{aspect-ratio:1.9!important}
@@ -547,7 +547,7 @@ input[type=checkbox]{appearance:none;width:40px;height:24px;border-radius:24px;b
 body:not(.v-list) .tile:not(.gap):not(.slot){background:none;border-color:transparent;box-shadow:none;padding:0}body:not(.v-list):not(.v-bento) .tile .name{padding:2px 2px 0}body:not(.v-list) .tile .meta{padding:0 2px}
 .v-shelf .tile .name,.v-grid .tile .name{margin-top:6px}.v-ds .tile:not(.gap):not(.slot){padding:5px}
 .v-list .tile{background:none;border-color:transparent;box-shadow:none}.v-list .tile:is(:hover,:focus){background:rgba(var(--tint),.08)}
-.fit-box.v-grid .art{aspect-ratio:var(--ar,1)}.v-grid #grid{align-items:start}.v-grid main{padding:20px 28px 30px}.v-grid .sec{margin:16px 0 0}.v-grid .tile:focus{transform:scale(1.04)}
+.fit-box.v-grid .art{aspect-ratio:var(--ar,1)}.v-grid .art{max-height:var(--gmax)}.v-grid #grid{align-items:start}.v-grid main{padding:20px 28px 30px}.v-grid .sec{margin:16px 0 0}.v-grid .tile:focus{transform:scale(1.04)}
 #hero::before{display:none}
 .v-list #hero{background:none;border:0;box-shadow:none}
 input[type=password]{background:var(--field);border:0;border-radius:var(--rb);padding:8px 12px;min-width:0;outline:none}
@@ -559,6 +559,16 @@ input[type=password]{background:var(--field);border:0;border-radius:var(--rb);pa
 .light :is(.btn:not(.pri),.cta button:not(.go),.slot,.lays button,.seg:not(.x),#q,#pal,.osk button,.card,.heat i:not([style])){background-color:color-mix(in srgb,var(--fg) 8%,transparent)}.light .btn:not(.pri):hover,.light .cta button:not(.go):hover{background-color:color-mix(in srgb,var(--fg) 14%,transparent)}
 .light .tabs .btn:not(.on),.light .btn.bad{background-color:transparent}.light input[type=checkbox]:not(:checked){background:color-mix(in srgb,var(--fg) 24%,transparent)}.light :is(.stars,.rate) button:not(.on) svg,.light .stars svg:not(.on){fill:color-mix(in srgb,var(--fg) 22%,transparent)}
 .v-ds .tile.gap{padding:5px;border:0}.v-ds .tile.gap .art{background:rgba(var(--tint),.025);box-shadow:inset 0 0 0 1px rgba(var(--tint),.09)}.v-ds .tile.gap .art::before,.tile.gap .art::after{content:none}.edit.v-ds .tile.gap .art{box-shadow:inset 0 0 0 2px rgba(var(--tint),.3)}
+/* List: rows never zoom, so nothing slides off the edge; the details column scrolls if it is taller than the window */
+.v-list main{overflow-x:hidden;padding:16px 16px 24px}.v-list .tile,.v-list .tile:hover,.v-list .tile:focus{transform:none!important}.v-list .tile.sl{translate:0 -8px}
+.v-list .tile:focus{background:color-mix(in srgb,var(--acc) 16%,transparent)}.v-list .tile:focus::after{inset:0;border-width:2px;border-radius:inherit;box-shadow:none;animation:none}.fx-glow.v-list .tile:focus::after{box-shadow:0 0 22px color-mix(in srgb,var(--acc) 40%,transparent)}
+.fx-lift.v-list .tile:focus{box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.v-ds.gap-set #grid{gap:min(var(--gap),2.4vh)!important}.v-ds #hero{overflow:hidden}
+@media (max-height:820px){.v-stage #hero .about,.v-list #hero .about{display:none}.v-stage #hero .logo{max-height:13vh}}
+.v-list .stage{min-height:0}.v-list #hero{max-height:100%;overflow:hidden auto;scrollbar-width:none;margin-top:0;zoom:1}.v-list #hero .cover{height:min(40vh,420px);flex:0 1 auto;min-height:70px}.v-list #hero .info{flex:none}.v-list .cta{flex-wrap:wrap}
+.v-list .art{width:auto;height:58px;aspect-ratio:var(--ar,1);border-radius:8px}.v-list:not(.fit-box) .art{aspect-ratio:1}.v-list .fav{width:13px;height:13px;top:3px;right:3px}
+.v-grid main,.v-bento main,.v-stage main{overflow-x:hidden}
+.slot .art::after,.gap .art::after{display:none!important}.v-list #hero .cover{align-self:flex-start}
 /* everything that is scaled for big screens still has to fit the window */
 .sec,.rh,.tile .name,.tile .meta,.menu>*,#toast,#bulk>*{zoom:var(--ui,1)}.menu{max-width:calc(420px*var(--ui,1))!important}
 .modal{max-height:calc(88vh/var(--ui,1));max-width:calc(95vw/var(--ui,1))}.modal:has(.tabs){height:min(calc(88vh/var(--ui,1)),860px)}
@@ -1236,6 +1246,7 @@ function render(keep){
     :tab==='all'?(isStage()&&!q0?[]:S.folders||[]).filter(f=>!q0||(f.name+' '+inF(f).map(g=>g.title).join(' ')).toLowerCase().includes(q0.toLowerCase())).map(foldT).join(''):'';
   const nG=list.filter(g=>!g.gap).length; $('#count').textContent=nG+(nG===1?' game':' games');
   let last='';
+  if(!keep){glides.delete($('main'));$('main').scrollTop=0;if(S.ui.view!=='ds')$('main').scrollLeft=0}   // a new page starts at its top, not where the last one was scrolled to
   $('#grid').classList.toggle('still',!!keep);
   const backT=FULL&&!INF?`<button class="tile fold" data-back="1" title="Back to the shelf"><span class="art" style="--ar:1"><svg class="ic bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span><span class="name">Back to shelf</span><span class="meta">${GAMES.length} games</span></button>`:'';
   const bento=S.ui.view==='bento'&&!FULL, real=bento?list.filter(g=>!g.gap):[], lead=real.find((g,i)=>i&&gs(g.id).fav&&S.wide[artKey(g)]), home0=tab==='all'&&!q0&&!INF;
@@ -1247,8 +1258,9 @@ function render(keep){
     return `<button class="tile ${NOW&&NOW.id===g.id?'playing':''} ${SEL.has(g.id)?'sel':''} ${z?'z-'+z:''}" data-id="${esc(g.id)}" title="${esc(g.title)}" style="--i:${Math.min(i,28)}">
       ${z==='w'?`<span class="cd" style="--w:url('${esc(S.wide[artKey(g)]||artUrl(g))}')"><b>${esc(g.title)}</b><small>${esc(s.label||s.name)}</small><small>${o.time?played(o.time):g.owned?'Not installed':o.last?'':'Not played yet'}</small></span>`:''}<span class="art ${z&&z!=='n'&&Math.abs((AR[g.sys]||1)-1.05)<.16?'sq':''}" ${cover(g,z==='n'&&S.wide[artKey(g)])}${o.fav?`<svg class="fav" viewBox="0 0 24 24">${FLOOK.star}</svg>`:''}${NOW&&NOW.id===g.id?'<span class="run">Running</span>':''}</span>${o.last||bento?'':'<span class="new"></span>'}
       <span class="name">${esc(g.title)}</span><span class="meta">${esc(g.owned?'Not installed':s.label||s.name)}${played(o.time)?', '+played(o.time):''}</span></button>`};
+  document.documentElement.style.setProperty('--gmax',Math.max(120,$('main').clientHeight-150)+'px');
   if(bento){   // the row height comes from the real column width, so a tile is always the shape of a cover
-    const G=gapNow(), W=$('main').clientWidth-32, n=Math.max(2,Math.floor((W+G)/(parseFloat(document.documentElement.style.getPropertyValue('--tile'))*.92+G))), c=(W+G)/n-G, D=document.documentElement.style;
+    const G=gapNow(), W=$('main').clientWidth-32, most=($('main').clientHeight-70)*.345-G, n=Math.max(2,Math.floor((W+G)/(parseFloat(document.documentElement.style.getPropertyValue('--tile'))*.92+G)),Math.ceil((W+G)/(most+G))), c=(W+G)/n-G, D=document.documentElement.style;
     D.setProperty('--bn',n);D.setProperty('--br',(c/.69-G)/2+'px');D.setProperty('--bs',Math.min(4,n));
   }
   if(isStage()){
@@ -1321,6 +1333,11 @@ function goto(t){
   if(R){const rr=t.parentNode, x=rr.scrollLeft+t.getBoundingClientRect().left-rr.getBoundingClientRect().left;glide(rr,x-Math.min(rr.clientWidth*.3,rr.clientWidth/2-t.offsetWidth/2),null);glide($('main'),null,R.offsetTop-$('#grid').offsetTop);R.dataset.at=[...rr.children].indexOf(t);return blip('move')}   // Stage: the row slides under the cursor
   const m=$('main'), a=m.getBoundingClientRect(), b=t.getBoundingClientRect();
   if(pageW()){const w=pageW();glide(m,Math.max(0,Math.floor((m.scrollLeft+b.left-a.left-(parseFloat($('#grid').style.paddingLeft)||22))/w))*w,0);return blip('move')}   // Home Menu: turn to the page the game is on
+  if(['grid','bento','list'].includes(FULL?'grid':S.ui.view)||R===null&&isStage()){   // pages that scroll down move only when the next game would be out of view, with room left for its heading
+    const y=glides.get(m)?.y??m.scrollTop, off=y-m.scrollTop, up=b.top-off-a.top-64, dn=b.bottom-off-a.bottom+46;
+    if(t===tiles()[0])glide(m,null,0); else if(up<0||b.height>a.height-110)glide(m,null,y+up); else if(dn>0)glide(m,null,y+dn);
+    return blip('move');
+  }
   glide(m,m.scrollLeft+b.left+b.width/2-a.left-a.width/2,m.scrollTop+b.top+b.height/2-a.top-a.height/2);
   blip('move');
 }
@@ -1758,7 +1775,7 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 function look(){
   if(S.ui.view==='wheel')S.ui.view='shelf';   // the Wheel layout was removed
   const u=S.ui, d=document.documentElement;
-  d.dataset.theme=u.theme; const big=Math.max(1,Math.min(1.7,innerHeight/1010)); d.style.setProperty('--tile',u.size*big+'px'); d.style.setProperty('--r',radNow()+'px');d.style.setProperty('--ar1',Math.max(0,radNow()-4)+'px');if(!LAYOUTS.some(l=>l[0]===u.view))u.view='shelf';
+  d.dataset.theme=u.theme; const big=Math.max(.76,Math.min(1.7,innerHeight/1010)); d.style.setProperty('--tile',u.size*big+'px'); d.style.setProperty('--r',radNow()+'px');d.style.setProperty('--ar1',Math.max(0,radNow()-4)+'px');if(!LAYOUTS.some(l=>l[0]===u.view))u.view='shelf';
   CV.forEach(v=>d.style.removeProperty(v));
   u.accent?d.style.setProperty('--acc',u.accent):d.style.removeProperty('--acc');
   const ct=ctheme(), set=(k,v)=>d.style.setProperty(k,v);
@@ -1771,7 +1788,7 @@ function look(){
     set('--font',`"${ct.font}","Segoe UI",system-ui,sans-serif`);set('--head',`"${ct.head||ct.font}","Segoe UI",system-ui,sans-serif`);loadFont(ct.font);loadFont(ct.head);
   }
   if(u.font){set('--font',`"${u.font}","Segoe UI",system-ui,sans-serif`);loadFont(u.font)} if(u.head||u.font){set('--head',`"${u.head||u.font}","Segoe UI",system-ui,sans-serif`);loadFont(u.head)}
-  set('--gap',gapNow()+'px');set('--ui',(u.uiz||100)/100*big);set('--bgb',(u.bgb||0)+'px');set('--bgd',(u.bgd||0)/100);set('--wk',(u.wash??100)/100);
+  set('--gap',gapNow()+'px');set('--ui',(u.uiz||100)/100*big*(u.theme==='crt'&&!u.font?1.22:1));   // the CRT font is drawn smallset('--bgb',(u.bgb||0)+'px');set('--bgd',(u.bgd||0)/100);set('--wk',(u.wash??100)/100);
   setAcc(''); if(u.tone&&HERO)applyTone(HERO);
   let us=$('#ucss'); if(!us){us=document.createElement('style');us.id='ucss';document.head.append(us)} us.textContent=u.css&&!u.cssoff?u.css:'';
   document.body.className='v-'+(FULL?'grid':u.view)+' m-'+u.motion+' s-'+(u.style||'frost')+(INFO&&INFO.android?' android':'')+(u.fit==='contain'?' fit-whole':u.fit==='cover'?'':' fit-box')+(ct&&ct.glow===false?' no-glow':'')+(u.gap!=null||u.sp?' gap-set':'')+(u.info===false&&!['stage','bento'].includes(u.view)?' no-info':'')+(u.names===false?' no-names':u.names?' names':'')+(u.fit==='cover'?' fit-sq':'')+' fx-'+(u.fx||'glow')+' dk-'+(u.dock||'top')+' tb-'+(u.tabs||'both')+['clock','search','quick','count','hints'].map(k=>u['no'+k]?' no-'+k:'').join('')+(EDIT?' edit':'')+(lum(getComputedStyle(d).getPropertyValue('--bg'))>.55?' light':'');
