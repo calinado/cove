@@ -16,7 +16,7 @@ The window takes its colours from the game you have selected.
 
 ## Download
 
-**[Download the latest Cove](https://github.com/calinado/cove/releases/latest)** (the zip under Assets)
+**[Download Cove 1.6 (zip)](https://github.com/calinado/cove/archive/refs/heads/main.zip)**
 
 1. Unzip it anywhere, for example `C:\Games\Cove`.
 2. Double-click `Cove.vbs`.
