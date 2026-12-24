@@ -627,6 +627,7 @@ function Handle($ctx) {
       if ($j.args) { $a.ArgumentList = $j.args }
       if ($j.cwd) { $a.WorkingDirectory = $j.cwd }
       $p = Start-Process @a
+      if ($j.free) { Json $res @{ ok = $true }; break }   # a browser window: nothing to follow or wait for
       if ($p) { [void]$running.Add(@{ id = $j.id; p = $p; t = Get-Date }); $script:front = $p; $script:frontUntil = (Get-Date).AddSeconds(20) }
       Hide-Cove ([string]$j.after)
       Json $res @{ ok = $true }

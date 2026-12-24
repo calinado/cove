@@ -609,6 +609,7 @@ header{padding-inline:calc(40px/var(--ui,1))}#news{padding-inline:calc(40px/var(
 .light #dock button:not(.on){opacity:.75}
 .gph .logo{display:block;max-width:min(460px,100%);max-height:150px;object-fit:contain;object-position:left bottom;margin-bottom:14px;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45))}.gph .lgok h1{position:absolute;opacity:0;pointer-events:none}.logo.inv{filter:brightness(0) invert(1)!important}
 body.fx-lift.v-ds .tile:focus{transform:translateY(-4px) scale(1.05)!important}
+.steps{margin:4px 0 12px;padding-left:20px;line-height:1.6;max-width:70ch}.steps li{margin:4px 0}
 /* panels: everything in a section shares one left edge, and a highlight stays inside its own row */
 .modal details.adv>small{display:block}details.adv>summary:focus{outline-offset:-2px;border-radius:12px}details.adv[open]>summary{margin-bottom:8px}details.adv[open]{padding-bottom:14px}
 .modal details.adv>:not(summary){margin-left:14px!important;margin-right:14px!important}.modal details.adv>details.adv>:not(summary){margin-left:0!important;margin-right:0!important}.modal details.adv>details.adv>summary{padding-left:0}
@@ -687,6 +688,7 @@ const SYS=[
  ['mastersystem','Master System','SMS',['.sms'],[],'Sega - Master System - Mark III'],
  ['gamegear','Game Gear','GG',['.gg'],[],'Sega - Game Gear'],
  ['arcade','Arcade (MAME)','Arcade',[],['.zip','.7z'],'MAME'],
+ ['console','Your consoles','Consoles',[],[],''],
  ['pc','PC games & shortcuts','PC',['.lnk','.url'],['.exe','.bat'],''],
  ['steam','Steam','Steam',[],[],''],['epic','Epic Games','Epic',[],[],''],['gog','GOG','GOG',[],[],''],
  ['xboxpc','Xbox app','Xbox app',[],[],''],['ea','EA app','EA',[],[],''],['ubisoft','Ubisoft Connect','Ubisoft',[],[],''],['battlenet','Battle.net','Battle.net',[],[],''],['riot','Riot Games','Riot',[],[],''],
@@ -896,7 +898,9 @@ async function xboxGame(x){
   const t=d.querySelector('ShellVisuals')?.getAttribute('DefaultDisplayName')||'', app=d.querySelector('ExecutableList Executable')?.getAttribute('Id')||'Game';
   return {store:'xboxpc',id:n,name:t&&!/^ms-resource/i.test(t)?t:x.name,dir:x.dir,uri:`shell:AppsFolder\\${await pfn(n,pub)}!${app}`};
 }
-async function scan(){
+let scanQ=Promise.resolve();
+const scan=()=>scanQ=scanQ.catch(()=>{}).then(scanNow);   // one at a time: two at once would list every game twice
+async function scanNow(){
   GAMES=[];HIDDEN=[];ART={};DISC={};
   if(!S.library)return;
   const art=await api('ls',{path:J(S.library,'Art'),depth:2});
@@ -951,6 +955,7 @@ async function scan(){
       }
     }
   }catch{}
+  for(const c of INFO.android?[]:S.consoles||[])GAMES.push({id:'console:'+c.id,sys:'console',path:c.kind,base:c.name,title:c.name,img:conArt(c)});
   const first=!S.seen; S.seen=S.seen||{};   // when each game first showed up, so new arrivals can be pointed out (0 = was already here)
   for(const g of GAMES)if(!(g.id in S.seen))S.seen[g.id]=first?0:Date.now();
   for(const id in S.games)if(!Object.keys(S.games[id]).length)delete S.games[id];
@@ -1039,7 +1044,7 @@ function applyMatch(g,hit){
 const artQ=[], artPending=new Set(); let artBusy=0, artPause=0;
 const heroReady=()=>sources().some(id=>id!=='wiki');   // only IGDB and SteamGridDB carry wide background art
 const scraped=g=>{const k=artKey(g);return k in S.meta&&!(needsArt(g)&&!(k in S.art))&&!(heroReady()&&!(k in S.wide))};
-function findArt(g){const k=artKey(g);if(scraped(g)||artPending.has(k))return;artPending.add(k);artQ.push(g);pumpArt()}
+function findArt(g){if(g.sys==='console')return;const k=artKey(g);if(scraped(g)||artPending.has(k))return;artPending.add(k);artQ.push(g);pumpArt()}
 async function pumpArt(){
   if(artBusy||!artQ.length)return;
   const g=artQ.shift(), k=artKey(g); artBusy=1;
@@ -1064,7 +1069,7 @@ async function pumpArt(){
 // a cover that has not arrived after a few seconds counts as missing, so the next source gets a turn
 setInterval(()=>document.querySelectorAll('.art img').forEach(i=>{if(i.complete)return;i.dataset.w=(+i.dataset.w||0)+1;if(i.dataset.w>2&&/libretro/.test(i.src))artFail(i)}),2000);
 function artFail(img){const g=GAMES.find(x=>x.id===img.dataset.id);img.parentNode?.style.setProperty('--img','none');img.remove();if(g&&!/^\/file/.test(img.getAttribute('src'))){LRFAIL.add(artKey(g));if(g.img===img.getAttribute('src'))g.img='';findArt(g)}}
-const plain=g=>g.sys==='pc'||!!g.store;   // started directly, with no emulator or save file to check
+const plain=g=>g.sys==='pc'||g.sys==='console'||!!g.store;   // started directly, with no emulator or save file to check
 const cats=g=>(gs(g.id).cats??(S.meta[artKey(g)]||{}).c??'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
 const hue=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
 
@@ -1079,6 +1084,7 @@ function resolve(g){
     return{exe:pick.exe,args:[k.action,k.data,Object.keys(extras).join(' ')].filter(Boolean).join(' '),cwd:'',name:pick.name,intent:{comp:pick.exe,action:k.action||'',category:k.category||'',data:k.data||'',clear:!!k.clear,extras,rom:g.path}};
   }
   if(g.store)return{uri:g.path,home:g.home,exe:'',args:g.args||'',cwd:'',name:sysOf(g.sys).name};
+  if(g.sys==='console')return conRun((S.consoles||[]).find(c=>'console:'+c.id===g.id));
   if(g.sys==='pc')return{exe:g.path,args:'',cwd:dir(g.path),name:'Windows'};
   const o=gs(g.id), fits=S.emus.filter(e=>emuSys(e).includes(g.sys));
   const e=fits.find(e=>e.id===o.emu)||fits.find(e=>e.id===S.defaults[g.sys])||fits[0];
@@ -1086,10 +1092,47 @@ function resolve(g){
   const k=kindOf(e), v={rom:g.path,dir:dir(g.path),name:g.base,emudir:dir(e.exe),app:INFO.app,core:k===RAK?coreFor(g.sys):''};
   return{need:k===RAK&&v.core?{ra:e,core:v.core}:null,exe:e.exe,args:fill((e.args||k.args)+(o.args?' '+o.args:''),v),cwd:dir(e.exe),name:e.name};
 }
+// Consoles: a tile that streams one of yours. PlayStation goes through chiaki-ng (free), which also wakes it; Xbox through Microsoft's own page
+const CONS=[['ps5','PlayStation 5','PS5','#1d4fd8','#0a1533'],['ps4','PlayStation 4','PS4','#1a3a8f','#070d22'],['xsx','Xbox Series X/S','Series X/S','#1c8a3a','#061a0c'],['xone','Xbox One','Xbox One','#2f7d32','#0a170b']];
+const isPS=c=>c.kind.startsWith('ps'), conKind=k=>CONS.find(x=>x[0]===k)||CONS[0], CHIAKI=()=>['C:\\Program Files\\chiaki-ng\\chiaki.exe',J(INFO.local,'Programs','chiaki-ng','chiaki.exe')];
+function conArt(c){   // Cove's own drawing of a gamepad with the console's name under it
+  const [,,short,a,b]=conKind(c.kind);
+  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="600" height="900" fill="url(#g)"/><g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M200 290h200c62 0 98 44 108 104l18 104c9 52-54 80-86 38l-44-58H204l-44 58c-32 42-95 14-86-38l18-104c10-60 46-104 108-104z"/><path d="M206 350v64M174 382h64"/></g><circle cx="378" cy="404" r="15" fill="#fff"/><circle cx="422" cy="360" r="15" fill="#fff"/><text x="300" y="720" text-anchor="middle" font-family="Roboto,Segoe UI,sans-serif" font-weight="900" font-size="${short.length>6?84:128}" fill="#fff">${short}</text></svg>`);
+}
+function conRun(c){
+  if(!c)return null;
+  if(!isPS(c))return{exe:'msedge.exe',args:'--app=https://www.xbox.com/remoteplay --start-fullscreen',cwd:'',name:'Xbox remote play',free:true};
+  if(!c.exe)return null; const nick=String(c.nick||'').replace(/"/g,'').trim(), ip=String(c.ip||'').trim(), other=!/chiaki[^\\/]*$/i.test(c.exe);
+  return{exe:c.exe,args:other?'':nick&&/^[\w.:-]+$/.test(ip)?`--fullscreen stream "${nick}" ${ip}`:'--exit-app-on-stream-exit',cwd:dir(c.exe),name:other?file(c.exe).replace(/\.exe$/i,''):'chiaki-ng'};
+}
+async function conEdit(id,kind){
+  let c=(S.consoles||[]).find(x=>x.id===id); const made=!c;
+  if(!c){c={id:uid(),kind,name:conKind(kind)[1]};(S.consoles=S.consoles||[]).push(c);save()}
+  if(isPS(c)&&!c.exe)try{const l=CHIAKI(),e=(await api('exists',{paths:l})).r;c.exe=l[e.indexOf(true)]||'';save()}catch{}
+  const ps=isPS(c), five=c.kind==='ps5', li=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  modal(esc(c.name),`<div class="row"><label>Console</label><select data-set="kind">${CONS.map(x=>opt(x[0],x[1],c.kind)).join('')}</select></div>
+    <div class="row"><label>Name</label><input class="w" type="text" data-set="name" value="${esc(c.name)}"></div>
+    ${ps?`<div class="row"><label>Stream with</label><code>${c.exe?esc(c.exe):'chiaki-ng was not found on this PC'}</code><button class="btn" data-act="cexe">Choose program</button>${c.exe?'':'<button class="btn pri" data-act="cget">Get chiaki-ng (free)</button>'}</div>
+    <div class="row"><label>Console nickname</label><input class="w" type="text" data-set="nick" value="${esc(c.nick||'')}" placeholder="as chiaki-ng shows it, like PS5-012"></div>
+    <div class="row"><label>IP address</label><input class="w" type="text" data-set="ip" value="${esc(c.ip||'')}" placeholder="like 192.168.1.20"></div>
+    <small>Leave both empty to use the console set under Auto-Connect in chiaki-ng.</small>
+    <h3>Set up once</h3>${li([five?'On the PS5: Settings, System, Remote Play, and turn it on.':'On the PS4: Settings, Remote Play Connection Settings, and turn it on.',five?'Still on the PS5: System, Power Saving, Features Available in Rest Mode. Turn on Stay Connected to the Internet and Enable Turning on PS5 from Network.':'Still on the PS4: Power Save Settings, Set Functions Available in Rest Mode. Turn on Stay Connected to the Internet and Enable Turning On PS4 from Network.','Open chiaki-ng on this PC and pair it with the console. Then play from here.'])}`
+    :`<h3>Set up once</h3>${li(['On the Xbox: Settings, Devices &amp; connections, Remote features, and turn on remote features.','On the same screen, set the power option to Sleep so it can be woken.','Press Play here and sign in with the same Microsoft account as the console. It remembers you after that.'])}<small>Opens Microsoft's own remote play page in its own window. Press F11 if it does not fill the screen.</small>`}`,
+    `<button class="btn bad" data-act="cdel">Remove</button><button class="btn" data-act="x">Done</button><button class="btn pri" data-act="cplay" ${ps&&!c.exe?'disabled':''}>Play</button>`);
+  if(made)scan().then(()=>render(true));
+  onChange=(k,v)=>{if(k==='kind'){if(c.name===conKind(c.kind)[1])c.name=conKind(v)[1];c.kind=v}else c[k]=k==='name'?v.trim()||c.name:v.trim();save();scan().then(()=>render(true));if(k==='kind')conEdit(c.id)};
+  onAct=async a=>{
+    if(a==='cexe'){const x=await pick('exe');if(x){c.exe=x;save()}return conEdit(c.id)}
+    if(a==='cget')return openLink('https://chiaki-ng.github.io/chiaki-ng/');
+    if(a==='cdel'){S.consoles=S.consoles.filter(x=>x!==c);delete S.games['console:'+c.id];save();closeModal();await scan();render();return toast('Removed '+c.name)}
+    closeModal(); if(a==='cplay'){const g=GAMES.find(g=>g.id==='console:'+c.id);if(g)launch(g)}
+  };
+}
 async function launch(g){
   if(g.sys==='unsorted'){toast('Pick which system this one is for');return details(g)}
   if(g.owned){api('open',{path:g.path});return toast('Opening '+sysOf(g.sys).name+' to install '+g.title)}
   const r=resolve(g);
+  if(g.sys==='console'&&!r){toast('Choose the program that streams it first');return conEdit(g.id.slice(8))}
   if(!r&&!INFO.android&&RAK.cores[g.sys])return offerRA(g);
   if(!r){toast('No emulator set up for '+sysOf(g.sys).name+' yet. Opening Settings.');return settings('emus')}
   try{
@@ -1097,8 +1140,8 @@ async function launch(g){
       toast('Getting the '+r.need.core+' core');await api('core',{kind:'core',name:r.need.core,dir:dir(r.need.ra.exe)});
     }
     blip('launch');rumble(160,.7);launchFx(g,r);await new Promise(d=>setTimeout(d,2100));   // let the disc or cartridge play before Cove gets out of the way
-    await api('launch',r.intent?{id:g.id,...r.intent}:r.uri?{id:g.id,uri:r.uri,args:r.args,dir:r.home,after:S.ui.after||'taskbar'}:{id:g.id,exe:r.exe,args:r.args,cwd:r.cwd,after:S.ui.after||'taskbar'});
-    gs(g.id).last=Date.now();save();
+    await api('launch',r.intent?{id:g.id,...r.intent}:r.uri?{id:g.id,uri:r.uri,args:r.args,dir:r.home,after:S.ui.after||'taskbar'}:{id:g.id,exe:r.exe,args:r.args,cwd:r.cwd,free:!!r.free,after:r.free?'stay':S.ui.after||'taskbar'});
+    gs(g.id).last=Date.now();save(); if(r.free)return render(true);   // opened in a browser window: there is no program to follow
     NOW={id:g.id,title:g.title,emu:r.name,t:Date.now()};nowUI();render();syncPresence();   // re-drawn so the running game moves to the front and takes the cursor
   }catch(e){toast('Could not launch: '+e.message)}
 }
@@ -1152,7 +1195,7 @@ function loadLayout(i){const l=(S.layouts||[])[i];if(!l)return;const rest=Object
 const ICON={settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',layout:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   theme:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/>',add:'<path d="M12 5v14M5 12h14"/>',user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',pad:'<path d="M7.5 8h9a4.5 4.5 0 0 1 4.5 4.5V15a2.4 2.4 0 0 1-4.5 1.2L15.6 15H8.4l-.9 1.2A2.4 2.4 0 0 1 3 15v-2.5A4.5 4.5 0 0 1 7.5 8z"/><path d="M8 10.6v2.4M6.8 11.8h2.4"/>',sort:'<path d="M7 5v14M4 16l3 3 3-3M14 7h6M14 12h4M14 17h2"/>',random:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r=".8" fill="currentColor"/><circle cx="15" cy="15" r=".8" fill="currentColor"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>'};
 $('#quick').innerHTML=[['settings','Settings'],['layout','Change layout'],['sort','Sort games'],['theme','Change theme'],['random','Surprise me'],['add','Add games'],['user','Players']].map(q=>`<button class="glass" data-q="${q[0]}" title="${q[1]}" tabindex="-1"><svg viewBox="0 0 24 24">${ICON[q[0]]}</svg></button>`).join('');
-const KIND={handheld:['gb','gbc','gba','nds','n3ds','psp','gamegear'],hybrid:['switch','switch2'],cart:['nes','snes','n64','genesis','mastersystem'],arcade:['arcade'],pc:['pc',...STORES],all:['all'],fav:['fav'],recent:['recent'],unsorted:['unsorted']};
+const KIND={handheld:['gb','gbc','gba','nds','n3ds','psp','gamegear'],hybrid:['switch','switch2'],cart:['nes','snes','n64','genesis','mastersystem'],arcade:['arcade'],pc:['pc',...STORES],pad:['console'],all:['all'],fav:['fav'],recent:['recent'],unsorted:['unsorted']};
 const FONTS={Roboto:'400;700;900',Inter:'400;700;900',Poppins:'400;700;900',Montserrat:'400;700;900',Nunito:'400;700;900','DM Sans':'400;700;900',Outfit:'400;700;900',Sora:'400;700;800',Manrope:'400;700;800','Space Grotesk':'400;700',Lexend:'400;700;900',Rubik:'400;700;900',Fredoka:'400;700','Baloo 2':'400;700;800',
   'Playfair Display':'400;700;900','Bebas Neue':'400','Archivo Black':'400',Orbitron:'400;700;900',Audiowide:'400',Righteous:'400',Bungee:'400','Press Start 2P':'400',VT323:'400',Silkscreen:'400;700','Pixelify Sans':'400;700','JetBrains Mono':'400;700;800'};
 // any Google Fonts family, loaded the first time a theme uses it
@@ -1166,7 +1209,7 @@ function newTheme(){   // starts as a copy of whatever theme is showing
   const t={id:uid(),name:'My theme',acc:v('--acc'),bg:v('--bg'),fg:v('--fg'),o1:v('--o1'),o2:v('--o2'),o3:v('--o3'),glass:40,glow:true,font:FONTS[f]?f:'Roboto',head:''};
   (S.themes=S.themes||[]).push(t); S.ui.theme='c:'+t.id; S.ui.accent=''; look(); save();
 }
-const GLYPH={handheld:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><rect x="8.5" y="5.5" width="7" height="6" rx="1"/><circle cx="12" cy="16" r="1.3"/>',hybrid:'<rect x="2.5" y="7" width="19" height="10" rx="3"/><path d="M7.5 7v10M16.5 7v10"/>',
+const GLYPH={pad:ICON.pad,handheld:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><rect x="8.5" y="5.5" width="7" height="6" rx="1"/><circle cx="12" cy="16" r="1.3"/>',hybrid:'<rect x="2.5" y="7" width="19" height="10" rx="3"/><path d="M7.5 7v10M16.5 7v10"/>',
   disc:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/>',cart:'<path d="M5 5h14v14h-3v-3H8v3H5z"/><path d="M9 9h6"/>',arcade:'<circle cx="12" cy="6" r="2.5"/><path d="M12 8.5V15M6 15h12v4H6z"/>',pc:'<rect x="3.5" y="5" width="17" height="11" rx="1.5"/><path d="M9 20h6M12 16v4"/>',
   all:ICON.layout,fav:'<path d="M12 4l2.4 5 5.5.7-4 3.8 1 5.4-4.9-2.7-4.9 2.7 1-5.4-4-3.8 5.5-.7z"/>',recent:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',unsorted:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 16.5v.1"/>'};
 const colOf=id=>(S.cols||[]).find(c=>'c:'+c.id===id);
@@ -1217,7 +1260,7 @@ const artOk=i=>{const a=i.parentNode;if(!a)return;a.classList.add('has');if(S.ui
 // width / height of the front of each console's retail case (North American releases). Keep cases, jewel cases and game-card cases are measured sizes;
 // the cardboard-box systems (SNES, N64, NES, Game Boy, Sega) are the commonly quoted sizes and have not been measured
 const AR={switch:.612,switch2:.612,wiiu:.711,wii:.711,gc:.711,n3ds:.904,nds:.904,gba:1,gbc:1,gb:1,n64:1.4,snes:1.4,nes:.719,
-  ps3:.787,ps2:.711,psx:1,psp:.589,xbox360:.711,xbox:.711,dreamcast:1,saturn:.67,genesis:.72,mastersystem:.714,gamegear:.72,arcade:.75,pc:.667,steam:.667,epic:.75,gog:.667,xboxpc:.667,ea:.667,ubisoft:.667,battlenet:.667,riot:.667};
+  ps3:.787,ps2:.711,psx:1,psp:.589,xbox360:.711,xbox:.711,dreamcast:1,saturn:.67,genesis:.72,mastersystem:.714,gamegear:.72,arcade:.75,pc:.667,steam:.667,epic:.75,gog:.667,xboxpc:.667,console:.667,ea:.667,ubisoft:.667,battlenet:.667,riot:.667};
 // what each console's games came on, in real millimetres: disc diameter, or cartridge [width, height, shell colour, label box in % of the shell (left, top, width, height), corner rounding]
 const MEDIA={wiiu:120,wii:120,gc:80,ps3:120,ps2:120,psx:120,xbox:120,xbox360:120,dreamcast:120,saturn:120,pc:120,
   switch:[21.4,31,'#3a3a40',[9,7,82,74],'7%/5%'],switch2:[21.4,31,'#b3202a',[9,7,82,74],'7%/5%'],
@@ -1516,7 +1559,7 @@ function menu(kind){
   blip('tab');
 }
 function surprise(){
-  const l=(!INF&&tab==='all'&&!$('#q').value.trim()?GAMES:visible()).filter(g=>g&&g.id&&!g.gap&&(S.ui.show!=='installed'||!g.owned)), t0=tiles(); if(l.length<2)return t0[0]&&goto(t0[0]);   // the draw is what the library is showing: installed games only when that is the filter, everything otherwise. On the main screen, games tucked in folders are in the draw too
+  const l=(!INF&&tab==='all'&&!$('#q').value.trim()?GAMES:visible()).filter(g=>g&&g.id&&!g.gap&&g.sys!=='console'&&(S.ui.show!=='installed'||!g.owned)), t0=tiles(); if(l.length<2)return t0[0]&&goto(t0[0]);   // the draw is what the library is showing: installed games only when that is the filter, everything otherwise. On the main screen, games tucked in folders are in the draw too
   const win=l[Math.floor(Math.random()*l.length)], n=36, at=n-5, strip=Array.from({length:n},(_,i)=>i===at?win:l[Math.floor(Math.random()*l.length)]);
   const d=document.createElement('div'); d.id='gacha';
   d.innerHTML=`<div class="reel"><div class="strip">${strip.map(g=>`<div class="cover" ${cover(g).replace('loading="lazy"','')}</div>`).join('')}</div><i></i></div><h2>&nbsp;</h2>`;
@@ -1587,7 +1630,7 @@ function launchFx(g,r){
   document.body.append(d);setTimeout(()=>d.classList.add('out'),2300);setTimeout(()=>d.remove(),2800);
 }
 $('#grid').addEventListener('click',e=>{if(dragged||e.target.closest('.rn'))return;if(CARRY){e.target.closest('.tile')?.focus();return setDown('place')}if(e.target.closest('.slot'))return;const tg=e.target.closest('[data-tabgo]');if(tg){tab=tg.dataset.tabgo;render();return blip('open')}const mb=e.target.closest('[data-more],[data-back]');if(mb){FULL=!!mb.dataset.more;look();render();blip(FULL?'open':'back');return}const gp=e.target.closest('.tile.gap');if(gp){if(EDIT){snap();S.order=S.order.filter(i=>i!==gp.dataset.gap);save();render(true)}return}const st=e.target.closest('.tile');if(st&&game(st)&&(EDIT||e.ctrlKey||e.shiftKey)){if(!EDIT)edit(true);return pickTile(st,e.shiftKey)}if(EDIT)return;const t=e.target.closest('.tile'),g=game(t);if(g)start(g);else if(t){INF=t.dataset.f||null;render();blip(INF?'open':'back')}});
-const opts=t=>{const g=game(t),f=fById(t?.dataset?.f);g?details(g):f&&folderEdit(f)};   // Options for whatever tile this is: a game or a folder
+const opts=t=>{const g=game(t),f=fById(t?.dataset?.f);g?.sys==='console'?conEdit(g.id.slice(8)):g?details(g):f&&folderEdit(f)};   // Options for whatever tile this is: a game or a folder
 $('#grid').addEventListener('contextmenu',e=>{const t=e.target.closest('.tile');if(!t)return;e.preventDefault();opts(t)});
 // folders: drop a game on another game to start one, drop it on a folder to add it, right-click (long-press on a touch screen) the background to make one, right-click a folder to change it
 const newFolder=name=>{const f={id:uid(),name,look:'folder'};(S.folders=S.folders||[]).push(f);return f};
@@ -2088,7 +2131,7 @@ function logoBad(i){   // Steam has no logo at the usual address for some newer 
   const g=GAMES.find(x=>x.id===i.dataset.id), k=g&&artKey(g); i.remove(); if(!g||!S.logo[k])return; const steam=/steamstatic/.test(S.logo[k]); delete S.logo[k]; steam?findLogo(g,true):(S.logo[k]=0,save());
 }
 async function findLogo(g,noSteam){
-  const k=artKey(g); if(k in S.logo||INFO.android)return; const m=!noSteam&&(/\/apps\/(\d+)\//.exec(S.wide[k]||'')||g.store==='steam'&&/:(\d+)$/.exec(g.id));
+  const k=artKey(g); if(k in S.logo||INFO.android||g.sys==='console')return; const m=!noSteam&&(/\/apps\/(\d+)\//.exec(S.wide[k]||'')||g.store==='steam'&&/:(\d+)$/.exec(g.id));
   if(m){S.logo[k]=`https://cdn.cloudflare.steamstatic.com/steam/apps/${m[1]}/logo.png`}
   else if(K().sgdb&&!S.scrape.off.sgdb)try{
     const h={headers:{Authorization:'Bearer '+K().sgdb}}, s=await viaHelper('https://www.steamgriddb.com/api/v2/search/autocomplete/'+encodeURIComponent(lookFor(g)),h), hit=(s.data||[])[0];
@@ -2120,7 +2163,7 @@ const onCol=c=>{const h=hex6(c),[r,g,b]=[1,3,5].map(i=>{const v=parseInt(h.slice
 /* quick search: every game, page, setting and command in one box. Ctrl+K, the magnifier, or press the left stick */
 function palette(q=''){
   const go=(n,sub,ic,run,img)=>({n,sub,ic,run,img}), jump=(t,sec)=>()=>{if(sec){OPEN.clear();OPEN.add(sec)}settings(t)};
-  const cmds=[go('Surprise me','Pick a random game from what is showing',ICON.random||PIC.play,surprise),go('Your play','Hours, streaks and most played',PIC.stats,stats),...(INFO.android?[]:[go('Hide Cove in the system tray','Click its icon by the clock to come back',PIC.down,()=>tray(true))]),go('Arrange and select games','',PIC.edit,()=>edit(!EDIT)),go('New folder','',PIC.folder,()=>{const f=newFolder('Untitled folder');save();folderEdit(f)}),go('New smart collection','A tab that fills itself',PIC.more,()=>colEdit()),
+  const cmds=[go('Surprise me','Pick a random game from what is showing',ICON.random||PIC.play,surprise),go('Your play','Hours, streaks and most played',PIC.stats,stats),...(INFO.android?[]:[go('Hide Cove in the system tray','Click its icon by the clock to come back',PIC.down,()=>tray(true))]),go('Arrange and select games','',PIC.edit,()=>edit(!EDIT)),...(INFO.android?[]:[go('Add a console','Stream your PS5, PS4 or Xbox',PIC.store,()=>settings('stores'))]),go('New folder','',PIC.folder,()=>{const f=newFolder('Untitled folder');save();folderEdit(f)}),go('New smart collection','A tab that fills itself',PIC.more,()=>colEdit()),
     go('Add from the Start menu','Any app or game on this PC',ICON.add,startMenu),go('Rescan library','',PIC.get,async()=>{await scan();render();toast(GAMES.length+' games found')}),go('Full screen','',PIC.full,fullscreen),go('Check for updates','',PIC.get,()=>checkUpdate(true)),
     ...LOOKSEC.map(x=>go(x[1],'Customize',PIC.look,jump('look',x[0]))),...SETTABS().map(x=>go(x[1]+' settings','',x[2],jump(x[0]))),
     ...LAYOUTS.map(x=>go(x[1]+' layout',x[2],ICON.layout,()=>{S.ui.view=x[0];FULL=false;look();save();render()})),...THEMES.map(x=>go(x[1]+' theme','',PIC.look,()=>{S.ui.theme=x[0];delete S.ui.accent;look();save();render(true)})),
@@ -2547,6 +2590,9 @@ async function settings(t='lib'){
     ${S.stores===false?'':STORES.map(id=>{const c=COUNT[id];return `<div class="row"><label>${sysOf(id).name}</label><input type="checkbox" data-set="store1" data-arg="${id}" ${(S.storesOff||{})[id]?'':'checked'}><small>${c?`${c[0]} installed${c[1]?`, ${c[1]} more in your library`:''}`:'Nothing found on this PC'}</small></div>`}).join('')}
     <div class="row"><label>Games you own but have not installed</label><input type="checkbox" data-set="showall" ${S.ui.show==='installed'?'':'checked'}><small>Play opens the launcher to install them</small></div>
     <div class="row"><button class="btn pri" data-act="rescan">Look again</button><button class="btn" data-act="smenu">Add from the Start menu</button></div>
+    ${INFO.android?'':`<h3>Consoles</h3><small>Play your own PS5, PS4 or Xbox from here, streamed over your network.</small>
+    ${(S.consoles||[]).map(c=>`<div class="row"><label>${esc(c.name)}</label><button class="btn" data-act="conopen" data-arg="${c.id}">Set up</button><small>${isPS(c)&&!c.exe?'Needs chiaki-ng':'Ready'}</small></div>`).join('')}
+    <div class="row">${CONS.map(x=>`<button class="btn" data-act="conadd" data-arg="${x[0]}">Add ${x[1]}</button>`).join('')}</div>`}
     ${S.stores===false?'':`<h3>Steam</h3>
     <div class="row"><label>Steam key</label><input class="w" type="password" data-set="steamweb" value="${esc(S.scrape.keys.steamweb||'')}" placeholder="optional"><button class="btn" data-act="keysite" data-arg="https://steamcommunity.com/dev/apikey">Get a key</button></div><small>Steam only keeps a list of installed games on this PC. A free Web API key lets Cove list the rest. For the domain it asks for, type localhost. Epic needs no key.</small>
     ${STEAM&&STEAM.accts.length>1?`<div class="row"><label>Steam account</label><select data-set="steamid">${STEAM.accts.map(a=>opt(a.id,a.name||a.id,STEAM.sid)).join('')}</select><small>More than one account has signed in here. Pick yours.</small></div>`:''}
@@ -2750,6 +2796,8 @@ async function settings(t='lib'){
     if(a==='reart'){for(const k in S.art)if(!S.art[k]){delete S.art[k];delete S.meta[k]}LRFAIL.clear();save();closeModal();return toast('Looking for covers')}
     if(a==='wall'){const p=await pick('wall');if(p){S.ui.wall=p;look();save();again()}return}
     if(a==='nowall'){S.ui.wall='';look();save();return again()}
+    if(a==='conadd')return conEdit('',arg);
+    if(a==='conopen')return conEdit(arg);
     if(a==='upd')return checkUpdate(true);
     if(a==='traynow'){closeModal();return tray(true)}
     if(a==='site'){if(INFO.repo)openLink('https://github.com/'+INFO.repo);return}

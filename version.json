@@ -1,5 +1,5 @@
 {
-  "version": "1.6.4",
+  "version": "1.6.5",
   "repo": "calinado/cove",
-  "notes": "A tidy-up of every screen: one shared left edge, folder names clear of their covers, selections that are never clipped, folders open on their first game, and better empty screens. Surprise me now picks from whatever your library is showing, including games that are not installed when those are shown. Game logos show on each game's page. The running game no longer grows over its neighbours. New in Settings, Playing: minimise or close Cove to the system tray."
+  "notes": "Play your consoles from Cove: add a PS5, PS4, Xbox Series X/S or Xbox One in Settings, Stores, and it gets its own tile. PlayStation streams through chiaki-ng (free), Xbox through Microsoft's own remote play."
 }
