@@ -1231,7 +1231,17 @@ $('main').addEventListener('scrollend',()=>{const m=$('main'),w=pageW();if(w&&!g
 $('main').addEventListener('wheel',e=>{const w=pageW();if(!w||e.ctrlKey||!e.deltaY)return;e.preventDefault();const m=$('main');if(m.dataset.flip)return;m.dataset.flip=1;setTimeout(()=>delete m.dataset.flip,350);glide(m,Math.max(0,(Math.round(m.scrollLeft/w)+Math.sign(e.deltaY))*w),0)},{passive:false});
 $('#dots').addEventListener('click',e=>{const p=e.target.dataset.p;if(p!=null){glide($('main'),p*pageW(),0);blip('move')}});
 addEventListener('resize',()=>{clearTimeout(RSZ);RSZ=setTimeout(()=>{if(S){look();render(true)}},150)});
+function measure(){   // cover sizes that depend on the window, the size slider and the spacing
+  document.documentElement.style.setProperty('--gmax',Math.max(120,$('main').clientHeight-150)+'px');
+  if(S.ui.view==='bento'&&!FULL){   // the row height comes from the real column width, so a tile is always the shape of a cover
+    const G=gapNow(), W=$('main').clientWidth-32, most=($('main').clientHeight-70)*.345-G, n=Math.max(2,Math.floor((W+G)/(parseFloat(document.documentElement.style.getPropertyValue('--tile'))*.92+G)),Math.ceil((W+G)/(most+G))), c=(W+G)/n-G, D=document.documentElement.style;
+    D.setProperty('--bn',n);D.setProperty('--br',(c/.69-G)/2+'px');D.setProperty('--bs',Math.min(4,n));
+  }
+}
+new ResizeObserver(()=>{if(S&&DRAWN)measure()}).observe($('main'));   // the strip, tabs or details can change the room after the covers are up
+let DRAWN='';   // the layout the games on screen were built for
 function render(keep){
+  DRAWN=S.ui.view;
   const used=systems().concat(UNSORTED).filter(s=>GAMES.some(g=>g.sys===s.id));
   ALLTABS=tabList([['all',S.ui.view==='stage'?'Home':'All'],['fav','Favourites'],['recent','Recent']].concat((S.cols||[]).map(c=>['c:'+c.id,c.name]),used.map(s=>[s.id,s.label||s.name])));
   if(!ALLTABS.some(t=>t[0]===tab))tab='all';
@@ -1258,11 +1268,7 @@ function render(keep){
     return `<button class="tile ${NOW&&NOW.id===g.id?'playing':''} ${SEL.has(g.id)?'sel':''} ${z?'z-'+z:''}" data-id="${esc(g.id)}" title="${esc(g.title)}" style="--i:${Math.min(i,28)}">
       ${z==='w'?`<span class="cd" style="--w:url('${esc(S.wide[artKey(g)]||artUrl(g))}')"><b>${esc(g.title)}</b><small>${esc(s.label||s.name)}</small><small>${o.time?played(o.time):g.owned?'Not installed':o.last?'':'Not played yet'}</small></span>`:''}<span class="art ${z&&z!=='n'&&Math.abs((AR[g.sys]||1)-1.05)<.16?'sq':''}" ${cover(g,z==='n'&&S.wide[artKey(g)])}${o.fav?`<svg class="fav" viewBox="0 0 24 24">${FLOOK.star}</svg>`:''}${NOW&&NOW.id===g.id?'<span class="run">Running</span>':''}</span>${o.last||bento?'':'<span class="new"></span>'}
       <span class="name">${esc(g.title)}</span><span class="meta">${esc(g.owned?'Not installed':s.label||s.name)}${played(o.time)?', '+played(o.time):''}</span></button>`};
-  document.documentElement.style.setProperty('--gmax',Math.max(120,$('main').clientHeight-150)+'px');
-  if(bento){   // the row height comes from the real column width, so a tile is always the shape of a cover
-    const G=gapNow(), W=$('main').clientWidth-32, most=($('main').clientHeight-70)*.345-G, n=Math.max(2,Math.floor((W+G)/(parseFloat(document.documentElement.style.getPropertyValue('--tile'))*.92+G)),Math.ceil((W+G)/(most+G))), c=(W+G)/n-G, D=document.documentElement.style;
-    D.setProperty('--bn',n);D.setProperty('--br',(c/.69-G)/2+'px');D.setProperty('--bs',Math.min(4,n));
-  }
+  measure();
   if(isStage()){
     const home=tab==='all'&&!INF&&!q0, R=home?rails():[];
     document.body.classList.toggle('tall',!home);
@@ -1774,7 +1780,8 @@ for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{if(!S?.ui.sou
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3800)}
 function look(){
   if(S.ui.view==='wheel')S.ui.view='shelf';   // the Wheel layout was removed
-  const u=S.ui, d=document.documentElement;
+  const u=S.ui, d=document.documentElement, swap=DRAWN&&DRAWN!==u.view, stay=['tall','pad','vflow'].filter(c=>document.body.classList.contains(c)).map(c=>' '+c).join('');
+  if(swap){FULL=false;if(EDIT&&isStage()){EDIT=false;SEL.clear();bulkBar()}}
   d.dataset.theme=u.theme; const big=Math.max(.76,Math.min(1.7,innerHeight/1010)); d.style.setProperty('--tile',u.size*big+'px'); d.style.setProperty('--r',radNow()+'px');d.style.setProperty('--ar1',Math.max(0,radNow()-4)+'px');if(!LAYOUTS.some(l=>l[0]===u.view))u.view='shelf';
   CV.forEach(v=>d.style.removeProperty(v));
   u.accent?d.style.setProperty('--acc',u.accent):d.style.removeProperty('--acc');
@@ -1788,13 +1795,14 @@ function look(){
     set('--font',`"${ct.font}","Segoe UI",system-ui,sans-serif`);set('--head',`"${ct.head||ct.font}","Segoe UI",system-ui,sans-serif`);loadFont(ct.font);loadFont(ct.head);
   }
   if(u.font){set('--font',`"${u.font}","Segoe UI",system-ui,sans-serif`);loadFont(u.font)} if(u.head||u.font){set('--head',`"${u.head||u.font}","Segoe UI",system-ui,sans-serif`);loadFont(u.head)}
-  set('--gap',gapNow()+'px');set('--ui',(u.uiz||100)/100*big*(u.theme==='crt'&&!u.font?1.22:1));   // the CRT font is drawn smallset('--bgb',(u.bgb||0)+'px');set('--bgd',(u.bgd||0)/100);set('--wk',(u.wash??100)/100);
+  set('--gap',gapNow()+'px');set('--ui',(u.uiz||100)/100*big*(u.theme==='crt'&&!u.font?1.22:1));set('--bgb',(u.bgb||0)+'px');set('--bgd',(u.bgd||0)/100);set('--wk',(u.wash??100)/100);   // the CRT font is drawn small, so it gets more zoom
   setAcc(''); if(u.tone&&HERO)applyTone(HERO);
   let us=$('#ucss'); if(!us){us=document.createElement('style');us.id='ucss';document.head.append(us)} us.textContent=u.css&&!u.cssoff?u.css:'';
-  document.body.className='v-'+(FULL?'grid':u.view)+' m-'+u.motion+' s-'+(u.style||'frost')+(INFO&&INFO.android?' android':'')+(u.fit==='contain'?' fit-whole':u.fit==='cover'?'':' fit-box')+(ct&&ct.glow===false?' no-glow':'')+(u.gap!=null||u.sp?' gap-set':'')+(u.info===false&&!['stage','bento'].includes(u.view)?' no-info':'')+(u.names===false?' no-names':u.names?' names':'')+(u.fit==='cover'?' fit-sq':'')+' fx-'+(u.fx||'glow')+' dk-'+(u.dock||'top')+' tb-'+(u.tabs||'both')+['clock','search','quick','count','hints'].map(k=>u['no'+k]?' no-'+k:'').join('')+(EDIT?' edit':'')+(lum(getComputedStyle(d).getPropertyValue('--bg'))>.55?' light':'');
+  document.body.className='v-'+(FULL?'grid':u.view)+' m-'+u.motion+' s-'+(u.style||'frost')+(INFO&&INFO.android?' android':'')+(u.fit==='contain'?' fit-whole':u.fit==='cover'?'':' fit-box')+(ct&&ct.glow===false?' no-glow':'')+(u.gap!=null||u.sp?' gap-set':'')+(u.info===false&&!['stage','bento'].includes(u.view)?' no-info':'')+(u.names===false?' no-names':u.names?' names':'')+(u.fit==='cover'?' fit-sq':'')+' fx-'+(u.fx||'glow')+' dk-'+(u.dock||'top')+' tb-'+(u.tabs||'both')+['clock','search','quick','count','hints'].map(k=>u['no'+k]?' no-'+k:'').join('')+(EDIT?' edit':'')+(lum(getComputedStyle(d).getPropertyValue('--bg'))>.55?' light':'')+stay;
   placeDock();live();wallVideo();
   d.style.setProperty('--rows',u.rows||(u.view==='ds'?3:2));
   $('#bg').style.backgroundImage=wallFor()&&!/\.(mp4|webm)$/i.test(wallFor())?`url("/file?t=${T}&p=${encodeURIComponent(wallFor())}")`:'';
+  if(swap)render(); else if(DRAWN)measure();   // a different layout needs its games built again, whoever changed it
 }
 // button hints appear only once a controller is connected, labelled the way that controller is
 setInterval(()=>{const p=[...navigator.getGamepads()].find(p=>p&&p.connected);document.body.classList.toggle('pad',!!p);document.body.dataset.pad=!p?'':/054c|playstation|dualsense|dualshock|wireless controller/i.test(p.id)?'ps':/057e|nintendo|pro controller|joy-con/i.test(p.id)?'nin':'xbox'},1000);
@@ -2238,7 +2246,7 @@ function lookPage(){
     ${v==='shelf'?`<div class="row"><label>Shelf length</label>${seg([['12','12'],['24','24'],['48','48'],['0','All']],String(u.cap??24),'cap')}</div>`:''}
     ${v==='stage'?tog('logos','Game logos as titles',u.logos!==false):''}
     ${v==='bento'?'<p class="dim">Right-click a game to set its tile size, or press Z on it to step through them. Drag tiles to move them.</p>':''}
-    ${v==='stage'||v==='bento'?'':tog('info','Details of the selected game',u.info!==false)}
+    ${['stage','bento','grid'].includes(v)?'':tog('info','Details of the selected game',u.info!==false)}
     ${S.order?.length?`<div class="row"><button class="btn" data-act="reorder">Reset game order</button><small>Takes out empty slots and your own arrangement</small></div>`:''}`)}
   ${sec('rows',railOrder().filter(railOn).length+' showing',`<small>Switch rows on or off and put them in the order you want.</small>${order(railOrder().map(id=>[id,RAILS.find(r=>r[0]===id)[1],railOn(id)]),'rail')}`)}
   ${sec('covers',u.size+' px',`${range('size','Size',90,340,u.size,' px',5)}${range('rad','Roundness',0,60,radNow(),' px')}${range('gap','Spacing',0,60,gapNow(),' px')}

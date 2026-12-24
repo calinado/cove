@@ -1,5 +1,5 @@
 {
-  "version": "1.5.2",
+  "version": "1.5.3",
   "repo": "calinado/cove",
-  "notes": "A cleanup release. List rows no longer slide off the left edge. Every layout was checked with every theme, style and selection effect at three window sizes: nothing is cut off or overlapping any more. CRT text is readable, small laptop screens fit, extreme slider settings stay inside the window, and Grid, Bento and List only scroll when they need to."
+  "notes": "Switching layouts in Customize redraws your games properly instead of squashing the old rows into the new layout. Darken, Blur and Shadow behind text work again (1.5.2 broke them). Covers in Grid and Bento are sized right from the moment Cove opens."
 }
