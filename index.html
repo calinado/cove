@@ -592,6 +592,10 @@ body:not(.walled) #bg{display:none}   /* the blurred picture is only for your ow
 /* names along the top: the one you are on is bright, the rest step back. No line, no box */
 #dock button{opacity:.62;font-weight:700;transition:opacity .2s}#dock button:hover{opacity:1}#dock button.on{opacity:1}#dock button.on::after{display:none}.dk-left #dock button.on::after{display:block}
 #dots i{opacity:.38;background:var(--fg)}#dots i.on{opacity:1;background:var(--fg)}
+/* covers stay in their own layer, so a selected or lifted one can never sit on top of the bars or their labels */
+.stage{isolation:isolate;z-index:0;position:relative}header,#news,footer{position:relative;z-index:3}footer{z-index:4}
+#quick button::after{background:color-mix(in srgb,var(--bg) 88%,var(--fg));color:var(--fg);border:0;border-radius:8px;padding:6px 11px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+:is(.v-grid,.v-bento,.v-list) main{mask:linear-gradient(#000 calc(100% - 28px),transparent)}
 /* panels: everything in a section shares one left edge, and a highlight stays inside its own row */
 .modal details.adv>small{display:block}details.adv>summary:focus{outline-offset:-2px;border-radius:12px}details.adv[open]>summary{margin-bottom:8px}details.adv[open]{padding-bottom:14px}
 .modal details.adv>:not(summary){margin-left:14px!important;margin-right:14px!important}.modal details.adv>details.adv>:not(summary){margin-left:0!important;margin-right:0!important}.modal details.adv>details.adv>summary{padding-left:0}

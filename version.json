@@ -1,5 +1,5 @@
 {
-  "version": "1.6.2",
+  "version": "1.6.3",
   "repo": "calinado/cove",
-  "notes": "Cove takes its taskbar identity back off other apps it was wrongly given to (Claude opening Cove). No more coloured slivers beside tall covers in Bento."
+  "notes": "Button labels at the bottom no longer hide behind covers, and covers fade out at the bottom edge instead of being cut off."
 }
