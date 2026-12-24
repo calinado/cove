@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.5.1",
   "repo": "calinado/cove",
-  "notes": "Epic games are back: Cove reads the new Epic launcher, including games you own but have not installed, their artwork and your play time. New Stage layout fills the screen with the game you are on, with your library in rows below. New Bento layout with tile sizes you choose. Ctrl+K searches games, settings and commands. Customize is rebuilt: sliders for size, corners and spacing, tabs on any side, colours that follow the game, moving and video backgrounds, any font, day and night themes, 12 saved looks, shareable look codes and your own CSS. Also finds Xbox app, EA, Ubisoft, Battle.net and Riot games. Your current look is saved before anything changes."
+  "notes": "Bento tiles now follow the shape of the artwork, so covers are no longer cut off. Sizes are Cover, Card, Large cover and Banner (press Z on a game, or Tile size in its Options). Games you own but have not installed no longer fill up the New list."
 }

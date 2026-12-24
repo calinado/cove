@@ -494,11 +494,16 @@ body.v-stage:has(#bgart.wide) #orbs{opacity:.25}
 /* ---- Bento: mixed tile sizes, each one yours to set ---- */
 .v-bento #hero,.v-bento .sec,.v-bento .new{display:none}
 .v-bento main{padding:16px 16px 40px}
-.v-bento #grid{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(auto-fill,minmax(calc(var(--tile)*.92),1fr));grid-auto-rows:calc(var(--tile)*.66);gap:12px}
+.v-bento #grid{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(var(--bn,8),1fr);grid-auto-rows:var(--br,100px);gap:12px}
 .v-bento .tile{grid-row:span 2;padding:0!important;gap:0;background:none!important;border:0!important;box-shadow:none!important;height:100%}.v-bento .tile .art{height:100%;aspect-ratio:auto}
-.v-bento .tile.z-s{grid-row:span 1}.v-bento .tile.z-w{grid-column:span 2}.v-bento .tile.z-b{grid-column:span var(--bs,4);grid-row:span 4}.v-bento .fold{grid-row:span 2}
+.v-bento .tile:is(.z-w,.z-l,.z-b){grid-column:span 2}.v-bento .tile.z-b{grid-row:span 4}.v-bento .tile.z-n{grid-column:span var(--bs,4)}
+.v-bento .z-w .art{position:absolute;inset:0 50% 0 0;border-radius:min(var(--r),34px) 0 0 min(var(--r),34px)}.v-bento .z-w .art :is(img){clip-path:none}.v-bento .z-w .art::before{clip-path:none}
+.cd{display:none}.v-bento .z-w .cd{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:18px 18px 16px calc(50% + 18px);border-radius:min(var(--r),34px);overflow:hidden;background:var(--bg);color:#fff;isolation:isolate}
+.cd::before{content:"";position:absolute;inset:-30px;background:var(--w) center/cover;filter:blur(16px) brightness(.5);z-index:-1}.cd b{font-size:calc(17px*var(--ui,1));font-weight:800;line-height:1.12;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.cd small{color:rgba(255,255,255,.78);font-size:calc(12.5px*var(--ui,1))}
+.v-bento .z-w .name{display:none}.v-bento .z-w:focus .art{outline:0!important;box-shadow:none!important}.v-bento .z-w:focus{outline:3px solid var(--acc);outline-offset:4px;border-radius:min(var(--r),34px)}
+.v-bento .art.sq img{object-fit:contain}.v-bento .fold{grid-row:span 2}
 .v-bento .tile .meta{display:none}.v-bento .tile .name{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 11px;font-size:13px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));border-radius:0 0 var(--ar1,14px) var(--ar1,14px);opacity:0;transition:opacity .15s}
-.v-bento .tile:is(.z-w,.z-b,:focus,:hover) .name{opacity:1}.v-bento .tile.z-b .name{font-size:clamp(22px,2.4vw,38px);font-weight:900;letter-spacing:-.02em;padding:70px 24px 20px}.v-bento .fold .name{opacity:1;background:none;color:var(--fg)}
+.v-bento .tile:is(.z-n,:focus,:hover) .name{opacity:1}.v-bento .tile.z-n .name{font-size:clamp(20px,2vw,32px);font-weight:900;letter-spacing:-.02em;padding:60px 22px 16px}.v-bento .tile.z-b .name{opacity:0}.v-bento .tile:is(.z-b,.z-n):focus{transform:scale(1.01)}.v-bento .fold .name{opacity:1;background:none;color:var(--fg)}
 .v-bento .tile:focus{transform:scale(1.025)}.v-bento.no-names .tile .name{display:none!important}
 /* ---- the game's page ---- */
 .modal.gp{width:min(1080px,94vw);overflow:hidden}.gp .body{padding:0 0 8px}
@@ -973,7 +978,7 @@ function applyMatch(g,hit){
   else if(!(k in S.art)&&needsArt(g))S.art[k]=0;
   save();
   for(const x of GAMES.filter(x=>artKey(x)===k)){
-    for(const a of tiles().filter(t=>t.dataset.id===x.id&&!/z-[swb]/.test(t.className)).map(t=>t.querySelector('.art')))if(S.art[k]){a.querySelector('img')?.remove();a.style.setProperty('--img',`url('${S.art[k]}')`);a.insertAdjacentHTML('beforeend',`<img alt="" src="${esc(S.art[k])}" onload="artOk(this)" onerror="this.remove()">`)}
+    for(const a of tiles().filter(t=>t.dataset.id===x.id&&!/z-n/.test(t.className)).map(t=>t.querySelector('.art')))if(S.art[k]){a.querySelector('img')?.remove();a.style.setProperty('--img',`url('${S.art[k]}')`);a.insertAdjacentHTML('beforeend',`<img alt="" src="${esc(S.art[k])}" onload="artOk(this)" onerror="this.remove()">`)}
     if(game(document.activeElement)===x)hero(x);
   }
 }
@@ -1233,14 +1238,19 @@ function render(keep){
   let last='';
   $('#grid').classList.toggle('still',!!keep);
   const backT=FULL&&!INF?`<button class="tile fold" data-back="1" title="Back to the shelf"><span class="art" style="--ar:1"><svg class="ic bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></span><span class="name">Back to shelf</span><span class="meta">${GAMES.length} games</span></button>`:'';
-  const bento=S.ui.view==='bento'&&!FULL, big=bento?list.find(g=>!g.gap):null, span=g=>gs(g.id).span||(g===big&&tab==='all'&&!q0?'b':gs(g.id).fav&&S.wide[artKey(g)]?'w':'t');
+  const bento=S.ui.view==='bento'&&!FULL, real=bento?list.filter(g=>!g.gap):[], lead=real.find((g,i)=>i&&gs(g.id).fav&&S.wide[artKey(g)]), home0=tab==='all'&&!q0&&!INF;
+  // tile shapes follow the artwork, so nothing is cut off: covers stay cover-shaped at both sizes, a banner is as wide as banner art, a card is the cover plus its details
+  const span=g=>{const w=gs(g.id).span, a=AR[g.sys]||1, z=SPANS.some(x=>x[0]===w)?w:home0&&g===real[0]?'b':home0&&g===lead?'n':home0&&gs(g.id).fav?'w':a>1.2?'l':'t';return z==='n'&&!S.wide[artKey(g)]?'w':z};
   const tileT=(g,i)=>{
     const s=sysOf(g.sys), o=gs(g.id), z=bento?span(g):'';
     findArt(g);
     return `<button class="tile ${NOW&&NOW.id===g.id?'playing':''} ${SEL.has(g.id)?'sel':''} ${z?'z-'+z:''}" data-id="${esc(g.id)}" title="${esc(g.title)}" style="--i:${Math.min(i,28)}">
-      <span class="art" ${cover(g,z&&z!=='t'&&S.wide[artKey(g)])}${o.fav?`<svg class="fav" viewBox="0 0 24 24">${FLOOK.star}</svg>`:''}${NOW&&NOW.id===g.id?'<span class="run">Running</span>':''}</span>${o.last||bento?'':'<span class="new"></span>'}
+      ${z==='w'?`<span class="cd" style="--w:url('${esc(S.wide[artKey(g)]||artUrl(g))}')"><b>${esc(g.title)}</b><small>${esc(s.label||s.name)}</small><small>${o.time?played(o.time):g.owned?'Not installed':o.last?'':'Not played yet'}</small></span>`:''}<span class="art ${z&&z!=='n'&&Math.abs((AR[g.sys]||1)-1.05)<.16?'sq':''}" ${cover(g,z==='n'&&S.wide[artKey(g)])}${o.fav?`<svg class="fav" viewBox="0 0 24 24">${FLOOK.star}</svg>`:''}${NOW&&NOW.id===g.id?'<span class="run">Running</span>':''}</span>${o.last||bento?'':'<span class="new"></span>'}
       <span class="name">${esc(g.title)}</span><span class="meta">${esc(g.owned?'Not installed':s.label||s.name)}${played(o.time)?', '+played(o.time):''}</span></button>`};
-  if(bento)document.documentElement.style.setProperty('--bs',Math.max(2,Math.min(4,Math.floor($('main').clientWidth/(S.ui.size*.92+12))-1)));
+  if(bento){   // the row height comes from the real column width, so a tile is always the shape of a cover
+    const G=gapNow(), W=$('main').clientWidth-32, n=Math.max(2,Math.floor((W+G)/(parseFloat(document.documentElement.style.getPropertyValue('--tile'))*.92+G))), c=(W+G)/n-G, D=document.documentElement.style;
+    D.setProperty('--bn',n);D.setProperty('--br',(c/.69-G)/2+'px');D.setProperty('--bs',Math.min(4,n));
+  }
   if(isStage()){
     const home=tab==='all'&&!INF&&!q0, R=home?rails():[];
     document.body.classList.toggle('tall',!home);
@@ -1253,7 +1263,7 @@ function render(keep){
     return head+tileT(g,i)}).join('');
   if(MORE)$('#grid').insertAdjacentHTML('beforeend',`<button class="tile fold more" data-more="1" title="Full library"><span class="art" style="--ar:1"><svg class="ic big" viewBox="0 0 24 24">${ICON.layout}</svg><b class="mn">+${MORE}</b></span><span class="name">Full library</span><span class="meta">All ${GAMES.length} games</span></button>`);
   const chip=(g,note)=>{const u=artUrl(g);return `<button class="glass" data-n="${esc(g.id)}" tabindex="-1" title="${esc(g.title)}"><i style="${u?`background-image:url('${esc(u)}')`:`background:linear-gradient(140deg,hsl(${hue(g.title)} 70% 46%),hsl(${(hue(g.title)+60)%360} 65% 22%))`}"></i><b>${esc(g.title)}</b><small>${note}</small></button>`};
-  const rec=GAMES.filter(g=>gs(g.id).last).sort((a,b)=>gs(b.id).last-gs(a.id).last).slice(0,4), fresh=GAMES.filter(g=>S.seen[g.id]>Date.now()-14*864e5&&!gs(g.id).last).sort((a,b)=>S.seen[b.id]-S.seen[a.id]).slice(0,4);
+  const rec=GAMES.filter(g=>gs(g.id).last).sort((a,b)=>gs(b.id).last-gs(a.id).last).slice(0,4), fresh=GAMES.filter(g=>!g.owned&&S.seen[g.id]>Date.now()-14*864e5&&!gs(g.id).last).sort((a,b)=>S.seen[b.id]-S.seen[a.id]).slice(0,4);
   $('#news').innerHTML=tab==='all'&&!INF&&!q0&&S.ui.news!==false?(rec.length?'<span>Jump back in</span>'+rec.map(g=>chip(g,ago(gs(g.id).last).replace('Last played ',''))).join(''):'')+(fresh.length?'<span>New</span>'+fresh.map(g=>chip(g,sysOf(g.sys).label||sysOf(g.sys).name)).join(''):''):'';
   const em=$('#empty'); em.hidden=list.length>0||!!pre||isStage()&&!!$('.tile');
   if(!list.length)em.innerHTML=GAMES.length?'Nothing here yet.':'No games yet.<br>Point Cove at the folder where your games are and they show up here. Nothing gets moved.<br><br><button class="btn pri xl" data-act="addgames">Add a games folder</button>';
@@ -1481,7 +1491,7 @@ function bulkBar(){
     <button class="btn" data-b="art" ${dis}>Find artwork again</button>
     <button class="btn bad" data-b="hide" ${dis}>Hide</button>`;
 }
-const SPANS=[['t','Cover'],['s','Small'],['w','Wide'],['b','Large']];
+const SPANS=[['t','Cover'],['w','Card'],['b','Large cover'],['n','Banner']];
 const each=f=>{for(const id of SEL)f(gs(id),GAMES.find(g=>g.id===id))};
 $('#bulk').addEventListener('click',async e=>{
   const a=e.target.closest('[data-b]')?.dataset.b; if(!a||e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
@@ -1629,7 +1639,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='='||k==='+')zoom(1); else if(k==='-')zoom(-1);
   else if(k==='q')cycle(-1); else if(k==='e')cycle(1);
   else if(k==='f')fav(g); else if(k==='o'||k==='delete')opts(document.activeElement); else if(k==='s')settings();
-  else if(k==='z'&&g&&S.ui.view==='bento'){const o=gs(g.id),n=SPANS.map(x=>x[0]);o.span=n[(n.indexOf(o.span||'t')+1)%4];save();render(true);blip('tab')} else if(k==='l')menu('layout'); else if(k==='t')menu('theme'); else if(k==='r')surprise();
+  else if(k==='z'&&g&&S.ui.view==='bento'){const o=gs(g.id),n=SPANS.map(x=>x[0]);o.span=n[(n.indexOf(o.span||(/z-(\w)/.exec(document.activeElement.className)||[0,'t'])[1])+1)%4];save();render(true);blip('tab')} else if(k==='l')menu('layout'); else if(k==='t')menu('theme'); else if(k==='r')surprise();
 });
 // controller: works everywhere, including settings and the folder browser
 // main: d-pad/stick move, A start, X favourite, Y options, LB/RB systems, Select layout, Start settings
@@ -1801,7 +1811,7 @@ function rails(){
     if(id==='fav')put(id,name,az(L.filter(g=>o(g).fav)),'fav');
     if(id==='playing'||id==='backlog')put(id,name,L.filter(g=>o(g).st===id));
     if(id==='folders'&&S.folders?.length)out.push({id,name,n:S.folders.length,folders:1,list:[]});
-    if(id==='new')put(id,name,by(L.filter(g=>S.seen[g.id]>Date.now()-30*864e5),g=>S.seen[g.id]));
+    if(id==='new')put(id,name,by(here.filter(g=>S.seen[g.id]>Date.now()-30*864e5),g=>S.seen[g.id]));
     if(id==='cols')(S.cols||[]).forEach(c=>put('c:'+c.id,c.name,L.filter(g=>colMatch(c,g)),'c:'+c.id));
     if(id==='pick'){const d=new Date().toDateString(), rnd=g=>hue(d+g.id)*997%360;put(id,name,by(here.filter(g=>!o(g).last||o(g).last<Date.now()-30*864e5),rnd).slice(0,10))}   // a different ten every day, from games you have not touched in a month
     if(id==='unplayed')put(id,name,here.filter(g=>!o(g).last));
