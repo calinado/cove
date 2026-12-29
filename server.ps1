@@ -273,6 +273,25 @@ function Read-Shared($p) {   # a launcher may have its own files open: read them
   } catch { return '' }
 }
 # Epic keeps its games in one of three places, depending on the launcher's age. This only hands the files to the page, which works out the games.
+function Steam-Libs {   # every folder Steam keeps games in; the first is Steam's own
+  $sp = [string](Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction Stop).SteamPath
+  $l = @([IO.Path]::GetFullPath($sp)); $vdf = Join-Path $sp 'steamapps\libraryfolders.vdf'
+  if (Test-Path -LiteralPath $vdf) { $l += @([regex]::Matches([IO.File]::ReadAllText($vdf), '"path"\s+"([^"]+)"') | ForEach-Object { [IO.Path]::GetFullPath(($_.Groups[1].Value -replace '\\\\', '\')) } | Where-Object { $l -notcontains $_ }) }
+  return $l
+}
+function Store-Stamp {   # one line that changes when a game is installed or removed in any launcher; much lighter than reading them all
+  $s = @()
+  try { foreach ($l in @(Steam-Libs)) { foreach ($m in @(Get-ChildItem -LiteralPath (Join-Path $l 'steamapps') -Filter 'appmanifest_*.acf' -ErrorAction SilentlyContinue)) { $s += $m.Name + (Steam-Ready (Read-Shared $m.FullName)) } } } catch {}
+  $new = Join-Path $env:LOCALAPPDATA 'com.epicgames.eglv2\installations.jsonl'
+  $files = @(Get-Item -LiteralPath $new -ErrorAction SilentlyContinue)
+  foreach ($d in 'Epic\EpicGamesLauncher\Data\Manifests', 'Epic\EpicOnlineServicesShared\InstallHelper\InstalledItems', 'Riot Games\Metadata') { $files += @(Get-ChildItem -LiteralPath (Join-Path $env:ProgramData $d) -ErrorAction SilentlyContinue) }
+  foreach ($f in $files) { if ($f) { $s += $f.Name + $f.LastWriteTimeUtc.Ticks } }
+  foreach ($k in 'GOG.com\Games', 'Ubisoft\Launcher\Installs', 'EA Games', 'Microsoft\Windows\CurrentVersion\Uninstall') { $s += @(Get-ChildItem ('HKLM:\SOFTWARE\WOW6432Node\' + $k) -ErrorAction SilentlyContinue | ForEach-Object { $_.PSChildName }) }
+  $s += @(Get-ChildItem 'HKLM:\SOFTWARE\EA Games' -ErrorAction SilentlyContinue | ForEach-Object { $_.PSChildName })
+  try { $x = New-Object System.Collections.ArrayList; Xbox-Games $x; $s += @($x | ForEach-Object { $_.dir }) } catch {}
+  return ($s -join '|')
+}
+function Steam-Ready($acf) { $f = [regex]::Match([string]$acf, '"StateFlags"\s+"(\d+)"'); return (-not $f.Success) -or (([long]$f.Groups[1].Value -band 4) -ne 0) }   # 4 = fully installed; a first download does not have it yet, a game waiting for an update does
 function Epic-Files {
   $new = Join-Path $env:LOCALAPPDATA 'com.epicgames.eglv2'; $old = Join-Path $env:ProgramData 'Epic\EpicGamesLauncher\Data'
   $e = @{ log = (Read-Shared (Join-Path $new 'installations.jsonl')); catalog = (Read-Shared (Join-Path $new 'cache\prod\catalog-cache.json')); oldcat = (Read-Shared (Join-Path $old 'Catalog\catcache.bin')) }
@@ -288,6 +307,17 @@ function Epic-Files {
   return $e
 }
 function Reg-Kids($path) { return @(Get-ChildItem $path -ErrorAction SilentlyContinue | ForEach-Object { Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue }) }
+function Xbox-Games($out) {
+  foreach ($dr in @([IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady })) {
+    $f = Join-Path $dr.RootDirectory.FullName '.GamingRoot'; if (-not (Test-Path -LiteralPath $f)) { continue }
+    $b = [IO.File]::ReadAllBytes($f); if ($b.Length -lt 10) { continue }
+    $root = Join-Path $dr.RootDirectory.FullName ([Text.Encoding]::Unicode.GetString($b, 8, $b.Length - 8).Split([char]0)[0])
+    foreach ($g in @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue)) {
+      $x = Read-Shared (Join-Path $g.FullName 'Content\MicrosoftGame.config')
+      if ($x) { [void]$out.Add(@{ store = 'xboxpc'; id = ''; name = $g.Name; xml = $x; dir = (Join-Path $g.FullName 'Content') }) }   # the page works out the app's address from this file
+    }
+  }
+}
 function Other-Stores($out, $log) {   # each launcher on its own, so one odd entry never hides the rest
   try {
     foreach ($k in @(Get-ChildItem 'HKLM:\SOFTWARE\WOW6432Node\Ubisoft\Launcher\Installs' -ErrorAction SilentlyContinue)) {
@@ -333,15 +363,7 @@ function Other-Stores($out, $log) {   # each launcher on its own, so one odd ent
     }
   } catch { [void]$log.Add('Riot: ' + $_.Exception.Message) }
   try {
-    foreach ($dr in @([IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady })) {
-      $f = Join-Path $dr.RootDirectory.FullName '.GamingRoot'; if (-not (Test-Path -LiteralPath $f)) { continue }
-      $b = [IO.File]::ReadAllBytes($f); if ($b.Length -lt 10) { continue }
-      $root = Join-Path $dr.RootDirectory.FullName ([Text.Encoding]::Unicode.GetString($b, 8, $b.Length - 8).Split([char]0)[0])
-      foreach ($g in @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue)) {
-        $x = Read-Shared (Join-Path $g.FullName 'Content\MicrosoftGame.config')
-        if ($x) { [void]$out.Add(@{ store = 'xboxpc'; id = ''; name = $g.Name; xml = $x; dir = (Join-Path $g.FullName 'Content') }) }   # the page works out the app's address from this file
-      }
-    }
+    Xbox-Games $out
   } catch { [void]$log.Add('Xbox: ' + $_.Exception.Message) }
 }
 function Pick($kind) {
@@ -632,12 +654,12 @@ function Handle($ctx) {
       Hide-Cove ([string]$j.after)
       Json $res @{ ok = $true }
     }
+    '/api/stamp' { Json $res @{ s = (Store-Stamp) } }
     '/api/stores' {   # installed games from Steam, Epic and GOG: name, how to start it, and its install folder
       $out = New-Object System.Collections.ArrayList; $seen = @{}; $log = @()
       try {
         $sp = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction Stop).SteamPath
-        $libs = @([IO.Path]::GetFullPath($sp)); $vdf = Join-Path $sp 'steamapps\libraryfolders.vdf'
-        if (Test-Path -LiteralPath $vdf) { $libs += @([regex]::Matches([IO.File]::ReadAllText($vdf), '"path"\s+"([^"]+)"') | ForEach-Object { [IO.Path]::GetFullPath(($_.Groups[1].Value -replace '\\\\', '\')) } | Where-Object { $libs -notcontains $_ }) }
+        $vdf = Join-Path $sp 'steamapps\libraryfolders.vdf'; $libs = @(Steam-Libs)
         foreach ($l in $libs) {
           $ms = @(); try { $ms = @(Get-ChildItem -LiteralPath (Join-Path $l 'steamapps') -Filter 'appmanifest_*.acf' -ErrorAction Stop) } catch { $log += 'Library ' + $l + ': skipped, ' + $_.Exception.Message; continue }   # a library on a drive that is unplugged right now
           $log += 'Library ' + $l + ': ' + $ms.Count + ' manifests'
@@ -647,7 +669,9 @@ function Handle($ctx) {
               foreach ($k in 'appid', 'name', 'installdir') { $f[$k] = [regex]::Match($t, '"' + $k + '"\s+"([^"]*)"').Groups[1].Value }
               if (-not $f.appid -or $seen['s' + $f.appid] -or $f.name -match 'Redistributable|Proton|Steam Linux Runtime|Steamworks|SteamVR') { continue }
               $seen['s' + $f.appid] = 1
-              [void]$out.Add(@{ store = 'steam'; id = $f.appid; name = $f.name; uri = 'steam://rungameid/' + $f.appid; dir = (Join-Path $l ('steamapps\common\' + $f.installdir)) })
+              $e = @{ store = 'steam'; id = $f.appid; name = $f.name; uri = 'steam://rungameid/' + $f.appid; dir = (Join-Path $l ('steamapps\common\' + $f.installdir)) }
+              if (-not (Steam-Ready $t)) { $e.owned = $true; $e.getting = $true; $e.uri = 'steam://open/downloads' }   # still downloading for the first time
+              [void]$out.Add($e)
             } catch { $log += '  could not read ' + $m.Name + ': ' + $_.Exception.Message }
           }
         }

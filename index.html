@@ -898,18 +898,29 @@ async function xboxGame(x){
   const t=d.querySelector('ShellVisuals')?.getAttribute('DefaultDisplayName')||'', app=d.querySelector('ExecutableList Executable')?.getAttribute('Id')||'Game';
   return {store:'xboxpc',id:n,name:t&&!/^ms-resource/i.test(t)?t:x.name,dir:x.dir,uri:`shell:AppsFolder\\${await pfn(n,pub)}!${app}`};
 }
+// games installed or removed in another launcher: looked for whenever Cove comes back to the front, and every 15 seconds after pressing Install here
+let STAMP='', LANDED=[], WAIT=new Set(), stampT=0, PAGE='';
+async function recheck(){
+  if(!S?.setup||INFO.android||S.stores===false||NOW||CARRY||ghost||Date.now()-stampT<4000)return; stampT=Date.now();
+  try{
+    const r=await api('stamp'); if(!r.s||r.s===STAMP)return; await scan(); LANDED.forEach(g=>WAIT.delete(g.id)); save(); if(CARRY||ghost)return; render(true);
+    const p=$('#layer .gpage')&&GAMES.find(g=>g.id===PAGE); if(p&&!$('#layer textarea:focus'))preview(p);
+    if(LANDED.length)toast(LANDED.length===1?LANDED[0].title+' is installed and ready to play':LANDED.length+' games finished installing');
+  }catch{}
+}
+addEventListener('focus',recheck); setInterval(()=>WAIT.size&&recheck(),15000);
 let scanQ=Promise.resolve();
 const scan=()=>scanQ=scanQ.catch(()=>{}).then(scanNow);   // one at a time: two at once would list every game twice
 async function scanNow(){
-  GAMES=[];HIDDEN=[];ART={};DISC={};
-  if(!S.library)return;
+  const G=[],H=[]; let stores=false;   // built on the side and swapped in at the end, so the library on screen stays usable meanwhile
+  if(!S.library){GAMES=[];HIDDEN=[];return}
+  const A={},D={},E={};
   const art=await api('ls',{path:J(S.library,'Art'),depth:2});
-  art.items.forEach(i=>{const p=i.p.split(/[\\/]/);ART[p[0]+'/'+stem(i.p)]=J(art.root,i.p)});
-  ESDE={};
+  art.items.forEach(i=>{const p=i.p.split(/[\\/]/);A[p[0]+'/'+stem(i.p)]=J(art.root,i.p)});
   if(S.esde)try{   // ES-DE layout: downloaded_media/<system>/<kind>/<game file name>.png ; first kind in this order wins
     const m=await api('ls',{path:J(S.esde,'downloaded_media'),depth:3,exts:['.png','.jpg','.jpeg','.webp']}), order=['covers','3dboxes','miximages','screenshots','titlescreens'];
-    for(const kind of order.slice().reverse())m.items.forEach(i=>{const p=i.p.split(/[\\/]/);if(p.length===3&&p[1]===kind)ESDE[p[0]+'/'+stem(i.p)]=J(m.root,i.p)});
-    m.items.forEach(i=>{const p=i.p.split(/[\\/]/);if(p.length===3&&p[1]==='physicalmedia')DISC[p[0]+'/'+stem(i.p)]=J(m.root,i.p)});   // real disc and cartridge scans, used on the launch screen
+    for(const kind of order.slice().reverse())m.items.forEach(i=>{const p=i.p.split(/[\\/]/);if(p.length===3&&p[1]===kind)E[p[0]+'/'+stem(i.p)]=J(m.root,i.p)});
+    m.items.forEach(i=>{const p=i.p.split(/[\\/]/);if(p.length===3&&p[1]==='physicalmedia')D[p[0]+'/'+stem(i.p)]=J(m.root,i.p)});   // real disc and cartridge scans, used on the launch screen
   }catch{}
   const exts=[...new Set(systems().flatMap(s=>s.exts))].concat(['']), seen=new Set();
   for(const root of romRoots()){
@@ -924,26 +935,26 @@ async function scanNow(){
       const id=root+'|'+rel; if(seen.has(id))continue; seen.add(id);
       const o=S.games[id]||{}, sys=o.sys||classify(rel,folder); if(!sys)continue;
       const full=J(r.root,i.p), gdir=folder?dir(dir(full)):'', base=folder?file(gdir):stem(rel);
-      (o.hide?HIDDEN:GAMES).push({id,sys,path:full,folder:gdir,base,title:o.title||pretty(base)});
+      (o.hide?H:G).push({id,sys,path:full,folder:gdir,base,title:o.title||pretty(base)});
     }
   }
   if(!INFO.android&&S.stores!==false)try{   // games installed through Steam, Epic and GOG, started through their own launcher
-    const st=await api('stores',{sid:S.steamid||''}); STEAM={libs:st.libs||[],sid:S.steamid||st.steamid,accts:st.accounts||[],n:st.games.filter(x=>x.store==='steam').length,owned:''};
+    STAMP=(await api('stamp').catch(()=>({}))).s||''; const st=await api('stores',{sid:S.steamid||''}); STEAM={libs:st.libs||[],sid:S.steamid||st.steamid,accts:st.accounts||[],n:st.games.filter(x=>x.store==='steam').length,owned:''};
     const all=st.games.filter(x=>x.store!=='xboxpc');
     for(const x of st.games)if(x.store==='xboxpc')try{const g=await xboxGame(x);if(g)all.push(g)}catch{}
-    if(st.epic)try{all.push(...epicGames(st.epic,a=>!!S.seen?.['store:epic:'+a]||!!S.games['store:epic:'+a]))}catch{}
+    if(st.epic)try{all.push(...epicGames(st.epic,a=>S.got?S.got['store:epic:'+a]===1:!!S.seen?.['store:epic:'+a]||!!S.games['store:epic:'+a]))}catch{}
     COUNT={}; all.forEach(x=>{const c=COUNT[x.store]=COUNT[x.store]||[0,0];c[x.owned?1:0]++});
     for(const x of all){
       if(!x.name||(S.storesOff||{})[x.store])continue; x.name=String(x.name);   // one odd entry must not stop the rest from loading
       const id='store:'+x.store+':'+x.id, o=S.games[id]||{}, g={id,sys:x.store,store:x.store,path:x.uri,home:x.dir,base:x.name.replace(/[™®©]/g,'').trim(),title:o.title||x.name.replace(/[™®©]/g,'').trim(),img:x.img||(x.store==='steam'?`https://cdn.cloudflare.steamstatic.com/steam/apps/${x.id}/library_600x900_2x.jpg`:'')};
-      if(x.args)g.args=x.args; if(x.owned)g.owned=true; const ak=artKey(g);
+      if(x.args)g.args=x.args; if(x.owned)g.owned=true; if(x.getting)g.getting=true; const ak=artKey(g);
       if(x.hero&&!S.wide[ak])S.wide[ak]=x.hero; if(x.logo&&!S.logo[ak])S.logo[ak]=x.logo;
       if(x.store==='steam'&&!S.wide[artKey(g)])S.wide[artKey(g)]=`https://cdn.cloudflare.steamstatic.com/steam/apps/${x.id}/library_hero.jpg`;
-      (o.hide?HIDDEN:GAMES).push(g); takeTime(id,x.mins,x.last);
+      (o.hide?H:G).push(g); takeTime(id,x.mins,x.last);
     }
-    const key=S.scrape.keys.steamweb, sid=STEAM.sid;   // the account picked in Settings, else the one signed in most recently
+    stores=true; const key=S.scrape.keys.steamweb, sid=STEAM.sid;   // the account picked in Settings, else the one signed in most recently
     if(key&&sid&&!(S.storesOff||{}).steam){   // with a Steam key, games you own but have not installed are listed too; starting one opens Steam's install window
-      const have=new Set(GAMES.concat(HIDDEN).filter(g=>g.store==='steam').map(g=>g.id));
+      const have=new Set(G.concat(H).filter(g=>g.store==='steam').map(g=>g.id));
       STEAM.owned='Steam did not answer. Check the key';
       const r=await viaHelper(`https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(key)}&steamid=${sid}&include_appinfo=1&include_played_free_games=1`);
       STEAM.owned=r.response?.games?r.response.games.length+' games in your Steam library':'Steam sent back no games. In Steam, set your profile\'s Game details to Public, then turn this switch off and on';
@@ -951,16 +962,18 @@ async function scanNow(){
         const id='store:steam:'+x.appid, o=S.games[id]||{}; takeTime(id,x.playtime_forever,x.rtime_last_played); if(have.has(id))continue;
         const g={id,sys:'steam',store:'steam',owned:true,path:'steam://install/'+x.appid,home:'',base:x.name,title:o.title||x.name,img:`https://cdn.cloudflare.steamstatic.com/steam/apps/${x.appid}/library_600x900_2x.jpg`};
         if(!S.wide[artKey(g)])S.wide[artKey(g)]=`https://cdn.cloudflare.steamstatic.com/steam/apps/${x.appid}/library_hero.jpg`;
-        (o.hide?HIDDEN:GAMES).push(g);
+        (o.hide?H:G).push(g);
       }
     }
   }catch{}
-  for(const c of INFO.android?[]:S.consoles||[])GAMES.push({id:'console:'+c.id,sys:'console',path:c.kind,base:c.name,title:c.name,img:conArt(c)});
+  for(const c of INFO.android?[]:S.consoles||[])G.push({id:'console:'+c.id,sys:'console',path:c.kind,base:c.name,title:c.name,img:conArt(c)});
   const first=!S.seen; S.seen=S.seen||{};   // when each game first showed up, so new arrivals can be pointed out (0 = was already here)
-  for(const g of GAMES)if(!(g.id in S.seen))S.seen[g.id]=first?0:Date.now();
+  for(const g of G)if(!(g.id in S.seen))S.seen[g.id]=first?0:Date.now();
+  if(stores){const was=S.got; S.got={...was}; LANDED=[]; for(const g of G.concat(H))if(g.store){if(was?.[g.id]===0&&!g.owned){S.seen[g.id]=Date.now();LANDED.push(g)}S.got[g.id]=g.owned?0:1}}   // LANDED: finished installing since the last look
   for(const id in S.games)if(!Object.keys(S.games[id]).length)delete S.games[id];
   const order=['unsorted'].concat(systems().map(s=>s.id).reverse()).reverse();   // Unsorted goes last
-  GAMES.sort((a,b)=>order.indexOf(a.sys)-order.indexOf(b.sys)||a.title.localeCompare(b.title));
+  G.sort((a,b)=>order.indexOf(a.sys)-order.indexOf(b.sys)||a.title.localeCompare(b.title));
+  GAMES=G;HIDDEN=H;ART=A;ESDE=E;DISC=D;
 }
 const artKey=g=>g.sys+'|'+g.title.toLowerCase();
 const LRFAIL=new Set();
@@ -1069,6 +1082,7 @@ async function pumpArt(){
 // a cover that has not arrived after a few seconds counts as missing, so the next source gets a turn
 setInterval(()=>document.querySelectorAll('.art img').forEach(i=>{if(i.complete)return;i.dataset.w=(+i.dataset.w||0)+1;if(i.dataset.w>2&&/libretro/.test(i.src))artFail(i)}),2000);
 function artFail(img){const g=GAMES.find(x=>x.id===img.dataset.id);img.parentNode?.style.setProperty('--img','none');img.remove();if(g&&!/^\/file/.test(img.getAttribute('src'))){LRFAIL.add(artKey(g));if(g.img===img.getAttribute('src'))g.img='';findArt(g)}}
+const away=g=>g.getting?'Downloading':'Not installed';
 const plain=g=>g.sys==='pc'||g.sys==='console'||!!g.store;   // started directly, with no emulator or save file to check
 const cats=g=>(gs(g.id).cats??(S.meta[artKey(g)]||{}).c??'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
 const hue=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,7);
@@ -1130,7 +1144,8 @@ async function conEdit(id,kind){
 }
 async function launch(g){
   if(g.sys==='unsorted'){toast('Pick which system this one is for');return details(g)}
-  if(g.owned){api('open',{path:g.path});return toast('Opening '+sysOf(g.sys).name+' to install '+g.title)}
+  g=GAMES.find(x=>x.id===g.id)||g;   // the list may have been read again since this page opened
+  if(g.owned){WAIT.add(g.id);api('open',{path:g.path});return toast(g.getting?'Opening the download in '+sysOf(g.sys).name:'Opening '+sysOf(g.sys).name+' to install '+g.title)}
   const r=resolve(g);
   if(g.sys==='console'&&!r){toast('Choose the program that streams it first');return conEdit(g.id.slice(8))}
   if(!r&&!INFO.android&&RAK.cores[g.sys])return offerRA(g);
@@ -1380,8 +1395,8 @@ function render(keep){
     const s=sysOf(g.sys), o=gs(g.id), z=bento?span(g):'';
     findArt(g);
     return `<button class="tile ${NOW&&NOW.id===g.id?'playing':''} ${SEL.has(g.id)?'sel':''} ${z?'z-'+z:''}" data-id="${esc(g.id)}" title="${esc(g.title)}" style="--i:${Math.min(i,28)}">
-      ${z==='w'?`<span class="cd" style="--w:url('${esc(S.wide[artKey(g)]||artUrl(g))}')"><b>${esc(g.title)}</b><small>${esc(s.label||s.name)}</small><small>${o.time?played(o.time):g.owned?'Not installed':o.last?'':'Not played yet'}</small></span>`:''}<span class="art ${z&&z!=='n'&&Math.abs((AR[g.sys]||1)-1.05)<.16?'sq':''}" ${cover(g,z==='n'&&S.wide[artKey(g)])}${o.fav?`<svg class="fav" viewBox="0 0 24 24">${FLOOK.star}</svg>`:''}${NOW&&NOW.id===g.id?'<span class="run">Running</span>':''}</span>${o.last||bento?'':'<span class="new"></span>'}
-      <span class="name">${esc(g.title)}</span><span class="meta">${esc(g.owned?'Not installed':s.label||s.name)}${played(o.time)?', '+played(o.time):''}</span>${S.ui.view==='list'&&!FULL?`<span class="lc"><span>${esc(s.label||s.name)}</span><span>${g.owned?'Not installed':played(o.time)||''}</span><span>${o.last?esc(ago(o.last).replace('Last played ','').replace(/^./,c=>c.toUpperCase())):'Not played yet'}</span></span>`:''}</button>`};
+      ${z==='w'?`<span class="cd" style="--w:url('${esc(S.wide[artKey(g)]||artUrl(g))}')"><b>${esc(g.title)}</b><small>${esc(s.label||s.name)}</small><small>${o.time?played(o.time):g.owned?away(g):o.last?'':'Not played yet'}</small></span>`:''}<span class="art ${z&&z!=='n'&&Math.abs((AR[g.sys]||1)-1.05)<.16?'sq':''}" ${cover(g,z==='n'&&S.wide[artKey(g)])}${o.fav?`<svg class="fav" viewBox="0 0 24 24">${FLOOK.star}</svg>`:''}${NOW&&NOW.id===g.id?'<span class="run">Running</span>':''}</span>${o.last||bento?'':'<span class="new"></span>'}
+      <span class="name">${esc(g.title)}</span><span class="meta">${esc(g.owned?away(g):s.label||s.name)}${played(o.time)?', '+played(o.time):''}</span>${S.ui.view==='list'&&!FULL?`<span class="lc"><span>${esc(s.label||s.name)}</span><span>${g.owned?away(g):played(o.time)||''}</span><span>${o.last?esc(ago(o.last).replace('Last played ','').replace(/^./,c=>c.toUpperCase())):'Not played yet'}</span></span>`:''}</button>`};
   measure();
   if(isStage()){
     const home=tab==='all'&&!INF&&!q0, R=home?rails():[];
@@ -1442,9 +1457,9 @@ function hero(g){
   HERO=g; clearTimeout(LAZY); LAZY=setTimeout(()=>{if(S.ui.view==='stage'&&S.ui.logos!==false)findLogo(g);if(S.ui.tone)tone(g);dsLight()},DS.length?160:380); if(S.ui.tone)applyTone(g);
   h.innerHTML=`<div class="cover" ${cover(g)}</div><div class="info">${lg||''}<h1>${esc(g.title)}</h1>
     <div class="ml">${ART['systems/'+g.sys]?`<img class="lg" alt="${esc(s.name)}" src="/file?t=${T}&p=${encodeURIComponent(ART['systems/'+g.sys])}">`:`<b>${svg(glyph(g.sys))}${esc(s.name)}</b>`}${M.y?`<span>${esc(M.y)}</span>`:''}${cats(g).slice(0,2).map(c=>`<span>${esc(c)}</span>`).join('')}${o.st?`<span>${stName(o.st)}</span>`:''}${starRow(o.rate)}</div>
-    <p style="margin-top:5px">${esc(played(o.time)?played(o.time)+' played. '+(o.last?ago(o.last):''):o.last?ago(o.last):g.owned?'In your library, not installed':'Never played')}${r||g.owned?'':esc(g.sys==='unsorted'?'. Pick a system to play':'. No emulator set up yet')}</p>
+    <p style="margin-top:5px">${esc(played(o.time)?played(o.time)+' played. '+(o.last?ago(o.last):''):o.last?ago(o.last):g.owned?(g.getting?'Downloading now':'In your library, not installed'):'Never played')}${r||g.owned?'':esc(g.sys==='unsorted'?'. Pick a system to play':'. No emulator set up yet')}</p>
     ${M.d?`<p class="about">${esc(M.d)}</p>`:''}
-    <div class="cta"><button class="go" tabindex="-1" data-h="go">${gl(...GL.a)}${svg(g.owned?PIC.get:PIC.play)}${g.owned?'Install':NOW&&NOW.id===g.id?'Return':'Play'}</button><button tabindex="-1" data-h="opts">${gl(...GL.y)}Options</button><button tabindex="-1" class="${o.fav?'on':''}" data-h="fav" title="Favourite">${gl(...GL.x)}${svg(FLOOK.star)}</button></div></div>`;
+    <div class="cta"><button class="go" tabindex="-1" data-h="go">${gl(...GL.a)}${svg(g.owned?PIC.get:PIC.play)}${g.owned?(g.getting?'See download':'Install'):NOW&&NOW.id===g.id?'Return':'Play'}</button><button tabindex="-1" data-h="opts">${gl(...GL.y)}Options</button><button tabindex="-1" class="${o.fav?'on':''}" data-h="fav" title="Favourite">${gl(...GL.x)}${svg(FLOOK.star)}</button></div></div>`;
   h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
   if(window.CoveNative)try{CoveNative.call('second',JSON.stringify({title:g.title,sys:s.name,year:S.meta[artKey(g)]?.y||'',about:S.meta[artKey(g)]?.d||'',img:/^https:/.test(u)?u:u?'https://cove.local'+u:'',acc:getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()}))}catch{}
   const bg=$('#bg'), img=wallFor()?`url("/file?t=${T}&p=${encodeURIComponent(wallFor())}")`:u?`url("${u}")`:'';
@@ -1609,15 +1624,16 @@ async function preview(g){
   let ok=[]; try{ok=(await api('exists',{paths:[g.store?g.home:g.folder||g.path,r?r.exe:'',data].concat(side)})).r}catch{}
   const sav=side.find((p,i)=>ok[3+i]), line=(cls,t,sub)=>`<div class="chk"><i class="${cls}"></i><span>${t}${sub?`<small class="dim">${esc(sub)}</small>`:''}</span></div>`;
   const M=S.meta[artKey(g)]||{}, W=S.wide[artKey(g)], log=(S.log||[]).filter(x=>x[0]===g.id&&(!x[3]||x[3]===S.user)), added=S.seen[g.id];
-  const checks=[NOW&&NOW.id===g.id?line('warn','Already running','Starting it again opens a second copy'):'',g.owned?line('warn','Not installed','Play opens '+esc(s.name)+' to install it'):g.store?(ok[0]||!g.home?'':line('bad','Install folder not found',g.home)):ok[0]?'':line('bad','Game file is missing',g.folder||g.path),
+  const checks=[NOW&&NOW.id===g.id?line('warn','Already running','Starting it again opens a second copy'):'',g.owned?line('warn',away(g),g.getting?'It will be ready to play here once '+esc(s.name)+' finishes':'Play opens '+esc(s.name)+' to install it'):g.store?(ok[0]||!g.home?'':line('bad','Install folder not found',g.home)):ok[0]?'':line('bad','Game file is missing',g.folder||g.path),
     plain(g)||r&&ok[1]?'':r?line('bad',esc(r.name)+' could not be found',r.exe):line('bad','No emulator set up for '+esc(s.name),'Add one in Settings')].join('');
+  PAGE=g.id;
   modal('',`<div class="gph" style="${W?`--w:url('${esc(W)}')`:''}">${W?'':`<div class="cover" ${cover(g)}</div>`}<div style="min-width:0" data-lg="${esc(g.id)}">${logoImg(g)}<h1>${esc(g.title)}</h1><div class="ml"><b>${svg(glyph(g.sys))}${esc(s.name)}</b>${M.y?`<span>${esc(M.y)}</span>`:''}${cats(g).slice(0,3).map(c=>`<span>${esc(c)}</span>`).join('')}</div></div></div>
     <div class="gpb"><div>${checks}${M.d?`<p>${esc(M.d)}</p>`:''}
       <div class="row"><label>Status</label><select data-set="st">${STATES.map(x=>opt(x[0],x[1],o.st||'')).join('')}</select><span class="rate">${[1,2,3,4,5].map(n=>`<button class="${n<=(o.rate||0)?'on':''}" data-act="rate" data-arg="${n}" title="${n} of 5"><svg viewBox="0 0 24 24">${FLOOK.star}</svg></button>`).join('')}</span></div>
       ${fits.length>1?`<div class="row"><label>Launch with</label><select data-set="emu">${opt('','System default',o.emu||'')}${fits.map(e=>opt(e.id,e.name,o.emu)).join('')}</select></div>`:''}
       <textarea rows="3" data-set="note" placeholder="Notes: where you left off, a cheat, what to do next">${esc(o.note||'')}</textarea></div>
       <dl><dt>Played</dt><dd>${played(o.time)||'Not yet'}</dd><dt>Last played</dt><dd>${o.last?esc(ago(o.last).replace('Last played ','')):'Never'}</dd>${log.length?`<dt>Sessions</dt><dd>${log.length}</dd><dt>Longest</dt><dd>${played(Math.max(...log.map(x=>x[2])))}</dd>`:''}${added?`<dt>Added</dt><dd>${esc(new Date(added).toLocaleDateString())}</dd>`:''}<dt>Opens in</dt><dd>${esc(r?r.name:'Nothing yet')}</dd>${plain(g)?'':`<dt>Save</dt><dd title="${esc(sav?file(sav):data&&ok[2]?data:'')}">${sav?'Found':data&&ok[2]?'Data folder found':'None yet'}</dd>`}</dl></div>`,
-    `<button class="btn" data-act="no">Back</button><button class="btn" data-act="opts">Options</button><button class="btn" data-act="fav">${o.fav?'Unfavourite':'Favourite'}</button>${r?`<button class="btn pri xl" data-act="go">${g.owned?'Install':'Play'}</button>`:'<button class="btn pri" data-act="emus">Set up an emulator</button>'}`);
+    `<button class="btn" data-act="no">Back</button><button class="btn" data-act="opts">Options</button><button class="btn" data-act="fav">${o.fav?'Unfavourite':'Favourite'}</button>${r?`<button class="btn pri xl" data-act="go">${g.owned?(g.getting?'See download':'Install'):'Play'}</button>`:'<button class="btn pri" data-act="emus">Set up an emulator</button>'}`);
   $('#layer .modal').classList.add('gpage');
   $('#layer h2').remove();
   if(S.ui.logos!==false)findLogo(g);

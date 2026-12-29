@@ -1,5 +1,5 @@
 {
-  "version": "1.6.6",
+  "version": "1.6.7",
   "repo": "calinado/cove",
-  "notes": "Fixed the game page falling apart when a PlayStation controller is connected. Controllers now have a feel for moving, choosing, hitting an edge, errors and starting a game. PS5 controller on USB: light bar in the game's colour, player lights and adaptive triggers (Settings, Playing)."
+  "notes": "Games you install now show up as installed by themselves: Cove looks again when you come back to it, and keeps checking after you press Install. Steam games that are still downloading say so instead of pretending to be ready."
 }
